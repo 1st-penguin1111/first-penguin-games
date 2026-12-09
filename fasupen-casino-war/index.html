@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>CASINO WAR｜ファスペンカジノ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#0b3d2e; --felt2:#06231b; --gold:#e8c15a; --gold2:#b8912f;
+  --ink:#f5efdc; --red:#e63946; --blue:#3a86ff; --panel:#0e2a20;
+  --line:rgba(232,193,90,.45);
+  --serif:"Noto Serif JP","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif;
+  --bottom-padding:0px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--serif); color:var(--ink);
+  background:linear-gradient(180deg, rgba(3,20,14,.88), rgba(4,26,18,.96) 340px, rgba(3,18,12,.98)), url(assets/felt.webp) center top / cover fixed, #04150f;
+  min-height:100vh; padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+.wrap{max-width:560px;margin:0 auto;padding:10px 14px 28px}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.logohero{text-align:center;margin-top:2px}
+.logohero img{width:min(430px,94vw);height:auto;display:block;margin:0 auto;border-radius:14px;border:2px solid rgba(232,193,90,.75);box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 4px rgba(0,0,0,.3),0 0 26px rgba(232,193,90,.2)}
+.sub{font-size:11px;letter-spacing:.28em;color:#cfe6d8;margin-top:10px;text-align:center}
+.iconbtn{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+.hud{display:flex;gap:8px;margin-top:10px}
+.hud .box{flex:1;background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.hud .lab{font-size:11px;color:#bcd8c6;letter-spacing:.12em}
+.hud .val{font-size:20px;font-weight:900;color:#fff;line-height:1.15}
+.hud .val.gold{color:var(--gold)}
+.timerbar{height:10px;background:rgba(0,0,0,.5);border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid rgba(255,255,255,.12)}
+.timerfill{height:100%;background:linear-gradient(90deg,#57cc99,#e8c15a);width:100%;transition:width .2s linear}
+.timerfill.danger{background:linear-gradient(90deg,#e63946,#ff8fa3)}
+.playrow{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.table{
+  flex:1 1 0;min-width:0;
+  background:linear-gradient(rgba(6,42,29,.38),rgba(4,30,20,.55)), url(assets/felt.webp) center/cover;
+  border:4px solid #4a2c14;border-radius:16px;padding:10px 8px 12px;
+  box-shadow:inset 0 0 0 2px rgba(232,193,90,.5), inset 0 0 44px rgba(0,0,0,.55), 0 14px 34px rgba(0,0,0,.6);
+}
+.side{display:flex;align-items:center;gap:6px}
+.side .who{width:54px;flex:none;text-align:center}
+.spacer{width:54px;flex:none}
+.avatar{width:38px;height:38px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:#082018;border:2px solid var(--line)}
+.who .name{font-size:10.5px;font-weight:900;margin-top:3px;letter-spacing:.04em}
+.who .rank{font-size:10px;color:#bcd8c6}
+.cardzone{flex:1;display:flex;justify-content:center;min-height:96px;align-items:center;perspective:1000px}
+.card{
+  width:64px;height:90px;background:linear-gradient(150deg,#ffffff 0%,#fdfdf6 55%,#efe8d2 100%);border-radius:8px;color:#1c1c1c;position:relative;
+  box-shadow:2px 3px 0 #d8d2bd, 4px 7px 0 rgba(0,0,0,.14), 0 14px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.08), inset 0 1px 0 #fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;
+}
+.card .big{font-size:30px;line-height:1;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.7), 0 -1px 1px rgba(0,0,0,.18)}
+.card .suit{font-size:17px;display:block}
+.card .corner{position:absolute;top:4px;left:5px;font-size:11px;line-height:1.05;text-align:center}
+.card .corner.br{top:auto;left:auto;bottom:4px;right:5px;transform:rotate(180deg)}
+.card.red{color:#c40424}
+.card.empty{background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.5);box-shadow:none;text-shadow:none}
+.card.win{outline:4px solid var(--gold);box-shadow:0 0 28px rgba(232,193,90,.9), 0 14px 24px rgba(0,0,0,.5)}
+/* ---- slow 3D flip reveal ---- */
+.flip{width:64px;height:90px;perspective:1000px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:dealin .38s ease}
+@keyframes dealin{from{transform:translateY(-24px) rotate(-5deg) scale(.88);opacity:0}to{transform:none;opacity:1}}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .88s cubic-bezier(.3,.7,.3,1)}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip.fast .flip-inner{transition-duration:.16s}
+.face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.front{transform:rotateY(180deg);background:linear-gradient(150deg,#ffffff 0%,#fdfdf6 55%,#efe8d2 100%);color:#1c1c1c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1), inset 0 2px 0 #fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.face.front.red{color:#c40424}
+.face.front .big{font-size:30px;line-height:1;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.7), 0 -1px 1px rgba(0,0,0,.18)}
+.face.front .suit{font-size:17px;display:block}
+.face.front .corner{position:absolute;top:4px;left:5px;font-size:11px;line-height:1.05;text-align:center}
+.face.front .corner.br{top:auto;left:auto;bottom:4px;right:5px;transform:rotate(180deg)}
+.face.back{
+  background-color:#7d1224;color:#f3d98b;
+  background-image:radial-gradient(circle at 50% 50%, rgba(232,193,90,.28) 0 16%, transparent 17%), repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(0,0,0,.16) 0 6px, transparent 6px 12px);
+  box-shadow:inset 0 0 0 5px #f7f2df, inset 0 0 0 7px #b8912f, inset 0 0 26px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+}
+.face.back .emblem{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:.08em;border:2px solid rgba(243,217,139,.85);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.flip.win .face.front{box-shadow:0 0 28px rgba(232,193,90,.95), inset 0 0 0 3px var(--gold)}
+.fliphint{display:none;text-align:center;font-size:11px;color:#ffe9a8;letter-spacing:.14em;margin-top:2px}
+.fliphint.show{display:block}
+.vs{text-align:center;font-family:var(--serif);font-weight:900;color:var(--gold);font-size:15px;margin:3px 0;letter-spacing:.2em}
+.result{min-height:44px;text-align:center;padding:4px 2px}
+.result .main{font-size:16px;font-weight:900;line-height:1.3}
+.result .main.win{color:var(--gold)} .result .main.lose{color:#ff8fa3} .result .main.war{color:#ffb703}
+.result .delta{font-size:11.5px;font-weight:700;color:#cfe6d8;line-height:1.5}
+.result .delta b.plus{color:#57cc99}.result .delta b.minus{color:#ff8fa3}
+.warbanner{display:none;background:linear-gradient(90deg,#7b1020,#e63946,#7b1020);border:2px solid #ffb3ba;border-radius:10px;text-align:center;font-weight:900;font-size:15px;letter-spacing:.16em;padding:6px;margin-bottom:8px;animation:pulse 0.8s infinite alternate}
+.warbanner.show{display:block}
+@keyframes pulse{from{filter:brightness(.9)}to{filter:brightness(1.25)}}
+.panel{width:178px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px}
+.panel h2{font-size:11px;margin:0 0 5px;letter-spacing:.08em;color:#bcd8c6}
+.betrow{display:flex;align-items:center;gap:6px;justify-content:center}
+.stepbtn{width:32px;height:32px;min-height:0;flex:none;border-radius:50%;border:2px solid var(--gold2);background:#123b2c;color:var(--gold);font-size:17px;font-weight:900;line-height:1;padding:0}
+.betamount{font-size:18px;font-weight:900;text-align:center;color:#fff;line-height:1.1}
+.betamount small{display:block;font-size:9px;letter-spacing:.14em;color:#bcd8c6}
+.chips{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:nowrap}
+.chipbtn{width:36px;height:36px;min-height:0;flex:none;border-radius:50%;font-weight:900;font-size:11px;line-height:1;white-space:nowrap;color:#fff;position:relative;
+  padding:0;display:flex;align-items:center;justify-content:center;
+  border:3px dashed rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.65);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.22), inset 0 -6px 9px rgba(0,0,0,.38), inset 0 6px 8px rgba(255,255,255,.35), 0 5px 10px rgba(0,0,0,.55)}
+.chipbtn:active{transform:translateY(2px)}
+.chipbtn.c10{background:radial-gradient(circle at 34% 30%, #7ab3ff, #3a86ff 58%, #1c4f9e)}
+.chipbtn.c50{background:radial-gradient(circle at 34% 30%, #63d3c2, #2a9d8f 58%, #146356)}
+.chipbtn.c100{background:radial-gradient(circle at 34% 30%, #ff7b8a, #e63946 58%, #8f1020)}
+.chipbtn.c500{background:radial-gradient(circle at 34% 30%, #5a5a5a, #222 58%, #000)}
+.pickrow{display:grid;grid-template-columns:1fr;gap:5px;margin-top:2px}
+.pick{border-radius:12px;border:2px solid rgba(255,255,255,.2);background:#123b2c;color:#fff;font-weight:900;padding:5px 4px;font-size:12.5px;line-height:1.2;min-height:0}
+.pick small{display:block;font-size:10px;font-weight:700;color:#bcd8c6}
+.pick.selP{border-color:var(--blue);background:#173d63;box-shadow:0 0 14px rgba(58,134,255,.6)}
+.pick.selD{border-color:var(--red);background:#5c1620;box-shadow:0 0 14px rgba(230,57,70,.6)}
+.pick.selT{border-color:var(--gold);background:#57430c;box-shadow:0 0 14px rgba(232,193,90,.6)}
+.bigbtn{width:100%;margin-top:8px;border:none;border-radius:14px;font-size:15px;font-weight:900;letter-spacing:.05em;padding:9px 6px;background:linear-gradient(180deg,#f4d47c,#c9992e);color:#2c1e00;box-shadow:0 5px 0 #7a5c10}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5c10}
+.bigbtn:disabled{filter:grayscale(.7);opacity:.55;box-shadow:none}
+.warbtns{display:none;gap:6px;margin-top:8px;flex-direction:column}
+.warbtns.show{display:flex}
+.warbtns button{flex:1;border-radius:14px;font-weight:900;font-size:14px;padding:9px 4px;border:none}
+#warBetBtn{background:linear-gradient(180deg,#ff5d6c,#c1121f);color:#fff;box-shadow:0 5px 0 #6d0911}
+#warGiveBtn{background:#334155;color:#e2e8f0;box-shadow:0 5px 0 #0f172a}
+.subbtn{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;font-weight:700;padding:8px}
+.note{font-size:11px;color:#a9c8b4;line-height:1.65;margin-top:10px}
+@media (max-width:380px){
+  .panel{width:160px;padding:7px}
+  .chipbtn{width:31px;height:31px;font-size:10px;border-width:2.5px}
+  .chips{gap:3px}
+  .card,.flip{width:56px;height:78px}
+  .cardzone{min-height:84px}
+  .card .big,.face.front .big{font-size:26px}
+  .side .who{width:46px}
+  .spacer{width:44px}
+  .avatar{width:34px;height:34px;font-size:17px}
+}
+.stats{display:flex;gap:8px;margin-top:10px;font-size:12px;color:#bcd8c6;justify-content:space-between}
+.overlay{position:fixed;inset:0;background:rgba(2,12,8,.88);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 12px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.overlay.show{display:flex}
+.sheet{background:#0e2a20;border:2px solid var(--gold2);border-radius:18px;max-width:520px;width:100%;padding:18px 16px}
+.sheet h2{font-family:var(--serif);color:var(--gold);margin:0 0 6px;font-size:24px;letter-spacing:.08em}
+.sheet .fin{font-size:15px;line-height:1.9}
+.sheet .fin b{color:var(--gold)}
+.sharebtns{display:flex;gap:8px;margin-top:12px}
+.sharebtns a{flex:1;text-align:center;text-decoration:none;font-weight:900;border-radius:12px;padding:13px 6px;font-size:14px;min-height:44px}
+.shareX{background:#000;color:#fff;border:1px solid #444}
+.shareLINE{background:#06c755;color:#fff}
+.ytframe{margin-top:14px;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.ytframe img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;object-position:center 30%}
+.ytcap{font-size:12px;text-align:center;padding:7px;background:rgba(0,0,0,.4);color:#fff;font-weight:700}
+.startbtns{margin-top:14px}
+.rulesbox{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left}
+.rulesbox h2{font-size:15px;margin:0 0 6px;letter-spacing:.18em;color:var(--gold)}
+.rulesbox ul{margin:0;padding-left:1.25em;font-size:13px;line-height:1.75;color:var(--ink)}
+.rulesbox li{margin:2px 0}
+.rulesbox b{color:var(--gold)}
+.mapbtn{display:block;text-align:center;margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:14px;font-weight:700;font-size:16px;letter-spacing:.1em;padding:13px;text-decoration:none;min-height:44px}
+a.bigbtn{display:block;text-align:center;text-decoration:none}
+.rules{font-size:12px;color:#a9c8b4;margin-top:12px;text-align:center}
+@media (prefers-reduced-motion: reduce){.flip,.warbanner{animation:none}.flip-inner{transition-duration:.15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconbtn" id="muteBtn" aria-label="BGMミュート切り替え">🔊 BGM</button>
+  </div>
+  <div class="logohero">
+    <h1 class="sr">CASINO WAR カジノウォー｜ファスペンカジノ</h1>
+    <img src="assets/logo-banner.webp" alt="CASINO WAR カジノウォー 公式ロゴ（対向するエースとカジノチップ）" width="430" height="143">
+    <div class="sub">ファスペンカジノ ・ カード1枚勝負</div>
+  </div>
+
+  <div class="startbtns" id="startBtns">
+    <button class="bigbtn" id="startBtn" style="margin-top:0">ゲームスタート</button>
+    <a class="mapbtn js-casino-return" href="../casino-resort-map/">カジノに戻る</a>
+    <div class="rulesbox">
+      <h2>遊び方</h2>
+      <ul>
+        <li>ディーラーと<b>カード1枚勝負</b>。お互い1枚ずつ引いて、強いカードの勝ち。</li>
+        <li>カードの強さは <b>A ＞ K ＞ Q ＞ J ＞ 10 ＞ … ＞ 2</b>。マーク（スート）の強弱はないよ。</li>
+        <li>賭け先は3つから選ぶ：<b>PLAYER WIN</b>（あなたの勝ち）／<b>DEALER WIN</b>（ディーラーの勝ち）は払い戻し<b>2倍</b>、<b>TIE</b>（引き分け）は<b>10倍</b>（どちらも賭けた分を含む）。</li>
+        <li>同じ数字で引き分けになると<b>WAR（戦争）</b>に突入！ 最初のベットと同額を追加してもう1枚引き直し、決着がつくまでくり返す。</li>
+        <li>ベットには<b>制限時間（15秒）</b>があるよ。時間内に確定しないと、その勝負はなし（WAR中は負け扱い）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="gameUI" hidden>
+  <div class="hud">
+    <div class="box"><div class="lab">所持チップ</div><div class="val gold" id="chipVal">1,000</div></div>
+    <div class="box"><div class="lab">ベット合計</div><div class="val" id="potVal">0</div></div>
+    <div class="box"><div class="lab">残り時間</div><div class="val" id="timeVal">15</div></div>
+  </div>
+  <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+
+  <div class="playrow">
+  <div class="table">
+    <div class="warbanner" id="warBanner">⚔ WAR ⚔</div>
+    <div class="side">
+      <div class="who"><div class="avatar">🎩</div><div class="name">ディーラー</div><div class="rank" id="dealerRank">―</div></div>
+      <div class="cardzone" id="dealerZone"><div class="card empty"><div class="big">？</div></div></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="vs">― VS ―</div>
+    <div class="side">
+      <div class="who"><div class="avatar">🐧</div><div class="name">あなた</div><div class="rank" id="playerRank">―</div></div>
+      <div class="cardzone" id="playerZone"><div class="card empty"><div class="big">？</div></div></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="fliphint" id="flipHint">カード公開中… タップでスキップ ▸</div>
+    <div class="result" id="resultBox">
+      <div class="main" id="resultMain">ベットして勝負しよう！</div>
+      <div class="delta" id="resultDelta">カードの強さは A ＞ K ＞ Q ＞ J ＞ 10 … ＞ 2（マークの強弱なし）</div>
+    </div>
+  </div>
+
+  <div class="panel" id="betPanel">
+    <h2>① ベット額（10〜500チップ）</h2>
+    <div class="betrow">
+      <button class="stepbtn" id="minusBtn" aria-label="ベット額を減らす">−</button>
+      <div class="betamount"><span id="betVal">100</span> <small>チップ</small></div>
+      <button class="stepbtn" id="plusBtn" aria-label="ベット額を増やす">＋</button>
+    </div>
+    <div class="chips">
+      <button class="chipbtn c10" data-add="10">10</button>
+      <button class="chipbtn c50" data-add="50">50</button>
+      <button class="chipbtn c100" data-add="100">100</button>
+      <button class="chipbtn c500" data-add="500">500</button>
+    </div>
+    <h2 style="margin-top:9px">② 賭け先を選ぶ</h2>
+    <div class="pickrow">
+      <button class="pick" id="pickP">PLAYER WIN<small>払い戻し 2倍</small></button>
+      <button class="pick" id="pickD">DEALER WIN<small>払い戻し 2倍</small></button>
+      <button class="pick" id="pickT">TIE<small>払い戻し 10倍</small></button>
+    </div>
+    <button class="bigbtn" id="betBtn">③ BET して勝負！</button>
+    <div class="warbtns" id="warBtns">
+      <button id="warBetBtn">WARベット（+<span id="warAmt">100</span>）</button>
+      <button id="warGiveBtn">やめる（負け）</button>
+    </div>
+    <button class="subbtn" id="nextBtn" style="display:none">次のラウンドへ ▶</button>
+  </div>
+  </div>
+  <div class="note">同数が出たらWAR（再勝負）！ 最初のベットと同額を追加して勝負を続けるよ。15秒以内に確定しない・やめる・チップ不足のときは負け扱い。WARで決着したときは、最終結果で判定して、ベット合計×倍率を払い戻すよ（TIEに賭けた場合も最初の同数では配当が出ず、最終勝敗で判定）。</div>
+  <div class="stats"><span id="statLine">0戦 0勝</span><span id="recordLine"></span></div>
+
+  <button class="subbtn" id="finishBtn">🏁 遊びおわる（結果画面へ）</button>
+  <div class="rules">ルール：52枚・ジョーカーなし／配るたびにシャッフル／ベット受付は各15秒、時間切れのラウンドは勝負なし</div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="sheet">
+    <h2>RESULT</h2>
+    <div class="fin" id="finalText"></div>
+    <div class="sharebtns">
+      <a class="shareX" id="shareX" href="#" target="_blank" rel="noopener">𝕏 でシェア</a>
+      <a class="shareLINE" id="shareLINE" href="#" target="_blank" rel="noopener">LINEで送る</a>
+    </div>
+    <a href="https://www.youtube.com/@1st-penguin1111" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+      <div class="ytframe">
+        <img src="assets/yt.jpg" alt="ファーストペンギンのYouTubeチャンネル">
+        <div class="ytcap">▶ ファーストペンギン YouTubeチャンネル</div>
+      </div>
+    </a>
+    <a class="bigbtn js-casino-return" href="../casino-resort-map/">カジノに戻る</a>
+    <button class="subbtn" id="closeEndBtn">ゲームに戻る</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SUITS=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
+var RANKS=[{t:"2",v:2},{t:"3",v:3},{t:"4",v:4},{t:"5",v:5},{t:"6",v:6},{t:"7",v:7},{t:"8",v:8},{t:"9",v:9},{t:"10",v:10},{t:"J",v:11},{t:"Q",v:12},{t:"K",v:13},{t:"A",v:14}];
+var MINBET=10, MAXBET=500;
+var chips=1000, betAmt=100, pick=null, totalBet=0, firstBet=0;
+var phase="bet"; // bet | war | done | void
+var timerId=null, timeLeft=15;
+var plays=0, wins=0, wars=0, bestProfit=0, sessionStart=1000;
+var muted=false;
+
+var $=function(id){return document.getElementById(id);};
+var chipVal=$("chipVal"),potVal=$("potVal"),timeVal=$("timeVal"),timerFill=$("timerFill");
+var resultMain=$("resultMain"),resultDelta=$("resultDelta");
+
+/* ---------- BGM (WebAudio, simple casino loop) ---------- */
+var AC=null, bgmTimer=null, step=0;
+var NOTES=[261.6,329.6,392,523.3,392,329.6,293.7,349.2,440,349.2,329.6,293.7];
+function ensureAudio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==="suspended")AC.resume(); }
+function tone(f,t,dur,type,vol){
+  if(!AC||muted)return;
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"triangle"; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function startBGM(){
+  ensureAudio(); if(!AC||bgmTimer)return;
+  bgmTimer=setInterval(function(){
+    if(muted)return;
+    var t=AC.currentTime;
+    tone(NOTES[step%NOTES.length],t,0.32,"triangle",0.035);
+    if(step%4===0)tone(NOTES[step%NOTES.length]/2,t,0.5,"sine",0.045);
+    step++;
+  },240);
+}
+function sfx(kind){
+  ensureAudio(); if(!AC||muted)return; var t=AC.currentTime;
+  if(kind==="deal"){ tone(660,t,0.08,"square",0.03); tone(880,t+0.07,0.08,"square",0.03); }
+  if(kind==="win"){ [523,659,784,1046].forEach(function(f,i){tone(f,t+i*0.09,0.22,"triangle",0.06);}); }
+  if(kind==="lose"){ [392,330,262].forEach(function(f,i){tone(f,t+i*0.11,0.2,"triangle",0.05);}); }
+  if(kind==="war"){ tone(196,t,0.3,"sawtooth",0.05); tone(196,t+0.18,0.3,"sawtooth",0.05); }
+  if(kind==="chip"){ tone(1200,t,0.05,"square",0.03); tone(1500,t+0.05,0.06,"square",0.03); }
+}
+$("muteBtn").addEventListener("click",function(){
+  muted=!muted; this.textContent=muted?"🔇 ミュート中":"🔊 BGM";
+  if(!muted)startBGM();
+});
+
+/* ---------- records ---------- */
+function saveRecord(){
+  try{
+    var all={}; var raw=localStorage.getItem("fpg_records_v1");
+    if(raw)all=JSON.parse(raw)||{};
+    var r=all["casinowar"]||{plays:0,wins:0,best:0,cleared:0};
+    r.plays=Math.max(r.plays||0,plays); r.wins=Math.max(r.wins||0,wins);
+    r.best=Math.max(r.best||0,bestProfit);
+    if(chips>=2000)r.cleared=1;
+    r.lastPlayed=new Date().toISOString();
+    all["casinowar"]=r; localStorage.setItem("fpg_records_v1",JSON.stringify(all));
+    $("recordLine").textContent="記録：通算 "+r.plays+"戦 / 最高利益 +"+(r.best||0);
+  }catch(e){}
+}
+
+/* ---------- deck ---------- */
+function drawCard(){
+  var deck=[];
+  for(var i=0;i<SUITS.length;i++)for(var j=0;j<RANKS.length;j++)deck.push({suit:SUITS[i],rank:RANKS[j]});
+  for(var k=deck.length-1;k>0;k--){var m=Math.floor(Math.random()*(k+1));var tmp=deck[k];deck[k]=deck[m];deck[m]=tmp;}
+  return deck[0];
+}
+function cardHTML(c){
+  var frontCls="face front"+(c.suit.red?" red":"");
+  return '<div class="flip" role="img" aria-label="カード"><div class="flip-inner">'+
+    '<div class="face back"><div class="emblem">CW</div></div>'+
+    '<div class="'+frontCls+'"><div class="corner">'+c.rank.t+'<br>'+c.suit.s+'</div>'+
+    '<div class="big">'+c.rank.t+'<span class="suit">'+c.suit.s+'</span></div>'+
+    '<div class="corner br">'+c.rank.t+'<br>'+c.suit.s+'</div></div>'+
+    '</div></div>';
+}
+/* slow flip reveal state (tap to skip) */
+var flipTimers=[], flipPending=null, flipping=false;
+function clearFlipTimers(){ for(var i=0;i<flipTimers.length;i++)clearTimeout(flipTimers[i]); flipTimers=[]; }
+function finishFlip(){
+  if(!flipping)return;
+  clearFlipTimers(); flipping=false;
+  $("flipHint").className="fliphint";
+  var flips=document.querySelectorAll(".flip");
+  for(var i=0;i<flips.length;i++){ flips[i].classList.add("fast","flipped"); }
+  var cb=flipPending; flipPending=null;
+  if(cb)setTimeout(cb,170);
+}
+document.addEventListener("click",function(e){
+  if(flipping && e.target.closest && e.target.closest(".flip")){ finishFlip(); }
+});
+
+/* ---------- UI helpers ---------- */
+function fmt(n){return n.toLocaleString("ja-JP");}
+function render(){
+  chipVal.textContent=fmt(chips);
+  potVal.textContent=fmt(totalBet);
+  $("betVal").textContent=fmt(betAmt);
+  $("warAmt").textContent=fmt(firstBet);
+  $("statLine").textContent=plays+"戦 "+wins+"勝"+(wars?" ／ WAR "+wars+"回":"");
+}
+function setResult(main,delta,cls){
+  resultMain.textContent=main; resultMain.className="main"+(cls?" "+cls:"");
+  if(delta!=null)resultDelta.innerHTML=delta;
+}
+function startTimer(sec,onTimeout){
+  stopTimer(); timeLeft=sec; updateTimer();
+  timerId=setInterval(function(){
+    timeLeft=Math.max(0,timeLeft-0.1); updateTimer();
+    if(timeLeft<=0){ stopTimer(); onTimeout(); }
+  },100);
+}
+function stopTimer(){ if(timerId){clearInterval(timerId);timerId=null;} }
+function updateTimer(){
+  timeVal.textContent=Math.ceil(timeLeft);
+  timerFill.style.width=(timeLeft/15*100)+"%";
+  timerFill.className="timerfill"+(timeLeft<=5?" danger":"");
+}
+
+/* ---------- betting controls ---------- */
+function clampBet(){ betAmt=Math.max(MINBET,Math.min(MAXBET,betAmt)); betAmt=Math.min(betAmt,Math.max(MINBET,chips)); render(); }
+$("minusBtn").addEventListener("click",function(){ if(phase!=="bet")return; betAmt-=10; clampBet(); });
+$("plusBtn").addEventListener("click",function(){ if(phase!=="bet")return; betAmt+=10; clampBet(); });
+var chipBtns=document.querySelectorAll(".chipbtn");
+for(var i=0;i<chipBtns.length;i++){ chipBtns[i].addEventListener("click",function(){ if(phase!=="bet")return; betAmt=parseInt(this.getAttribute("data-add"),10); clampBet(); sfx("chip"); }); }
+function setPick(p){
+  if(phase!=="bet")return; pick=p;
+  $("pickP").className="pick"+(p==="P"?" selP":"");
+  $("pickD").className="pick"+(p==="D"?" selD":"");
+  $("pickT").className="pick"+(p==="T"?" selT":"");
+}
+$("pickP").addEventListener("click",function(){setPick("P");});
+$("pickD").addEventListener("click",function(){setPick("D");});
+$("pickT").addEventListener("click",function(){setPick("T");});
+
+/* ---------- round flow ---------- */
+function newRound(){
+  clearFlipTimers(); flipping=false; flipPending=null; $("flipHint").className="fliphint";
+  totalBet=0; firstBet=0; phase="bet";
+  $("dealerZone").innerHTML='<div class="card empty"><div class="big">？</div></div>';
+  $("playerZone").innerHTML='<div class="card empty"><div class="big">？</div></div>';
+  $("dealerRank").textContent="―"; $("playerRank").textContent="―";
+  $("warBanner").className="warbanner";
+  $("warBtns").className="warbtns";
+  $("betBtn").style.display=""; $("nextBtn").style.display="none";
+  $("betBtn").disabled=false;
+  if(chips<MINBET){
+    setResult("チップが足りない…","所持チップが最低ベット（10）を下回ったので終了です。「遊びおわる」から結果を見てね。","lose");
+    phase="done"; render(); return;
+  }
+  clampBet();
+  setResult("ベットして勝負しよう！","賭け先とベット額を決めて、15秒以内にBET！");
+  startTimer(15,function(){
+    if(phase!=="bet")return;
+    phase="void";
+    setResult("⏰ 時間切れ！","ベットが確定しなかったので、このラウンドは勝負なし。","lose");
+    $("betBtn").disabled=true; $("nextBtn").style.display="";
+    render();
+  });
+  render();
+}
+
+$("betBtn").addEventListener("click",function(){
+  if(phase!=="bet")return;
+  if(!pick){ setResult("賭け先を選んでね！","PLAYER WIN ／ DEALER WIN ／ TIE のどれかをタップ。"); return; }
+  if(betAmt>chips){ setResult("チップが足りない！","ベット額を下げてね。","lose"); return; }
+  startBGM(); sfx("chip");
+  stopTimer();
+  chips-=betAmt; firstBet=betAmt; totalBet=betAmt; phase="deal";
+  $("betBtn").disabled=true;
+  render();
+  dealAndJudge();
+});
+
+function dealAndJudge(){
+  sfx("deal");
+  var pc=drawCard(), dc=drawCard();
+  setTimeout(function(){
+    /* deal face-down, then slowly flip both cards over (tap a card to skip) */
+    $("playerZone").innerHTML=cardHTML(pc);
+    $("dealerZone").innerHTML=cardHTML(dc);
+    $("playerRank").textContent="―"; $("dealerRank").textContent="―";
+    flipping=true; $("flipHint").className="fliphint show";
+    flipPending=function(){
+      $("playerRank").textContent="強さ "+pc.rank.t;
+      $("dealerRank").textContent="強さ "+dc.rank.t;
+      judge(pc,dc);
+    };
+    var pf=$("playerZone").querySelector(".flip"), df=$("dealerZone").querySelector(".flip");
+    flipTimers.push(setTimeout(function(){ if(pf)pf.classList.add("flipped"); sfx("deal"); },420));
+    flipTimers.push(setTimeout(function(){ if(df)df.classList.add("flipped"); },560));
+    flipTimers.push(setTimeout(function(){
+      flipping=false; $("flipHint").className="fliphint";
+      var cb=flipPending; flipPending=null; if(cb)cb();
+    },1520));
+  },200);
+}
+
+function judge(pc,dc){
+  if(pc.rank.v===dc.rank.v){ enterWar(); return; }
+  var winner=pc.rank.v>dc.rank.v?"P":"D";
+  settle(winner,pc,dc);
+}
+
+function enterWar(){
+  wars++; phase="war"; sfx("war");
+  $("warBanner").className="warbanner show";
+  setResult("⚔ WAR 発生！ 同じ数字！","追加ベット "+fmt(firstBet)+" チップで再勝負！ 15秒以内に確定してね。","war");
+  if(chips<firstBet){
+    settleLose("チップ不足でWARベットができず負け…");
+    return;
+  }
+  $("warBtns").className="warbtns show";
+  render();
+  startTimer(15,function(){
+    if(phase!=="war")return;
+    settleLose("⏰ 時間切れでWARベット未確定…負け扱い。");
+  });
+}
+
+$("warBetBtn").addEventListener("click",function(){
+  if(phase!=="war")return;
+  if(chips<firstBet){ settleLose("チップ不足でWARベットができず負け…"); return; }
+  stopTimer(); sfx("chip");
+  chips-=firstBet; totalBet+=firstBet; phase="deal";
+  $("warBtns").className="warbtns";
+  render();
+  dealAndJudge();
+});
+$("warGiveBtn").addEventListener("click",function(){
+  if(phase!=="war")return;
+  settleLose("WARをやめたので負け…");
+});
+
+function settle(winner,pc,dc){
+  phase="done"; stopTimer();
+  $("warBanner").className="warbanner";
+  $("warBtns").className="warbtns";
+  plays++;
+  var mult=(pick==="T")?10:2;
+  var winLabel=winner==="P"?"PLAYER WIN":"DEALER WIN";
+  if(pick===winner){
+    var payout=totalBet*mult;
+    chips+=payout; wins++;
+    var profit=payout-totalBet;
+    if(chips-sessionStart>bestProfit)bestProfit=chips-sessionStart;
+    sfx("win");
+    markWinCard(winner);
+    setResult("🎉 "+winLabel+"！ あなたの勝ち！",
+      "ベット合計 "+fmt(totalBet)+" × "+mult+"倍 ＝ <b class='plus'>+"+fmt(payout)+"</b> チップ（利益 +"+fmt(profit)+"）","win");
+  }else{
+    sfx("lose");
+    markWinCard(winner);
+    setResult(winLabel+"… あなたの負け",
+      "ベット合計 <b class='minus'>-"+fmt(totalBet)+"</b> チップ","lose");
+  }
+  $("nextBtn").style.display="";
+  saveRecord(); render();
+}
+function settleLose(msg){
+  phase="done"; stopTimer();
+  $("warBanner").className="warbanner";
+  $("warBtns").className="warbtns";
+  plays++;
+  sfx("lose");
+  setResult(msg,"ベット合計 <b class='minus'>-"+fmt(totalBet)+"</b> チップ","lose");
+  $("betBtn").disabled=true;
+  $("nextBtn").style.display="";
+  saveRecord(); render();
+}
+function markWinCard(winner){
+  var z=winner==="P"?$("playerZone"):$("dealerZone");
+  var c=z.querySelector(".flip"); if(c)c.classList.add("win");
+}
+$("nextBtn").addEventListener("click",function(){ newRound(); });
+
+/* ---------- end screen ---------- */
+function showEnd(){
+  stopTimer();
+  var profit=chips-sessionStart;
+  $("finalText").innerHTML=
+    "最終チップ：<b>"+fmt(chips)+"</b>（"+(profit>=0?"+":"")+fmt(profit)+"）<br>"+
+    "対戦成績：<b>"+plays+"戦 "+wins+"勝</b> ／ WAR突入：<b>"+wars+"回</b><br>"+
+    (chips>=2000?"🏆 チップ2,000到達！カジノマスター級！":chips>=1000?"✨ スタートより増やせた！":"次は取り返そう！");
+  var text="CASINO WARで "+plays+"戦 "+wins+"勝、最終チップ "+fmt(chips)+" でした！ #ファーストペンギン #ファスゲー";
+  $("shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(text);
+  $("shareLINE").href="https://social-plugins.line.me/lineit/share?text="+encodeURIComponent(text);
+  $("endOverlay").className="overlay show";
+  saveRecord();
+}
+$("finishBtn").addEventListener("click",showEnd);
+$("closeEndBtn").addEventListener("click",function(){ $("endOverlay").className="overlay"; if(phase==="bet"&&!timerId)newRound(); });
+document.addEventListener("pointerdown",function once(){ startBGM(); document.removeEventListener("pointerdown",once); });
+
+/* start screen: game UI stays hidden until ゲームスタート */
+$("startBtn").addEventListener("click",function(){
+  startBGM();
+  $("startBtns").style.display="none";
+  $("gameUI").hidden=false;
+  newRound();
+});
+/* 「カジノに戻る」: write floor flag to localStorage, then navigate via plain href */
+var casinoReturnLinks=document.querySelectorAll(".js-casino-return");
+for(var cri=0;cri<casinoReturnLinks.length;cri++){
+  casinoReturnLinks[cri].addEventListener("click",function(){
+    try{ localStorage.setItem("fasupen_casino_goto", JSON.stringify({to:"floor",ts:Date.now()})); }catch(e){}
+  });
+}
+render();
+})();
+</script>
+</body>
+</html>
