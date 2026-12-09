@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ファスペンカジノ SLOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@700;900&family=Noto+Serif+JP:wght@500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0d1030; --panel:#1d2160; --panel2:#262b74;
+  --gold:#ffd94d; --pink:#ff5d8f; --sky:#39c2ff; --green:#43e08a;
+  --ink:#ffffff; --sub:#b9bdf5; --line:#3a3f8f;
+  --bottom-padding: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:"Noto Serif JP","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#2a2f7a 0%,var(--bg) 60%)}
+body::before{content:"";position:fixed;inset:0;background:url(assets/yt.jpg) center 18%/cover no-repeat;opacity:.15;z-index:0;pointer-events:none}
+#app{max-width:520px;margin:0 auto;padding:6px 12px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding)) + 8px);position:relative;z-index:1}
+button{font-family:inherit;cursor:pointer;border:none;color:var(--ink)}
+img{display:block}
+
+/* ===== header ===== */
+header.top{margin-bottom:6px}
+.marquee{border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 22px rgba(255,217,77,.25)}
+.marquee img{width:100%;height:auto;border-radius:20px}
+.startrow{display:flex;gap:8px;margin-top:6px}
+.startbtn{flex:1.15;min-height:44px;border-radius:12px;font-size:17px;font-weight:900;letter-spacing:.06em;color:#4a2c00;background:linear-gradient(180deg,#ffe97a,#ffb52e);box-shadow:0 3px 0 #b97a12;display:flex;align-items:center;justify-content:center}
+.startbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #b97a12}
+.mapbtn{flex:1;min-height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--gold);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+#muteBtn{position:absolute;top:6px;right:6px;z-index:9;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,217,77,.55);font-size:14px;color:var(--gold);display:flex;align-items:center;justify-content:center}
+
+/* ===== stage / machine ===== */
+#stageArea{position:relative;border-radius:18px;overflow:hidden;border:3px solid #c9a227;box-shadow:0 0 0 2px #5e4a0e,0 14px 34px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,233,122,.35);background:#22286e;transition:background .5s}
+/* ===== 演出ゾーン（筐体上半分・液晶画面） ===== */
+#screenZone{position:relative;margin:10px 26px 0;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#0a0c2c;border:3px solid #d4af37;box-shadow:0 0 0 2px #6e5210,inset 0 0 34px rgba(0,0,0,.55);container-type:inline-size}
+#slideshow{position:absolute;inset:0}
+#slideshow .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease,transform 1s ease}
+#slideshow .slide.on{opacity:1;transform:translateX(0)}
+#slideshow .slide.fromR{transform:translateX(8%)}
+#slideshow .slide.on.fromR{transform:translateX(0)}
+/* ===== JACKPOT CHANCE専用背景：通常版の上に当選版（虹色の星）を星ごとのマスクで重ね、当選数だけ点灯させる =====
+   座標は演出ゾーン（4:3）表示時の星の中心。ベース画像と当選版は同一構図・同一表示方法なので重ね位置は一致する */
+#jcBg{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#jcBg.on{opacity:1}
+#jcBg .jc-base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jc-star{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.jc-star img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jc-star.lit{opacity:1}
+.jc-star.lit img{animation:jcStarPop .55s ease both}
+@keyframes jcStarPop{0%{filter:brightness(2.4) saturate(1.6)}100%{filter:brightness(1) saturate(1)}}
+.jc-star.s0{-webkit-mask-image:radial-gradient(ellipse 27% 36% at 51.8% 16%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%);mask-image:radial-gradient(ellipse 27% 36% at 51.8% 16%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%)}
+.jc-star.s1{-webkit-mask-image:radial-gradient(ellipse 27% 36% at 22.4% 36.3%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%);mask-image:radial-gradient(ellipse 27% 36% at 22.4% 36.3%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%)}
+.jc-star.s2{-webkit-mask-image:radial-gradient(ellipse 27% 36% at 84.5% 25.9%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%);mask-image:radial-gradient(ellipse 27% 36% at 84.5% 25.9%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%)}
+.jc-star.s3{-webkit-mask-image:radial-gradient(ellipse 27% 36% at 26.7% 81.3%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%);mask-image:radial-gradient(ellipse 27% 36% at 26.7% 81.3%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%)}
+.jc-star.s4{-webkit-mask-image:radial-gradient(ellipse 27% 36% at 78.4% 78%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%);mask-image:radial-gradient(ellipse 27% 36% at 78.4% 78%,#000 48%,rgba(0,0,0,.55) 68%,transparent 88%)}
+/* ===== PENGUIN RUSH中：背景にピンクを薄くかけ、ハートのネオンサインを灯す ===== */
+#rushFx{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#rushFx.on{opacity:1}
+.rush-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,93,143,.16),rgba(255,93,143,.26) 55%,rgba(214,51,132,.32))}
+.neon-heart{position:absolute;fill:rgba(255,120,170,.30);stroke:#ff8fbe;stroke-width:3.5;filter:drop-shadow(0 0 5px rgba(255,93,143,.95)) drop-shadow(0 0 15px rgba(255,93,143,.55));animation:heartPulse 1.5s ease-in-out infinite alternate}
+.neon-heart.h1{width:52px;left:5%;top:7%}
+.neon-heart.h2{width:32px;right:7%;top:13%;animation-delay:.45s}
+.neon-heart.h3{width:24px;left:13%;bottom:17%;animation-delay:.9s}
+.neon-heart.h4{width:40px;right:11%;bottom:24%;animation-delay:.25s}
+.neon-heart.h5{width:19px;left:47%;top:5%;animation-delay:1.1s}
+@keyframes heartPulse{from{transform:scale(1);filter:drop-shadow(0 0 4px rgba(255,93,143,.8)) drop-shadow(0 0 11px rgba(255,93,143,.4))}to{transform:scale(1.09);filter:drop-shadow(0 0 7px rgba(255,120,175,1)) drop-shadow(0 0 20px rgba(255,93,143,.7))}}
+/* ===== LEDカウンター（演出ゾーン下部の左右） ===== */
+#counterBar{position:absolute;left:8px;right:8px;bottom:6px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;pointer-events:none}
+.ledbox{display:flex;align-items:center;gap:6px;min-width:0;background:rgba(2,4,2,.84);border:1px solid rgba(255,217,77,.5);border-radius:8px;padding:3px 8px 4px;box-shadow:inset 0 0 10px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.45)}
+.ledlab{font-size:9px;font-weight:900;letter-spacing:.14em;color:#cfd3ff;white-space:nowrap}
+.ledval{font-family:"Courier New",ui-monospace,monospace;font-size:clamp(16px,5vw,21px);font-weight:700;line-height:1;letter-spacing:.04em;min-width:3ch;text-align:right;white-space:nowrap}
+.ledval.win{color:#ff5a36;text-shadow:0 0 6px rgba(255,90,54,.9),0 0 14px rgba(255,90,54,.45)}
+.ledval.coins{color:#3dff7a;text-shadow:0 0 6px rgba(61,255,122,.85),0 0 14px rgba(61,255,122,.4)}
+/* ===== ストック示唆ランプ（FEVER中・JACKPOT CHANCE中だけ counterBar 中央に出す） =====
+   ストックあり＝金色ランプが点灯＋脈動し数字も金色／ストック0＝ランプ消灯・数字グレーで区別する */
+#stockBox{display:none}
+#stockBox.on{display:flex}
+.stocklamp{width:11px;height:11px;border-radius:50%;background:#3a3f4a;box-shadow:inset 0 1px 2px rgba(0,0,0,.85);flex:none}
+#stockBox.has .stocklamp{background:radial-gradient(circle at 35% 35%,#fff6c9,#ffd94d 55%,#e09a12);box-shadow:0 0 8px rgba(255,217,77,.95),0 0 16px rgba(255,217,77,.5);animation:stockLampPulse 1s ease-in-out infinite alternate}
+.ledval.stock{color:#8a8fa3;min-width:2ch}
+#stockBox.has .ledval.stock{color:#ffd94d;text-shadow:0 0 6px rgba(255,217,77,.9),0 0 14px rgba(255,217,77,.45)}
+@keyframes stockLampPulse{from{filter:brightness(1)}to{filter:brightness(1.4)}}
+.lampstrip{position:absolute;top:8px;bottom:8px;width:16px;border-radius:99px;background-color:rgba(0,0,0,.4);background-image:radial-gradient(circle at 50% 50%,#fff6c9 0 3px,#ffd94d 4px,rgba(255,217,77,.18) 7px,transparent 8px);background-size:16px 30px;background-repeat:repeat-y;animation:lampChase 1.1s linear infinite;z-index:3;pointer-events:none}
+.lampstrip.l{left:5px}
+.lampstrip.r{right:5px;animation-delay:.55s}
+@keyframes lampChase{from{background-position:50% 0}to{background-position:50% 30px}}
+#stageArea.feverlamps .lampstrip{animation-duration:.35s;filter:brightness(1.3) saturate(1.4)}
+#tray{height:12px;margin-top:6px;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#3c3f6e,#14163a);box-shadow:inset 0 3px 6px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.15);background-image:radial-gradient(circle at 50% 55%,#ffe97a 0 4px,#c47b12 5px,transparent 6px),linear-gradient(180deg,#3c3f6e,#14163a);background-size:26px 18px,100% 100%;background-repeat:repeat-x,no-repeat}
+#machine{padding:8px 32px 8px;position:relative}
+#reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:linear-gradient(180deg,#10123a,#191d55);border:3px solid #d4af37;border-radius:14px;padding:10px;position:relative;box-shadow:0 0 0 2px #6e5210,inset 0 0 26px rgba(0,0,0,.65)}
+#reels::after{content:"";position:absolute;inset:0;border-radius:11px;background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 30%,transparent 48%);pointer-events:none;z-index:2}
+.cell{aspect-ratio:3/2;background:linear-gradient(180deg,#ffffff,#dfe4ff);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,8vw,38px);font-weight:900;color:#23265e;overflow:hidden;position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.28),inset 0 -2px 4px rgba(255,255,255,.5)}
+.cell img{width:100%;height:100%;object-fit:cover}
+.cell img.mem{object-position:center 25%}
+.cell.seven{color:#e23b3b;text-shadow:0 2px 0 #ffd94d}
+.cell.replay{color:#f5a623}
+.cell.win{animation:winflash .35s ease-in-out 4 alternate;box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
+@keyframes winflash{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+.cell.spinning{filter:blur(2px) brightness(1.2)}
+#feverMeter{display:none;margin-top:10px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
+#feverMeter.on{display:block}
+#feverMeter .bar{height:10px;background:#10123a;border-radius:99px;overflow:hidden;margin-top:4px}
+#feverMeter .fill{height:100%;width:0%;background:linear-gradient(90deg,#ff5d8f,#ffd94d,#43e08a,#39c2ff);transition:width .4s}
+#zoneInfo{display:none;margin-top:10px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:900;text-align:center}
+#zoneInfo.on{display:block}
+#rushMembers{display:none;gap:3px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+#rushMembers.on{display:flex}
+#rushMembers img{width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}
+
+/* ===== message & controls ===== */
+#msg{min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:16px;padding:4px 6px;line-height:1.35}
+#spinBtn{display:block;width:100%;min-height:56px;border-radius:16px;font-size:24px;font-weight:900;letter-spacing:.25em;color:#4a2c00;background:radial-gradient(120% 160% at 50% 0%,#fff3a6 0%,#ffe97a 34%,#ffb52e 78%,#e09a12 100%);box-shadow:0 5px 0 #b97a12,0 8px 18px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.85),inset 0 -6px 10px rgba(146,90,0,.35);transition:transform .06s}
+#spinBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97a12}
+#spinBtn:disabled{filter:grayscale(.6) brightness(.7);box-shadow:0 3px 0 #555}
+#spinBtn.free{background:linear-gradient(180deg,#8df5bb,#2ec76f);color:#06381c;box-shadow:0 5px 0 #177a43,0 8px 18px rgba(0,0,0,.45)}
+.subrow{display:flex;gap:8px;margin-top:8px}
+.subbtn{flex:1;min-height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px}
+.subbtn.accent{background:linear-gradient(180deg,#ff7aa5,#e83e77);border-color:#ff9dbd}
+
+/* ===== paytable ===== */
+.paytable{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.paytable h3{font-size:13px;letter-spacing:.2em;color:var(--gold);margin-bottom:6px}
+.paytable table{width:100%;border-collapse:collapse;font-size:14px}
+.paytable td{padding:4px 2px;border-bottom:1px dashed #343a85}
+.paytable td:last-child{text-align:right;font-weight:900;color:var(--gold)}
+.paytable tr:last-child td{border-bottom:none}
+.pt-sym{width:27px;height:27px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-right:3px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.note{font-size:11px;color:var(--sub);margin-top:10px;line-height:1.6}
+
+/* ===== fx layer ===== */
+#fx{position:absolute;inset:0;z-index:20;display:none;overflow:hidden}
+#fx.on{display:block}
+#fx .dim{position:absolute;inset:0;background:rgba(5,6,25,.72)}
+.fxcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.bubble{background:#fff;color:#23265e;border-radius:16px;padding:12px 16px;font-weight:900;font-size:17px;max-width:88%;position:relative;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:7px solid transparent;border-top:10px solid #fff;border-bottom:none}
+.bubble.hot{background:linear-gradient(180deg,#fff3f6,#ffd9e6);color:#a1123c;outline:3px solid var(--pink)}
+.speaker{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.speaker img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid var(--gold)}
+.speaker .nm{font-weight:900;text-shadow:0 2px 6px #000}
+/* セリフ演出のレイアウト：左に実写（写真＋名前）、右にセリフ。セリフの文字は明朝体で出す。
+   写真は枠ごと少し小さくし（枠の中に余白は作らない）、空いた幅は右のセリフ側に回る。
+   吹き出しのしっぽは下向きから、左の写真へ向く左向きに変える */
+.serif-row{display:flex;align-items:center;gap:12px;width:100%;max-width:470px;padding:0 4px}
+.serif-left{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.serif-photo{width:100px;height:126px;object-fit:cover;object-position:center 22%;border-radius:14px;border:4px solid var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.serif-left .nm{font-weight:900;font-size:14px;color:#fff;text-shadow:0 2px 6px #000}
+.serif-row .bubble{flex:1;font-family:"Noto Serif JP","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif;font-weight:900}
+.serif-row .bubble:after{left:-11px;bottom:auto;top:50%;transform:translateY(-50%);border:7px solid transparent;border-right:11px solid #fff;border-left:none}
+.serif-row .bubble.hot:after{border-right-color:#fff3f6}
+#fx .serif-photo{width:80px;height:100px}
+.bigtext{font-size:clamp(30px,9vw,52px);font-weight:900;line-height:1.25;max-width:100%;overflow-wrap:break-word;padding:0 2px;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(255,217,77,.6)}
+.rainbow-text{background:linear-gradient(90deg,#ff5d8f,#ffb52e,#f7e94d,#43e08a,#39c2ff,#b06bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.minis{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;align-items:flex-end;padding:0 8px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding)) + 10px)}
+.mini{display:flex;flex-direction:column;align-items:center;animation:rise .5s ease both}
+/* ミニキャラ予告：白枠カードはやめ、背景透過の切り抜きキャラそのものを直接出す。
+   サイズは人数によらず固定し、人数分の広がりは並びと折り返しで吸収する */
+.mini img{width:96px;height:auto;display:block;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
+/* ミニキャラ予告の看板：文字だけの吹き出しではなく、板＋枠＋鋲のある本物のサインボード風に出す。
+   文字は丸ゴシック（M PLUS Rounded 1c）。看板は最後に1つだけ・期待度との対応は従来どおり */
+.finalsign{position:absolute;left:50%;top:12px;transform:translateX(-50%) rotate(-1.6deg) scale(.45);opacity:0;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em;color:#6b3410;background:linear-gradient(180deg,#fffbe9,#ffe9b8);border:5px solid #8a5a1e;border-radius:10px;padding:8px 24px 9px;box-shadow:inset 0 0 0 2px #fff6da,inset 0 -6px 0 rgba(160,100,20,.16),0 8px 20px rgba(0,0,0,.5);white-space:nowrap;transition:opacity .25s ease,transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:6}
+.finalsign.on{opacity:1;transform:translateX(-50%) rotate(-1.6deg) scale(1)}
+.finalsign:before,.finalsign:after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#8a5a1e 72%);box-shadow:inset 0 -1px 1px rgba(0,0,0,.45)}
+.finalsign:before{left:7px}
+.finalsign:after{right:7px}
+.finalsign.hot{color:#a1123c;background:linear-gradient(180deg,#fff6f8,#ffc7da);border-color:#c2185b;box-shadow:inset 0 0 0 2px #ffe3ee,inset 0 -6px 0 rgba(194,24,91,.14),0 8px 22px rgba(0,0,0,.5),0 0 18px rgba(255,93,143,.55)}
+.finalsign.hot:before,.finalsign.hot:after{background:radial-gradient(circle at 35% 30%,#ffd7e6,#c2185b 72%)}
+@keyframes rise{from{transform:translateY(90px);opacity:0}to{transform:translateY(0);opacity:1}}
+.cutin{position:absolute;top:50%;z-index:5;border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.55);animation:cutinIn .35s ease both}
+.cutin img{width:100%;height:100%;object-fit:cover}
+@keyframes cutinIn{from{transform:translateY(-50%) translateX(60px);opacity:0}to{transform:translateY(-50%) translateX(0);opacity:1}}
+@keyframes glowPulse{from{filter:brightness(1)}to{filter:brightness(1.3)}}
+.frame-white{border:5px solid #fff}.frame-red{border:5px solid #ff3b30}.frame-gold{border:5px solid var(--gold)}
+.frame-rainbow{border:5px solid transparent;background:linear-gradient(#000,#000) padding-box,linear-gradient(45deg,#ff5d8f,#ffb52e,#43e08a,#39c2ff,#b06bff) border-box}
+/* ===== 虹色級演出共通のライトアップ：画面の上と下から虹色の光が差し込み、画面全体へ広がっていく。
+   上端・下端で一番強く、中央へ向けて薄くなるグラデーション（マスク）で光を全画面に行き渡らせ、
+   さらに全体に淡い虹色のウォッシュを流して、画面いっぱいに虹色が満ちる見え方にする。
+   光が一番薄い中央付近に演出本体の文字・画像が来るため、本体は光の上でも読みやすい。
+   重ね順も本体優先：このレイヤーは背景（扉・白背景・ぼかし背景など）より上、本体の文字・画像
+   （扉文字 z4／次回予告 z4／JC当選画 z4・文字 z5／FEVERタイトル z4／上乗せ z4／カットイン z5）より下に置き、
+   本体は常に光の上にフル強度で描かれる。pointer-events:noneで操作の邪魔もしない ===== */
+.rainbow-lights{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+/* PUSH後の実写カットイン：演出ゾーン全体に写真を出す（小さな額縁窓で写真が切れて見える出し方は廃止）。
+   写真本体は contain で全体を見せ、余白は同じ写真のぼかし下地で埋める。名前ラベルは下部に重ね、
+   虹枠のときの虹ライトアップ（z3）より上に置く */
+.pushcut-full{position:absolute;inset:0;overflow:hidden;border-radius:10px;animation:pcIn .35s ease both}
+.pushcut-full .pc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.92);transform:scale(1.15)}
+.pushcut-full .pc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pushcut-full .nm{position:absolute;left:0;right:0;bottom:10px;z-index:5;text-align:center;font-size:17px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.6)}
+@keyframes pcIn{from{transform:scale(1.07);opacity:0}to{transform:scale(1);opacity:1}}
+.rainbow-lights:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,93,143,.22),rgba(255,181,46,.15) 30%,rgba(67,224,138,.11) 50%,rgba(57,194,255,.15) 72%,rgba(176,107,255,.22));background-size:100% 230%;animation:rbWash 3.4s ease-in-out infinite alternate}
+.rainbow-lights i{position:absolute;left:-12%;right:-12%;top:0;bottom:0;background:linear-gradient(90deg,#ff5d8f,#ffb52e,#f7e94d,#43e08a,#39c2ff,#b06bff,#ff5d8f);background-size:220% 100%;filter:blur(10px) saturate(1.6)}
+.rainbow-lights i.t{-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.35) 58%,transparent 88%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.35) 58%,transparent 88%);transform-origin:50% 0;animation:rbFlow 2.3s linear infinite,rbSpread 1.9s ease-in-out infinite alternate}
+.rainbow-lights i.b{-webkit-mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.35) 58%,transparent 88%);mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.35) 58%,transparent 88%);transform-origin:50% 100%;animation:rbFlow 2.3s linear infinite reverse,rbSpread 1.9s ease-in-out infinite alternate-reverse}
+@keyframes rbFlow{from{background-position:0 0}to{background-position:220% 0}}
+@keyframes rbWash{from{background-position:50% 0;opacity:.55}to{background-position:50% 100%;opacity:.95}}
+@keyframes rbSpread{from{transform:scaleY(.62);opacity:.65}to{transform:scaleY(1.04);opacity:.95}}
+/* ===== スポットライト予告：画面の上からスポットライトが差して光る予告。
+   色・強さは期待度段階（1〜8）で変わり、段階の色はステップアップと同じ
+   白→黄→青→緑→紫→赤→金→虹。段階が上がるほど光が太く・明るく・本数が増え、
+   高段階では環境光（.spot-amb）も重なって画面全体が色づく。
+   ビームは台形（clip-path）に screen ブレンドで重ね、上端の光源グローと
+   下端の光だまりで「上から差す光」を作る。揺れ（spotSway）は緩やかに続ける ===== */
+.spot-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s ease}
+.spot-wrap.on{opacity:1}
+.spot-amb{position:absolute;inset:0}
+.spot-pos{position:absolute;top:-2%;height:104%}
+.spot-beam{position:absolute;inset:0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;filter:blur(1.5px);transform-origin:50% 0;animation:spotSway 2.4s ease-in-out infinite alternate}
+.spot-src{position:absolute;top:0;left:50%;transform:translateX(-50%);width:36px;height:15px;border-radius:50%;filter:blur(3px)}
+.spot-pool{position:absolute;bottom:-3%;height:15%;border-radius:50%;filter:blur(6px);transform:translateX(-50%)}
+@keyframes spotSway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+/* 扉：実写扉画像を左右2枚に割り、ヒンジ側を軸に3Dで重く開く */
+/* 扉の向こう側は白背景というだけのシンプルな構成：コンテナ自体を白背景にする。
+   光は円形には広げない。黄色い光の帯（.doorlight）を扉の奥の中央に置き、
+   扉が開く動き（1.7s・同じイージング）に合わせて帯の幅が左右へ広がることで、
+   「扉の隙間と一緒に黄色い光が広がる」見え方にする。
+   光は抑えめにする：中心でも白に近い淡い黄色にとどめ、帯の広がりも画面幅いっぱいにはせず、
+   扉が自然に開いて奥の白がのぞく程度の弱さにする（強すぎる黄色の主張をなくす） */
+.doors{position:absolute;inset:0;display:flex;perspective:1100px;background:#fff;overflow:hidden}
+.doorlight{position:absolute;top:0;bottom:0;left:50%;width:0;transform:translateX(-50%);z-index:0;background:linear-gradient(90deg,rgba(255,220,90,0) 0%,rgba(255,220,90,.14) 22%,rgba(255,236,150,.32) 42%,rgba(255,250,220,.48) 50%,rgba(255,236,150,.32) 58%,rgba(255,220,90,.14) 78%,rgba(255,220,90,0) 100%);opacity:0;transition:width 1.7s cubic-bezier(.72,-.02,.26,1),opacity .3s ease}
+.doors.open .doorlight{width:72%;opacity:.55}
+.door{flex:1;position:relative;z-index:1;background-repeat:no-repeat;background-size:200% 100%;transition:transform 1.7s cubic-bezier(.72,-.02,.26,1),filter 1.7s ease;box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+.door:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.15),transparent 42%,rgba(0,0,0,.20) 88%);pointer-events:none}
+.door.l{background-position-x:0%;transform-origin:left center;border-right:2px solid rgba(0,0,0,.7)}
+.door.r{background-position-x:100%;transform-origin:right center;border-left:1px solid rgba(255,255,255,.10)}
+.door.wood{background-image:url(assets/door-normal.jpg)}
+.door.iron{background-image:url(assets/door-iron.jpg)}
+.door.red{background-image:url(assets/door-red.jpg)}
+.door.gold{background-image:url(assets/door-gold.jpg)}
+.door.rainbow{background-image:url(assets/door-rainbow.jpg)}
+.doors.open .door.l{transform:rotateY(71deg);filter:brightness(.6)}
+.doors.open .door.r{transform:rotateY(-71deg);filter:brightness(.6)}
+/* 扉演出の流れ：暗転→扉が出現→扉が開く（開く動きに合わせて黄色い光が扉の隙間と一緒に広がり、奥は白背景）→扉に対応する文字画像を大きく出す */
+.doors{opacity:0;transform:scale(1.05);transition:opacity .8s ease,transform .8s ease}
+.doors.in{opacity:1;transform:scale(1)}
+.doorblack{position:absolute;inset:0;background:#000;z-index:2;opacity:1;transition:opacity 1s ease;pointer-events:none}
+.doorblack.out{opacity:0}
+/* 奥の白背景：形を持った広がり方はさせず、筆文字を出すタイミングでそのまま白一色へ切り替えるだけ（.on） */
+.doorwhite{position:absolute;inset:0;background:#fff;z-index:3;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.doorwhite.on{opacity:1}
+.doorflash{position:absolute;inset:0;background:#fff;z-index:6;opacity:0;pointer-events:none}
+.doorflash.go{animation:doorFlash .8s ease both}
+@keyframes doorFlash{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+/* 扉が開いたあとの文字：承認済みの文字画像の透過版（-cut、白背景を抜いたもの）を白背景の上に重ねる。
+   白背景つきの画像をそのまま置くと、画像の四角い輪郭が帯状の段差として見えてしまうため、必ず透過版を使う。
+   画像自体が縦書き・ナナメの筆文字デザインなので、回転やフチ取りは付けない。
+   色分けは画像側で確定済み：チャンス！＝白／発展！＝赤／あつい！＝白／激アツ！＝赤／確定！＝虹／ファスペン！＝虹／やったね！＝虹 */
+#fxDoorText{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+#fxDoorText.pop{animation:doorTextPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes doorTextPop{from{transform:scale(2.1);opacity:0}to{transform:scale(1);opacity:1}}
+.doorimg{display:block;width:min(94vw,880px);height:min(92vh,92dvh,880px);object-fit:contain}
+/* 次回予告プレミアム（虹色・まっすぐ縦書き）は通常版より大きく、全画面に対して存在感のある大きさで出す */
+.doorimg.premium{width:min(98vw,1000px);height:min(97vh,97dvh,1200px)}
+/* 次回予告：扉は経由せず、リール回転中にいきなり全画面へ出す。土台は扉文字と同じ白背景で、
+   「次回予告！」の文字画像（通常＝赤文字版／プレミアム＝虹色版）を扉文字と同じドンッという拡大で出す。
+   そのあとの中身も同じ白背景の上に、扉文字画像と同じ見せ方（中身4文言すべて文字画像の透過版）で続ける */
+.jikai-stage{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jikai-pop{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;width:100%;height:100%;animation:doorTextPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.jikai-text{font-family:"Yuji Syuku","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",serif;font-size:clamp(34px,10.5vw,64px);line-height:1.35;text-align:center;transform:rotate(-3deg);color:#c8101e;-webkit-text-stroke:1.5px #7a0d14;paint-order:stroke fill;text-shadow:0 3px 0 rgba(255,217,77,.9),0 6px 18px rgba(0,0,0,.25);padding:0 12px;max-width:94%;overflow-wrap:break-word}
+/* ひび割れ：銃弾の着弾イメージ。1発目＝左側に局所ひび、2発目＝右側にも局所ひび、3発目＝中央に当たって画面全体が割れる */
+/* 画面全体のひび（3段階目）：実写ガラスひび（透過PNG）を画面いっぱいに広げる。3段階目だけがこの見せ方になる */
+.glasscrack{position:absolute;inset:0;background-image:url(assets/crack-glass.webp);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 6px rgba(160,210,255,.35));animation:crackIn .16s ease both}
+@keyframes crackIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+/* 局所ひび（1・2段階目）：同じ実写ひびを着弾点中心の小さな円形パッチとしてだけ見せ、縁はマスクでフェードさせて画面全体へは広げない */
+.cracklocal{position:absolute;aspect-ratio:1;background-image:url(assets/crack-glass.webp);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 5px rgba(160,210,255,.35));-webkit-mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);transform:translate(-50%,-50%);animation:crackLocalIn .18s ease both}
+.cracklocal.hitL{left:25%;top:44%;width:47%}
+.cracklocal.hitR{left:75%;top:40%;width:47%}
+.cracklocal.stay{animation:none}
+@keyframes crackLocalIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.24)}55%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* 着弾点フラッシュ：当たった場所だけが一瞬白く光る */
+.impactflash{position:absolute;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(200,225,255,.55) 26%,transparent 68%);pointer-events:none;opacity:0;animation:impactFlash .38s ease-out both}
+.impactflash.fL{left:25%;top:44%}
+.impactflash.fR{left:75%;top:40%}
+.impactflash.fC{left:50%;top:47%;width:46%}
+@keyframes impactFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+/* 着弾の衝撃：演出ゾーン全体が軽く揺れる（3発目は少し強く） */
+#screenZone.impactshake{animation:impactShake .34s ease both}
+#screenZone.impactshakeBig{animation:impactShakeBig .5s ease both}
+@keyframes impactShake{0%{transform:translate(0,0)}18%{transform:translate(-4px,2px)}38%{transform:translate(3px,-2px)}58%{transform:translate(-2px,-1px)}78%{transform:translate(1px,1px)}100%{transform:translate(0,0)}}
+@keyframes impactShakeBig{0%{transform:translate(0,0)}14%{transform:translate(-7px,4px)}30%{transform:translate(6px,-4px)}46%{transform:translate(-5px,-3px)}62%{transform:translate(4px,2px)}78%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+
+.shard{position:absolute;top:44%;z-index:3;width:14px;height:18px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(150,200,255,.35) 60%,rgba(255,255,255,.75));clip-path:polygon(50% 0,100% 78%,18% 100%,0 30%);pointer-events:none;animation:shardFall 1.15s ease-in both}
+@keyframes shardFall{to{transform:translateY(46vh) rotate(340deg);opacity:0}}
+/* PUSHボタン：承認済みボタン画像（黒背景を黒抜き透過処理した push-button.webp）をそのまま使う。
+   台座なしのボタン本体のみ。待機中は従来どおり pulse で鼓動し、押すと .pressed で沈み込み＋発光してから次へ進む */
+.pushbtn{width:150px;height:150px;border:none;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pulse .6s ease-in-out infinite alternate;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,40,40,.4))}
+.pushbtn img{display:block;width:100%;height:100%;pointer-events:none;transition:transform .08s ease}
+.pushbtn:active img{transform:scale(.93)}
+.pushbtn.big{width:min(92vw,360px);height:min(92vw,360px)}
+.pushbtn.drop{animation:dropIn 1.9s cubic-bezier(.4,0,.6,1) both}
+.pushbtn.pressed{animation:pushPress .38s ease both}
+@keyframes pushPress{0%{transform:scale(1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) brightness(1)}30%{transform:scale(.85) translateY(7px);filter:drop-shadow(0 3px 8px rgba(0,0,0,.5)) brightness(1.7) drop-shadow(0 0 30px rgba(255,60,60,.95))}62%{transform:scale(.94) translateY(3px);filter:drop-shadow(0 6px 12px rgba(0,0,0,.5)) brightness(1.25) drop-shadow(0 0 16px rgba(255,60,60,.6))}100%{transform:scale(.96) translateY(2px);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5)) brightness(1.1)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes dropIn{0%{transform:translateY(-70vh)}72%{transform:translateY(0)}84%{transform:translateY(-10px)}92%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.shake{animation:shk .12s linear infinite}
+@keyframes shk{0%{transform:translate(0,0)}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-4px,-4px)}100%{transform:translate(4px,4px)}}
+.grayout{filter:grayscale(1) brightness(.65)}
+.confetti{position:absolute;top:-14px;width:9px;height:15px;opacity:.95;animation:fall linear both;z-index:5}
+/* 落下距離は vh 固定（旧60vh）だと全画面演出で画面の6割あたりで止まって見えたため、
+   confettiBurst が受け皿（fxHost）の実高さ＋余裕分を --fall に入れて一番下まで落とす。
+   --fall が無い場合の保険として 112vh を既定値にする */
+@keyframes fall{to{transform:translateY(var(--fall,112vh)) rotate(720deg)}}
+/* ===== FEVER突入タイトル画像（虹色FEVER＋ミニキャラ8人） ===== */
+.fever-title-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:feverTitleIn .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes feverTitleIn{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
+.fever-title-img.out{transition:opacity .5s ease,transform .5s ease;opacity:0;transform:scale(1.07)}
+.fever-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+.fever-flash.go{animation:feverFlash .7s ease both}
+@keyframes feverFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+/* ===== プチュン後プレミアムシーケンス：4フレーズ（黒背景に白字・明朝体のテキスト）→青空の指さし→FEVER突入 =====
+   4コマ画像は区切り線が画面に入るため廃止し、フレーズをテキストで1つずつ出す。
+   テンポは大幅にゆっくり：フェードイン約0.9秒＋しっかり読める静止時間＋フェードアウト約0.9秒に
+   黒の余韻を挟んで切り替える（タイミングはJS側の wait で制御） */
+.puchun-seq{position:absolute;inset:0;background:#000;overflow:hidden;transition:opacity .5s ease}
+.pp-phrases{position:absolute;inset:0;transition:opacity .5s ease}
+.puchun-seq.sky .pp-phrases{opacity:0}
+/* 文字サイズは画面幅（vw）ではなく演出ゾーン自身の幅（cqw）を基準にする。
+   ゾーンは左右マージン分だけ画面より狭く、vw基準だと最長行「ファーストペンギンを」が
+   はみ出して切れていた（断ずれ）。cqw非対応環境向けにvwの控えめな指定を先に置く */
+.pp-phrase{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;color:#fff;font-family:"Noto Serif JP","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif;font-weight:700;font-size:clamp(20px,6.2vw,42px);font-size:clamp(19px,8.4cqw,42px);letter-spacing:.06em;line-height:1.55;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.pp-phrase.on{opacity:1}
+/* 青空の指さし画像は正方形。全体（8人の手）を切らずに見せるため contain を本表示にし、
+   余白は同じ画像をぼかして広げた下地で埋める（空の色がつながって見える） */
+.pp-skybg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(1.06);transform:scale(1.18);opacity:0;transition:opacity .8s ease}
+.pp-sky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.07);transition:opacity .8s ease,transform 3.4s ease}
+.pp-skybg.on{opacity:1}
+.pp-sky.on{opacity:1;transform:scale(1)}
+/* ===== 成功／失敗の決着画像（パチ文字系）：背景なし（透過）で、その時の演出画面の上に重ねてドンッと出す =====
+   result-seiko.webp／result-shippai.webp は背景を抜いた透過版（失敗は黒背景をRUSH金文字と同じ
+   黒抜きの考え方で除去、成功はパステル背景を除去し、どちらも文字部分だけを切り抜いて余白を詰めた）。
+   そのため画面ごと切り替えず、fxResultImg が現在の演出画面（fxHost）へそのまま重ねるだけでよい。
+   出現アニメーション・保持時間・フェードアウトは従来どおり（resultPop は JACKPOTタイトルと共用だったため、
+   こちらは中央配置の translate を含む resultCutPop に分けた） */
+.result-img{position:absolute;left:50%;top:50%;width:min(94%,640px);height:auto;max-height:94%;object-fit:contain;z-index:30;pointer-events:none;transform:translate(-50%,-50%);animation:resultCutPop .45s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+@keyframes resultCutPop{from{transform:translate(-50%,-50%) scale(1.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/* 成功ロゴだけ：保持中ずっと金色のグローで脈打ち、勝った余韻を持たせる（失敗側には付けない） */
+.result-img.success{animation:resultCutPop .45s cubic-bezier(.34,1.56,.64,1) both,resultSuccessPulse 1.05s ease-in-out .5s infinite alternate}
+@keyframes resultSuccessPulse{from{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(255,217,77,.45)) brightness(1)}to{transform:translate(-50%,-50%) scale(1.045);filter:drop-shadow(0 12px 28px rgba(0,0,0,.5)) drop-shadow(0 0 26px rgba(255,217,77,.85)) brightness(1.13)}}
+@keyframes resultPop{from{transform:scale(1.4);opacity:0}to{transform:scale(1);opacity:1}}
+.result-img.out{transition:opacity .45s ease,transform .45s ease;opacity:0;transform:translate(-50%,-50%) scale(1.06)}
+/* ===== JACKPOT CHANCE突入タイトル画像（赤グラデーション文字）：ゾーンいっぱいにドンッと出す ===== */
+.jackpot-title-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:30;pointer-events:none;animation:resultPop .45s cubic-bezier(.34,1.56,.64,1) both}
+.jackpot-title-img.out{transition:opacity .45s ease,transform .45s ease;opacity:0;transform:scale(1.06)}
+/* ===== PENGUIN RUSH突入タイトル画像（金文字）：黒背景を透過化した画像を背景へ重ねて出す =====
+   title-rush.webp は生成画像の黒背景を黒抜き処理済み（黒→透明、金文字の輝度→不透明度に変換し
+   色を復元）。そのため通常のimgとして置くだけで、ゾーンのスライドショー背景の上に
+   金文字だけが浮かび上がって重なる。下地にはfxのdim（暗幕）が入る */
+.rush-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;pointer-events:none}
+.rush-title-img{width:min(94%,560px);animation:rushTitleIn .45s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 6px 22px rgba(255,190,40,.35))}
+@keyframes rushTitleIn{from{transform:scale(1.45);opacity:0}to{transform:scale(1);opacity:1}}
+.rush-title-img.out{transition:opacity .45s ease,transform .45s ease;opacity:0;transform:scale(1.06)}
+.rush-sub{margin-top:14px;font-weight:700;text-shadow:0 2px 6px #000}
+/* ===== 擬似連のNEXTロゴ（支給画像を黒抜き透過化したもの）：段階で大きさと強さが上がる =====
+   s1=1回目（青・控えめ）／s2=2回目（赤・大きめ）／s3=3回目・最終（赤・最大。フラッシュと紙吹雪はJS側で重ねる） */
+.next-logo{display:block;height:auto;animation:nextPop .45s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
+.next-logo.s1{width:min(52%,260px)}
+.next-logo.s2{width:min(68%,340px)}
+.next-logo.s3{width:min(88%,450px)}
+@keyframes nextPop{0%{transform:scale(1.7);opacity:0}55%{opacity:1}100%{transform:scale(1);opacity:1}}
+/* ===== COME BACK CHANCE突入タイトル：背景付きカード枠は廃止し、ロゴの文字部分だけ（背景透過の切り抜き）を大きくドンッと出す。
+   出たあとはホワイトアウトして通常背景に戻る（JS側で .fever-flash を併用） ===== */
+.cb-title-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;pointer-events:none;transition:opacity .45s ease}
+.cb-title-wrap.out{opacity:0}
+.cb-title-img{width:min(96%,560px);animation:rushTitleIn .45s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+/* ===== COME BACK CHANCE中：演出ゾーン左上にロゴを小さく常時表示（残りゲーム数つき） =====
+   モードが comeback の間だけ updateHUD が .on を付ける。終了（FEVER復帰／ゲーム数消化）で消える */
+#cbBadge{position:absolute;top:6px;left:6px;z-index:8;display:none;width:clamp(108px,31%,140px);pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+#cbBadge.on{display:block;animation:cbBadgeIn .4s ease both}
+#cbBadge img{display:block;width:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+#cbBadge .cb-left{margin-top:3px;text-align:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-size:11px;font-weight:800;color:#fff;background:rgba(10,8,40,.75);border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:1px 6px;letter-spacing:.04em;white-space:nowrap}
+@keyframes cbBadgeIn{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+/* ===== LAST JUDGMENT（作り替え版）：純獲得表示→暗転→白字明朝「LAST / JUDGMENT」→心臓の鼓動ズーム×3→決着 =====
+   .lj-stage は黒背景＋文字のまとまり。鼓動ではこのステージごと拡縮して「画面がズームする」感じを出す */
+.lj-stage{position:absolute;inset:0;background:#000;overflow:hidden}
+.lj-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.lj-fade.on{opacity:1}
+.lj-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif JP","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho",serif;font-weight:700;font-size:clamp(32px,9.5vw,52px);letter-spacing:.22em;line-height:1.55;text-align:center;text-indent:.22em;opacity:0;transition:opacity .6s ease}
+.lj-text.on{opacity:1}
+.lj-stage.beat{animation:ljBeat 1.15s ease-in-out 3}
+@keyframes ljBeat{0%{transform:scale(1)}12%{transform:scale(1.13)}26%{transform:scale(1.015)}38%{transform:scale(1.075)}58%{transform:scale(1)}100%{transform:scale(1)}}
+.lj-netlab{font-weight:900;letter-spacing:.24em;color:var(--gold);font-size:14px}
+.lj-net{margin-top:10px;font-size:clamp(26px,7.6vw,42px);font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(255,217,77,.55)}
+/* ===== 上乗せ表示（専用画像）：金額ごとのパチ文字ロゴ画像をドンッと出す =====
+   uwase-○○.webp は承認済み生成画像（黒背景）の黒を、RUSH金文字と同じ黒抜き処理で
+   透過化したもの（黒→透明、文字の輝度→不透明度に変換し色を復元、余白はトリミング済み）。
+   そのため通常のimgとして置くだけで、演出ゾーンの背景の上にパチ文字だけが浮かび上がる。
+   登場は uwaseIn：奥から大きく飛び出して静止するドンッという出方＋白フラッシュ（JS併用） */
+.uwase-wrap{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+.uwase-img{width:min(97%,560px);animation:uwaseIn .5s cubic-bezier(.22,1.35,.36,1) both;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+@keyframes uwaseIn{0%{transform:scale(1.9) rotate(-4deg);opacity:0}55%{transform:scale(.96) rotate(.6deg);opacity:1}78%{transform:scale(1.05) rotate(-1.4deg)}100%{transform:scale(1) rotate(-1deg)}}
+.uwase-img.out{transition:opacity .4s ease,transform .4s ease;opacity:0;transform:scale(1.08) rotate(-1deg)}
+/* ===== FEVER中ずっと軽く降り続ける紙吹雪レイヤー（演出ゾーン内） ===== */
+#feverConfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;display:none}
+#feverConfetti.on{display:block}
+.fconfetti{position:absolute;top:-16px;width:8px;height:13px;opacity:.9;animation:feverFall linear both}
+/* こちらも vh 固定（旧62vh）をやめ、spawnFeverConfetti がレイヤーの実高さ＋余裕分を --fall に入れて
+   演出ゾーンの一番下まで落とす（保険の既定値は 112vh） */
+@keyframes feverFall{to{transform:translateY(var(--fall,112vh)) rotate(660deg)}}
+/* ===== 発展：全画面レイアウトは上から「タイトルロゴ → 演出画像（上部にラベル） → 人数カウンター → 会話」の縦並び ===== */
+.hatfull{position:absolute;inset:0;overflow:hidden;background:#0a0c2c;display:flex;flex-direction:column}
+.hat-head{flex:none;display:flex;justify-content:center;align-items:flex-start;padding:12px 10px 0;position:relative;z-index:3}
+/* タイトルロゴ：承認済みロゴ画像（黒背景）を黒抜き透過処理したもの。従来の筆文字テキストタイトルの置き換えで、
+   発展中は画面一番上に常時表示する（消えない） */
+.hat-logo{display:block;width:auto;height:auto;max-width:min(94%,540px);max-height:23vh;object-fit:contain;animation:hatLogoIn .45s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+@keyframes hatLogoIn{from{transform:scale(1.7) rotate(-2deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes titlePop{from{transform:translate(-50%,-50%) rotate(-2deg) scale(1.9);opacity:0}to{transform:translate(-50%,-50%) rotate(-2deg) scale(1);opacity:1}}
+.hat-imgwrap{flex:1 1 auto;min-height:0;position:relative;margin:4px 6px 0}
+.hat-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+/* カウンターのラベル：数字の横ではなく、演出画像の上側にピル型で重ねて出す */
+.hat-imglab{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(8,8,32,.82);border:1px solid rgba(255,217,77,.65);color:#fff;font-size:14px;font-weight:900;letter-spacing:.1em;border-radius:99px;padding:4px 16px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.hat-meterzone{flex:none;padding:5px 10px 0;position:relative;z-index:2}
+.hat-bottom{flex:none;padding:7px 10px 12px;display:flex;flex-direction:column;position:relative;z-index:2}
+#fullFx .hat-bottom{padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px)}
+.hatfull .bstatus{font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+/* 進行表示はゲージではなくLED風の数字表記（現在値/目標値・背景透過） */
+.hat-digi{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:3px 8px;margin-top:2px}
+.hat-digi .dnum{font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:27px;line-height:1;letter-spacing:.03em;color:#3dff7a;white-space:nowrap;text-shadow:0 0 8px rgba(61,255,122,.85),0 0 22px rgba(61,255,122,.4),0 2px 5px rgba(0,0,0,.65)}
+.hat-digi .dnum .goal{font-size:19px;color:#baffd2;opacity:.9}
+/* 現在値はカウンターの主役として大きく出す（ラベルは演出画像の上側へ移動済み、目標値／単位は控えめなサイズのまま）。
+   色は目標への接近度で段階変化し、達成時は虹色＋拡大で強く見せる。
+   段階クラス（st-*）は hatPaintCount が現在値／目標値の比率で付け替える。バトンの状況表示（#hatCount）は .hat-digi の外なので影響しない */
+.hat-digi #hatCount{font-size:clamp(60px,18vw,80px);line-height:1}
+.hat-digi #hatCount.st-green{color:#3dff7a;text-shadow:0 0 10px rgba(61,255,122,.9),0 0 26px rgba(61,255,122,.45),0 2px 5px rgba(0,0,0,.65)}
+.hat-digi #hatCount.st-purple{color:#c07dff;text-shadow:0 0 10px rgba(176,107,255,.9),0 0 26px rgba(176,107,255,.5),0 2px 5px rgba(0,0,0,.65)}
+.hat-digi #hatCount.st-yellow{color:#ffd94d;text-shadow:0 0 10px rgba(255,217,77,.95),0 0 26px rgba(255,217,77,.55),0 2px 5px rgba(0,0,0,.65)}
+.hat-digi #hatCount.st-red{color:#ff5252;text-shadow:0 0 12px rgba(255,64,64,.95),0 0 30px rgba(255,64,64,.6),0 2px 5px rgba(0,0,0,.65)}
+.hat-digi #hatCount.st-rainbow{background:linear-gradient(90deg,#ff5d8f,#ffb52e,#f7e94d,#43e08a,#39c2ff,#b06bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 12px rgba(255,217,77,.6)) drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+.hat-digi #hatCount.goal-pop{display:inline-block;animation:goalPop .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes goalPop{0%{transform:scale(1)}35%{transform:scale(1.3)}65%{transform:scale(1.1)}100%{transform:scale(1.18)}}
+.hat-digi .dunit{font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+/* 会話は画面下部のエリアで展開する（画像とカウンターの下） */
+.hat-talk{display:flex;flex-direction:column;gap:5px;min-height:88px}
+.hat-talk .tline{display:flex;gap:8px;align-items:center;animation:rise .3s ease both;text-align:left}
+.hat-talk .tline.r{flex-direction:row-reverse;text-align:left}
+/* 会話の話者は名前ラベルなし：ミニキャラの立ち姿そのもので誰の発言か分かる形にする */
+.hat-talk .tline img{width:62px;height:80px;border-radius:10px;object-fit:cover;object-position:center 6%;background:#fff;border:2px solid #fff;flex:none;box-shadow:0 3px 9px rgba(0,0,0,.45)}
+.hat-talk .tb2{background:#fff;color:#222;border-radius:4px 12px 12px 12px;padding:5px 9px;font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.hat-talk .tline.r .tb2{border-radius:12px 4px 12px 12px;background:#fff6d8}
+.hat-meter{margin-top:7px}
+.hat-meter .mrow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.hatten .count{font-size:19px;font-weight:900;color:var(--gold);line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hatten .gauge{height:13px;background:#10123a;border-radius:99px;overflow:hidden;margin-top:4px;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.hatten .gauge i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--sky),var(--green));transition:width .3s}
+/* 山場の「貯め」：数字が脈打ち、バトンが小刻みに震える */
+#hatCount.tame{display:inline-block;animation:countPulse .45s ease-in-out infinite alternate}
+@keyframes countPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
+.baton-mark.tame{animation:batonTremble .16s linear infinite}
+@keyframes batonTremble{0%{margin-top:0}25%{margin-top:-2px}50%{margin-top:0}75%{margin-top:2px}100%{margin-top:0}}
+/* 会話系テキストのフォント：キャラ同士の会話は丸ゴシック、LINE風トークはゴシック（見出し等は明朝のまま） */
+.hat-talk .tb2,.bubble{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+.talk .tb{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif}
+/* バトン：ゲージではなく「つかめるか」の山場トラック */
+.baton-track{position:relative;height:30px;background:#10123a;border-radius:99px;margin-top:4px;box-shadow:inset 0 2px 5px rgba(0,0,0,.65);overflow:hidden}
+.baton-track:before{content:"";position:absolute;left:10px;right:64px;top:50%;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px)}
+.baton-mark{position:absolute;top:50%;left:5%;width:36px;height:11px;border-radius:99px;background:linear-gradient(90deg,#c98f1b,#ffe97a 50%,#c98f1b);transform:translate(-50%,-50%) rotate(-22deg);box-shadow:0 2px 7px rgba(0,0,0,.55);transition:left .5s ease,top .45s ease,transform .45s ease,opacity .45s ease;z-index:2}
+.baton-mark:after{content:"";position:absolute;right:-9px;top:50%;width:12px;height:5px;border-radius:99px;background:#ff5d8f;transform:translateY(-50%) rotate(24deg)}
+.baton-mark.caught{box-shadow:0 0 0 3px #fff,0 0 18px var(--gold);transform:translate(-50%,-50%) rotate(-6deg) scale(1.12)}
+.baton-mark.dropped{top:118%;transform:translate(-50%,0) rotate(48deg);opacity:.5}
+.baton-goal{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:var(--gold);color:#4a2c00;font-size:10px;font-weight:900;border-radius:99px;padding:3px 8px;z-index:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.talk{width:min(92vw,420px);background:#8fb8dd;border-radius:16px;padding:12px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;gap:8px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.talk .trow{display:flex;gap:8px;align-items:flex-start;animation:rise .3s ease both}
+.talk .trow img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.talk .tb{background:#fff;color:#222;border-radius:4px 14px 14px 14px;padding:7px 11px;font-size:14px;font-weight:700;line-height:1.4;text-align:left}
+.talk .read{font-size:9px;color:#33506e;align-self:flex-end;font-weight:700;white-space:nowrap}
+.cliff{display:flex;align-items:flex-end;width:min(94vw,460px);justify-content:space-between}
+.cliff .side{width:52px;height:90px;background:linear-gradient(180deg,#6b4a2a,#4a3018);border-radius:8px 8px 0 0;flex:none}
+.cliff .jumpers{flex:1;display:flex;justify-content:space-around;align-items:flex-end;height:140px}
+.cliff .jumpers img{width:42px;height:42px;object-fit:cover;border-radius:10px;border:2px solid #fff}
+.jump-anim{animation:jumpArc .8s ease both}
+@keyframes jumpArc{0%{transform:translateY(0)}45%{transform:translateY(-64px)}100%{transform:translateY(0)}}
+.stumble{animation:stumble .8s ease both}
+@keyframes stumble{0%{transform:rotate(0)}40%{transform:rotate(24deg) translateY(6px)}100%{transform:rotate(-14deg) translateY(14px)}}
+.fingers{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;max-width:440px}
+.handsfx{width:min(92vw,500px,52vh);aspect-ratio:1;object-fit:cover;border-radius:18px;border:4px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.55);animation:handsIn .45s ease both}
+.handsfx.big{width:min(97vw,620px,60vh);border-color:#fff}
+/* 逆転演出のセリフはロゴ画像（黒背景を抜いた透過版）で大きく出す */
+.gyak-logo{display:block;width:min(96vw,720px);height:auto;margin-top:16px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55));animation:handsIn .45s ease both}
+.gyak-logo.final{width:min(98vw,820px)}
+/* 縦書きロゴ版（わたしたちは！＝縦書き・左上から右下へ急角度に下がる／あきらめない！＝縦書き）：縦長なので高さ基準で大きく出し、
+   出方はズームイン（小さく→大きく迫ってきて、最後に少し行き過ぎてから収まる） */
+.gyak-logo.vt{width:auto;height:min(50vh,540px);max-width:78vw;animation:gyakZoom .55s cubic-bezier(.2,.9,.3,1) both}
+.gyak-logo.vt.final{height:min(56vh,620px)}
+@keyframes gyakZoom{0%{transform:scale(.15);opacity:0}55%{opacity:1}78%{transform:scale(1.07);opacity:1}100%{transform:scale(1);opacity:1}}
+/* （旧）縦書きロゴと並べる手の画像の縮小サイズ。逆転演出はロゴを画像の上に重ねる形に変更したため現在は未使用 */
+.handsfx.pair{width:min(56vw,300px,32vh)}
+.handsfx.pair.big{width:min(60vw,340px,34vh)}
+/* 逆転演出：手の画像は縮小せず大きいままにし、ロゴはその上に重なって出る（ロゴのズームイン＝gyakZoomは従来どおり） */
+.gyak-stage{position:relative;line-height:0}
+.gyak-stage .handsfx{display:block}
+.gyak-stage .gyak-logo.vt{position:absolute;inset:0;margin:auto;height:96%}
+@keyframes handsIn{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.fingers img{width:21%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--gold)}
+.stamp{position:absolute;inset:0;overflow:hidden}
+.stamp-runner{position:absolute;left:0;animation:stampRun linear both;will-change:transform}
+.stamp-runner img{height:100%;width:auto;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+@keyframes stampRun{from{transform:translateX(-30vw)}to{transform:translateX(112vw)}}
+
+
+/* ===== fx を演出ゾーン内に収めるサイズ調整 ===== */
+#fx .bubble{font-size:15px;padding:10px 13px;max-width:94%}
+#fx .speaker{margin-top:10px}
+#fx .speaker img{width:82px;height:82px}
+#fx .bigtext{font-size:clamp(21px,6.6vw,36px)}
+#fx .hat-logo{max-height:92px;max-width:88%}
+#fx .hat-head{padding-top:6px}
+#fx .hat-bottom{padding-bottom:7px}
+#fx .hat-talk{min-height:70px}
+#fx .hat-talk .tline img{width:50px;height:64px}
+#fx .hat-talk .tb2{font-size:12px;padding:4px 8px}
+#fx .hat-meter{margin-top:5px}
+#fx .hatten .count{font-size:15px}
+#fx .hatten .gauge{height:11px}
+#fx .baton-track{height:24px}
+#fx .hat-result{font-size:13px;min-height:17px;margin-top:3px}
+#fx .pushbtn{width:118px;height:118px;font-size:24px}
+#fx .pushbtn.big{width:290px;height:290px;width:min(88cqw,340px);height:min(88cqw,340px);font-size:32px}
+#fx .pushcut{width:min(180px,56%);aspect-ratio:1;height:auto}
+#fx .talk{width:96%;max-height:97%;padding:9px;gap:5px}
+#fx .talk .trow img{width:30px;height:30px}
+#fx .talk .tb{font-size:12px;padding:5px 8px;line-height:1.35}
+#fx .minis{padding:0 6px 8px}
+#fx .mini{flex:none}
+#fx .mini img{width:clamp(64px,20vw,96px);height:auto}
+#fx .cliff .jumpers{height:104px}
+#fx .cliff .jumpers img{width:34px;height:34px}
+#fx .cliff .side{height:64px;width:40px}
+#fx .handsfx{width:min(240px,62%)}
+#fx .handsfx.big{width:min(270px,68%)}
+#fx .gyak-logo{width:min(88%,300px)}
+#fx .gyak-logo.final{width:min(94%,330px)}
+#fx .gyak-logo.vt{width:auto;height:min(46%,260px)}
+#fx .gyak-logo.vt.final{height:min(52%,300px)}
+.pt-mem{width:34px;height:34px;border-radius:7px;object-fit:cover;vertical-align:-11px;margin-right:2px;border:2px solid var(--gold)}
+.pt-mem.m{border-color:var(--sky)}
+
+/* ===== modal screens ===== */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,6,25,.94);display:none;overflow-y:auto}
+.modal.on{display:block}
+.modal .sheet{max-width:520px;margin:0 auto;padding:18px 14px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding)) + 16px)}
+.modal h2{font-size:22px;font-weight:900;margin-bottom:4px}
+.modal .lead{font-size:12px;color:var(--sub);margin-bottom:14px;line-height:1.6}
+.closebtn{display:block;width:100%;min-height:52px;border-radius:14px;background:linear-gradient(180deg,#ffe97a,#ffb52e);color:#4a2c00;font-weight:900;font-size:17px;margin-top:8px}
+.resultStats{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.resultStats table{width:100%;border-collapse:collapse;font-size:15px}
+.resultStats td{padding:5px 2px;border-bottom:1px dashed #343a85}
+.resultStats td:last-child{text-align:right;font-weight:900;color:var(--gold)}
+.resultStats tr:last-child td{border-bottom:none}
+.ytbanner{display:block;border-radius:14px;overflow:hidden;border:2px solid var(--line);margin-bottom:12px;text-decoration:none;color:var(--ink)}
+.ytbanner img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%}
+.ytbanner .cap{background:var(--panel2);padding:8px 12px;font-weight:900;font-size:14px}
+.shareRow{display:flex;gap:8px;margin-bottom:12px}
+.shareRow a{flex:1;min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;text-decoration:none;color:#fff;font-size:15px}
+.shareX{background:#000;border:1px solid #444}
+.shareLine{background:#06c755}
+.linkbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+/* ===== 続きから再開モーダル ===== */
+.resumeFreshBtn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:900;font-size:16px;margin-top:10px;color:var(--ink)}
+.resumeFreshBtn:active{transform:translateY(1px)}
+/* ===== 超激アツ発展「とべ！」：タイトル→テンポ→貯め→足元フラッシュ→一拍→解放 ===== */
+.tobefull{position:absolute;inset:0;overflow:hidden;background:#0a0c2c}
+.tobe-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease,filter .9s ease}
+.tobe-img.fading{opacity:0}
+/* 前の子たちが渡っていく場面：横へ流れる動きでテンポを出す */
+.tobefull.tempo .tobe-img{animation:tobeCross 2.4s ease both}
+@keyframes tobeCross{from{transform:scale(1.14) translateX(2.6%)}to{transform:scale(1.14) translateX(-2.6%)}}
+/* 最後の一人：空気が変わる。少し暗く落として、ゆっくり寄っていく「貯め」 */
+.tobefull.quiet .tobe-img{filter:brightness(.7) saturate(.78);animation:tobeZoom 2.1s ease both}
+@keyframes tobeZoom{from{transform:scale(1.02)}to{transform:scale(1.13)}}
+/* 飛ぶ瞬間：足元へ静かに押し込む */
+.tobefull.jump .tobe-img{animation:tobePush 2.6s ease both}
+@keyframes tobePush{from{transform:scale(1)}to{transform:scale(1.09)}}
+.tobe-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,25,.16),transparent 38%,transparent 60%,rgba(5,6,25,.48));pointer-events:none;z-index:2}
+.tobe-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-2deg);z-index:6;width:min(76vw,400px);max-height:86%;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(24,8,54,.45)) drop-shadow(0 0 22px rgba(255,196,40,.5));animation:titlePop .45s cubic-bezier(.34,1.56,.64,1) both;transition:opacity .6s ease,transform .6s ease}
+.tobe-title.gone{opacity:0;transform:translate(-50%,-60%) rotate(-2deg) scale(1.14);animation:none;visibility:hidden}
+#fx .tobe-title{width:min(52%,190px)}
+/* 白フラッシュ：成功は強く長く残し、失敗は弱く短く */
+.tobe-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.tobe-flash.strong{animation:tobeFlashStrong 2.6s ease both}
+.tobe-flash.weak{animation:tobeFlashWeak 1.3s ease both}
+@keyframes tobeFlashStrong{0%{opacity:0}14%{opacity:1}42%{opacity:.94}68%{opacity:.6}100%{opacity:0}}
+@keyframes tobeFlashWeak{0%{opacity:0}22%{opacity:.32}100%{opacity:0}}
+.tobe-cap{position:absolute;left:0;right:0;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);z-index:5;text-align:center;font-weight:900;font-size:clamp(15px,4.7vw,21px);line-height:1.35;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.55);padding:0 14px}
+.tobe-cap.pop{animation:tobeCapPop .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes tobeCapPop{from{transform:scale(1.3);opacity:0}to{transform:scale(1);opacity:1}}
+/* ===== 逆転演出の入り（作り替え）：開始直後に画面全体が大きくシェイクし、続いて「！！！」のパチ文字ロゴが
+   奥から画面を割って迫ってくる。割れは既存の実写ガラスひび（crack-glass.webp）と破片で見せ、
+   ロゴは承認済み画像の透過版（text-bikkuri-cut.webp、黒背景を抜いたもの）を使う。
+   そのあとは従来どおりの本体（8人の手→わたしたちは！→あきらめない！）へ入る ===== */
+/* ステージ内はフレックスで中央寄せ：本体の手の画像が画面の真ん中に来るようにする
+   （従来は通常フローで上部に寄っていた）。ロゴは絶対配置で画像の上に重なるため影響なし */
+.gyak-stage{position:absolute;inset:0;background:#000;overflow:hidden;perspective:720px;display:flex;align-items:center;justify-content:center}
+.gyak-burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.gyak-bikkuri{width:min(94vw,780px);max-height:94%;object-fit:contain;animation:gyakBurst .62s cubic-bezier(.22,.9,.3,1) both}
+@keyframes gyakBurst{0%{transform:scale(.05) rotate(-5deg);opacity:0;filter:brightness(2.4) blur(7px)}38%{opacity:1}70%{transform:scale(1.15) rotate(1.2deg);filter:brightness(1.18) blur(0) drop-shadow(0 18px 44px rgba(0,0,0,.6))}85%{transform:scale(.96) rotate(-.4deg)}100%{transform:scale(1) rotate(0);filter:brightness(1) drop-shadow(0 18px 44px rgba(0,0,0,.6))}}
+/* 画面全体の大シェイク：#app と全画面オーバーレイ #fullFx の両方へ同じアニメーションを付け、同期して揺らす */
+.gyakshake{animation:gyakShake .62s linear both}
+@keyframes gyakShake{0%{transform:translate(0,0) rotate(0)}10%{transform:translate(-17px,10px) rotate(-.7deg)}22%{transform:translate(16px,-12px) rotate(.7deg)}34%{transform:translate(-14px,-9px) rotate(-.6deg)}46%{transform:translate(13px,11px) rotate(.5deg)}58%{transform:translate(-10px,6px) rotate(-.35deg)}70%{transform:translate(8px,-6px) rotate(.3deg)}82%{transform:translate(-4px,3px) rotate(-.15deg)}100%{transform:translate(0,0) rotate(0)}}
+/* ロゴが画面を割る瞬間の衝撃揺れ（オーバーレイ側のみ） */
+.gyakimpact{animation:gyakImpact .42s ease both}
+@keyframes gyakImpact{0%{transform:translate(0,0)}18%{transform:translate(-11px,7px)}38%{transform:translate(9px,-6px)}58%{transform:translate(-6px,-4px)}78%{transform:translate(3px,2px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion: reduce){
+  .gyak-bikkuri,.gyakshake,.gyakimpact{animation:none}
+}
+/* ===== 全画面演出オーバーレイ：大きな演出（プチュン後／FEVER突入／扉／発展／群予告／JC当選／LAST JUDGMENT／とべ！／逆転）は
+   演出ゾーンに閉じず、ビューポート全体を覆って表示する。終了時は fxHide() が自動で解除し、通常画面に戻る ===== */
+#fullFx{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;z-index:300;display:none;background:#000;overflow:hidden}
+#fullFx.on{display:block}
+body.full-lock{overflow:hidden}
+/* 全画面ではプチュンのフレーズをビューポート幅基準の大きさにする（ゾーン幅基準のcqwは使わない） */
+#fullFx .pp-phrase{font-size:clamp(24px,8vw,54px)}
+/* FEVER突入（全画面）：タイトル画像は横長（3:2）のため、ぼかした同画像を下地に敷き、本体は全体が見える contain で出す */
+.ff-wrap{position:absolute;inset:0;background:#000;overflow:hidden}
+.ff-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(1.05);transform:scale(1.18)}
+.ff-img{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:contain;animation:feverTitleIn .45s cubic-bezier(.34,1.56,.64,1) both}
+.ff-img.out{transition:opacity .5s ease,transform .5s ease;opacity:0;transform:scale(1.05)}
+/* FEVERタイトル保持中：登場後に穏やかな脈動＋明滅で「入った！」の興奮を持続させる（JSが登場直後に付ける） */
+.ff-img.celebrate{animation:feverCelebrate 1.15s ease-in-out infinite alternate}
+@keyframes feverCelebrate{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.03);filter:brightness(1.12)}}
+/* 扉（全画面）：扉画像を画面の高さいっぱいに広げる */
+#fullFx .door{background-size:200% 100%}
+/* 群予告（全画面）：スタンピードは画面全体（上から下まで）を使う。帯を下部に限定しない */
+#fullFx .stamp{top:0;bottom:0;height:auto}
+/* JACKPOT CHANCE当選の瞬間（全画面）：星が虹色に光った背景を大きく見せる */
+.jcwin-wrap{position:absolute;inset:0;background:#000;overflow:hidden}
+.jcwin-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(1.05);transform:scale(1.18)}
+.jcwin-img{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:contain;animation:jcWinPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes jcWinPop{from{transform:scale(1.22);opacity:0}to{transform:scale(1);opacity:1}}
+.jcwin-text{position:absolute;left:0;right:0;bottom:11%;z-index:5;text-align:center;font-size:clamp(34px,10vw,60px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 26px rgba(255,217,77,.85);animation:jcWinPop .5s cubic-bezier(.34,1.56,.64,1) both}
+/* 縦長画面では横長の決着・発展・とべ画像を切り取らず全体を見せる */
+@media (orientation:portrait){
+  #fullFx .result-img{width:min(94vw,680px);background:none}
+  #fullFx .hat-bg{object-fit:contain}
+  #fullFx .tobe-img{object-fit:contain}
+}
+@media (prefers-reduced-motion: reduce){
+  #fullFx .stamp-runner{display:none}
+  .ff-img,.ff-img.celebrate,.jcwin-img,.jcwin-text{animation:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .cell.win,.pushbtn,.lampstrip,.handsfx,.gyak-logo,.fever-title-img,.fconfetti,.result-img,.result-img.success,.jackpot-title-img,.rush-title-img,.neon-heart,.jc-star.lit img,.pushcut-full,.next-logo,.spot-beam,#stockBox.has .stocklamp{animation:none}
+  #feverConfetti{display:none}
+  .tobefull.tempo .tobe-img,.tobefull.quiet .tobe-img,.tobefull.jump .tobe-img,.tobe-flash.strong,.tobe-flash.weak,.tobe-cap.pop{animation:none}
+  .lj-stage.beat{animation:none}
+  .lj-fade,.lj-text{transition:none}
+  .puchun-seq,.pp-phrases,.pp-phrase,.pp-sky,.pp-skybg{transition:none}
+  .uwase-img{animation:none}
+  .rainbow-lights i,.rainbow-lights:before{animation:none}
+  .hat-logo{animation:none}
+  .hat-digi #hatCount.goal-pop{animation:none;transform:scale(1.18)}
+  #slideshow .slide{transition:none}
+  .door,.doorlight,.doors,.doorblack,.doorwhite{transition:none}
+  .doorflash.go,#fxDoorText.pop,.jikai-pop{animation:none}
+  #screenZone.impactshake,#screenZone.impactshakeBig,.cracklocal,.impactflash{animation:none}
+  #fx .stamp-runner{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="marquee"><img src="assets/slot-banner.webp" alt="ファスペンカジノ SLOT"></div>
+    <div class="startrow">
+      <button class="startbtn" id="startBtn" type="button">ゲームスタート</button>
+      <a class="mapbtn casino-back" href="../casino-resort-map/">カジノに戻る</a>
+    </div>
+  </header>
+
+  <div id="stageArea">
+    <div class="lampstrip l"></div><div class="lampstrip r"></div>
+    <div id="screenZone">
+      <div id="slideshow">
+        <img class="slide on" id="slideA" src="assets/daily-classroom.webp" alt="ミニキャラたちが教室でおしゃべり">
+        <img class="slide" id="slideB" src="assets/daily-park.webp" alt="">
+      </div>
+      <div id="jcBg" aria-hidden="true">
+        <img class="jc-base" src="assets/jc-bg.webp" alt="">
+        <div class="jc-star s0"><img src="assets/jc-bg-win.webp" alt=""></div>
+        <div class="jc-star s1"><img src="assets/jc-bg-win.webp" alt=""></div>
+        <div class="jc-star s2"><img src="assets/jc-bg-win.webp" alt=""></div>
+        <div class="jc-star s3"><img src="assets/jc-bg-win.webp" alt=""></div>
+        <div class="jc-star s4"><img src="assets/jc-bg-win.webp" alt=""></div>
+      </div>
+      <div id="rushFx" aria-hidden="true">
+        <div class="rush-tint"></div>
+        <svg class="neon-heart h1" viewBox="0 0 100 92"><path d="M50 84C20 62 6 44 6 27 6 13 17 4 29 4c9 0 17 5 21 12C54 9 62 4 71 4c12 0 23 9 23 23 0 17-14 35-44 57z"/></svg>
+        <svg class="neon-heart h2" viewBox="0 0 100 92"><path d="M50 84C20 62 6 44 6 27 6 13 17 4 29 4c9 0 17 5 21 12C54 9 62 4 71 4c12 0 23 9 23 23 0 17-14 35-44 57z"/></svg>
+        <svg class="neon-heart h3" viewBox="0 0 100 92"><path d="M50 84C20 62 6 44 6 27 6 13 17 4 29 4c9 0 17 5 21 12C54 9 62 4 71 4c12 0 23 9 23 23 0 17-14 35-44 57z"/></svg>
+        <svg class="neon-heart h4" viewBox="0 0 100 92"><path d="M50 84C20 62 6 44 6 27 6 13 17 4 29 4c9 0 17 5 21 12C54 9 62 4 71 4c12 0 23 9 23 23 0 17-14 35-44 57z"/></svg>
+        <svg class="neon-heart h5" viewBox="0 0 100 92"><path d="M50 84C20 62 6 44 6 27 6 13 17 4 29 4c9 0 17 5 21 12C54 9 62 4 71 4c12 0 23 9 23 23 0 17-14 35-44 57z"/></svg>
+      </div>
+      <button id="muteBtn" type="button" aria-label="サウンド切替">♪</button>
+      <div id="counterBar">
+        <div class="ledbox"><span class="ledlab">WIN</span><span class="ledval win" id="winVal">0</span></div>
+        <div class="ledbox" id="stockBox"><span class="stocklamp"></span><span class="ledlab">STOCK</span><span class="ledval stock" id="stockVal">0</span></div>
+        <div class="ledbox"><span class="ledlab">COINS</span><span class="ledval coins" id="coinVal">100</span></div>
+      </div>
+      <div id="cbBadge" aria-hidden="true"><img src="assets/logo-comeback-cut.webp" alt="COME BACK CHANCE"><div class="cb-left" id="cbLeft">残り 42 ゲーム</div></div>
+      <div id="feverConfetti"></div>
+      <div id="fx"></div>
+    </div>
+    <div id="machine">
+      <div id="reels"></div>
+      <div id="feverMeter"><span id="feverLabel">FEVER 獲得 0 / 200（超えたら終了）</span><div class="bar"><div class="fill" id="feverFill"></div></div></div>
+      <div id="zoneInfo"></div>
+      <div id="rushMembers"></div>
+      <div id="tray"></div>
+    </div>
+  </div>
+
+  <div id="msg">BET 3チップ固定。「ゲームスタート」でスタート！</div>
+  <button id="spinBtn">SPIN</button>
+  <div class="subrow">
+    <button class="subbtn" id="endBtn">結果を見る</button>
+  </div>
+
+  <div class="paytable">
+    <h3>払い出し表（1ゲーム 3チップ）</h3>
+    <table>
+      <tr><td><img class="pt-sym" src="assets/sym-seven.webp" alt="7"><img class="pt-sym" src="assets/sym-seven.webp" alt="7"><img class="pt-sym" src="assets/sym-seven.webp" alt="7"></td><td>FEVER突入</td></tr>
+      <tr><td><img class="pt-sym" src="assets/sym-bell.webp" alt="ベル">ベル（ライン成立）</td><td>15チップ</td></tr>
+      <tr><td><img class="pt-mem" src="assets/sym-cherry-kasago.webp" alt="うっかりカサゴ"><img class="pt-mem" src="assets/sym-cherry-ukyo.webp" alt="うきょ"><img class="pt-mem" src="assets/sym-cherry-gyarupiyo.webp" alt="ぎゃるぴヨ"><img class="pt-mem" src="assets/sym-cherry-happi.webp" alt="はっぴぃはっぴぃ">チェリー系メンバー図柄（同じメンバーが揃えば成立）</td><td></td></tr>
+      <tr><td>角チェリー ＝ 上段ラインに同一メンバー×3</td><td>4チップ</td></tr>
+      <tr><td>中段チェリー ＝ 中段ラインに同一メンバー×3</td><td>4チップ</td></tr>
+      <tr><td>斜めチェリー ＝ 斜めラインに同一メンバー×3</td><td>4チップ</td></tr>
+      <tr><td><img class="pt-mem m" src="assets/sym-melon-haibisukasu.webp" alt="はいびすかす"><img class="pt-mem m" src="assets/sym-melon-pony.webp" alt="ぽにー"><img class="pt-mem m" src="assets/sym-melon-pompom.webp" alt="ぽむぽむティンク"><img class="pt-mem m" src="assets/sym-melon-nyaronpan.webp" alt="にゃろんぱん">スイカ系メンバー図柄（同じメンバーが揃えば成立）</td><td></td></tr>
+      <tr><td>センタースイカ ＝ 中段ラインに同一メンバー×3</td><td>8チップ</td></tr>
+      <tr><td>斜めスイカ ＝ 斜めラインに同一メンバー×3</td><td>8チップ</td></tr>
+      <tr><td><img class="pt-sym" src="assets/sym-replay.webp" alt="リプレイ">リプレイ</td><td>無料でもう1回転</td></tr>
+    </table>
+    <p class="note">払い出しは、同一図柄が有効ライン（上段・中段・下段・斜め2本の全5ライン）のいずれかに3つ揃った場合のみ発生します。図柄が位置にあるだけでは払い出しません。チェリー系・スイカ系はメンバー図柄で、同じグループの別メンバーが並んでも成立しません。レア役（チェリー／スイカ）成立時は払い出しに加えてボーナス抽選も行われます。FEVER中は、累計獲得が上限（基本200枚）を超えると終了し、ストックや引き戻しゾーンへ進みます。上乗せが出ると、その分だけ終了の上限が増えます（上乗せ自体は払い出しではありません）。</p>
+  </div>
+</div>
+
+<div class="modal" id="resumeModal">
+  <div class="sheet">
+    <h2>つづきがあります</h2>
+    <p class="lead">前回のプレイが途中で終わっていました。保存された途中状態から再開するか、はじめから遊ぶか選んでください。</p>
+    <div class="resultStats"><table id="resumeTable"></table></div>
+    <button class="closebtn" id="resumeContinueBtn" type="button">続きから遊ぶ</button>
+    <button class="resumeFreshBtn" id="resumeFreshBtn" type="button">はじめから遊ぶ</button>
+    <p class="note">「はじめから」を選ぶと、保存された途中状態は消えて、通常の開始状態（100チップ）から始まります。</p>
+  </div>
+</div>
+
+<div class="modal" id="resultModal">
+  <div class="sheet">
+    <h2>結果</h2>
+    <p class="lead" id="resultLead">おつかれさまでした！</p>
+    <div class="resultStats"><table id="resultTable"></table></div>
+    <div class="shareRow">
+      <a class="shareX" id="shareX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      <a class="shareLine" id="shareLine" href="#" target="_blank" rel="noopener">LINEで送る</a>
+    </div>
+    <a class="ytbanner" href="https://youtube.com/@1st-penguin1111?si=Bm9aeerJJKuCQP9f" target="_blank" rel="noopener">
+      <img src="assets/yt.jpg" alt="ファーストペンギン YouTubeチャンネル">
+      <div class="cap">▶ ファーストペンギン YouTubeチャンネル</div>
+    </a>
+    <div class="subrow">
+      <a class="subbtn linkbtn casino-back" href="../casino-resort-map/">カジノに戻る</a>
+      <button class="subbtn accent" id="againBtn">もう一度あそぶ</button>
+    </div>
+  </div>
+</div>
+
+<div id="fullFx" aria-hidden="true"></div>
+<script>
+"use strict";
+/* ================= data ================= */
+/* talk＝会話の話者表示用の新しいミニキャラ個人画像（ご飯の8人ベース）。chibi＝演出表示用で、同じ新しいミニキャラ個人画像（talkと同一ファイル）を指す。旧ちび画像は全演出で使わない */
+var MEMBERS=[
+ {name:"うっかりカサゴ",photo:"assets/member-kasago.jpg",chibi:"assets/talk-kasago.webp",talk:"assets/talk-kasago.webp",normal:"重々承知しております",hot:"ちゃんと皆からの信頼を得て決まったリーダー"},
+ {name:"うきょ",photo:"assets/member-ukyo.jpg",chibi:"assets/talk-ukyo.webp",talk:"assets/talk-ukyo.webp",normal:"カブトムシとりすぎて栄養摂取した",hot:"優勝候補♡"},
+ {name:"ぎゃるぴヨ",photo:"assets/member-gyarupiyo.jpg",chibi:"assets/talk-gyarupiyo.webp",talk:"assets/talk-gyarupiyo.webp",normal:"オシャレすぎるぴヨちゃんでした",hot:"やばすぎ"},
+ {name:"はっぴぃはっぴぃ",photo:"assets/member-happi.jpg",chibi:"assets/talk-happi.webp",talk:"assets/talk-happi.webp",normal:"いっちゃうよー？みたいな？",hot:"私のために泣いてくれて本当にありがとう"},
+ {name:"にゃろんぱん",photo:"assets/member-nyaronpan.jpg",chibi:"assets/talk-nyaronpan.webp",talk:"assets/talk-nyaronpan.webp",normal:"にゃんにゃん♡",hot:"ファーストペンギンっていう賞状を見て"},
+ {name:"ぽむぽむティンク",photo:"assets/member-pompom.jpg",chibi:"assets/talk-pompom.webp",talk:"assets/talk-pompom.webp",normal:"うるさくなーい！",hot:"次は私が誰かの元気スイッチに"},
+ {name:"ぽにー",photo:"assets/member-pony.jpg",chibi:"assets/talk-pony.webp",talk:"assets/talk-pony.webp",normal:"耐えたにっく♡",hot:"残りの1枠絶対とります"},
+ {name:"はいびすかす",photo:"assets/member-haibisukasu.jpg",chibi:"assets/talk-haibisukasu.webp",talk:"assets/talk-haibisukasu.webp",normal:"あーラベンダー",hot:"マジ最強って感じー"}
+];
+/* キャラシート切り出しポーズ（8人×6種：fruit/surprised/cheer/point/jump/sad）。
+   MEMBERS順（カサゴ/うきょ/ぴヨ/はっぴぃ/にゃろん/ティンク/ぽにー/はいび）に対応するシートの色キー */
+var POSEKEYS=["kasago","ukyo","gyarupiyo","happi","nyaronpan","pompom","pony","haibisukasu"];
+MEMBERS.forEach(function(m,i){m.key=POSEKEYS[i];});
+function poseImg(mi,pose){return "assets/pose-"+MEMBERS[mi].key+"-"+pose+".webp";}
+/* ミニキャラ予告専用：背景透過の切り抜き版（白枠カードなしでキャラそのものを出すため） */
+function poseCutImg(mi,pose){return "assets/pose-"+MEMBERS[mi].key+"-"+pose+"-cut.webp";}
+var STAGES=["教室","給食の時間","公園","商店街","体育館"];
+var STAGE_COLORS=["#2b4a7a","#7a5a2b","#2e6e4e","#6e3a5e","#4a3a7a"];
+var SIGNS=["ん？","あれ？","まさか？","チャンス！","あつい！","大チャンス！","ファスペン！","発展？","発展！","激アツ！","やったね！"];
+/* 発展の担当は各シナリオとも下記の2人固定（special＝担当ペア） */
+/* 発展：タイトルはユーザー決定の4種。担当ペア固定・会話で進行し、進行はデジタル数字カウンター（バトンのみ「つかめるか」の山場演出）。1ゲームで完結する */
+var HATTEN=[
+ {title:"1万人達成しろ！",logo:"assets/dev-logo-ichiman.webp",img:"assets/dev-ichiman.webp",unit:"人",goal:10000,start:8200,gaugeLabel:"チャンネル登録者数",special:[2,3], /* 担当：ぎゃるぴヨ（ピンク）・はっぴぃはっぴぃ（紫） */
+  lines:{
+   start:[[0,"登録者1万人まで、あと少しだよ！"],[1,"みんな見てくれてる！この調子！"]],
+   win:[[0,"1万人いったぁ！！"],[1,"みんな本当にありがとう！！"]],
+   lose:[[0,"あと少しだったのに…"],[1,"次は絶対つかもうね！"]]}},
+ {title:"完売させろ！",logo:"assets/dev-logo-kanbai.webp",img:"assets/dev-ticket.webp",unit:"枚",goal:3000,start:2100,gaugeLabel:"チケット販売数",special:[1,4], /* 担当：うきょ（緑）・にゃろんぱん（オレンジ） */
+  lines:{
+   start:[[0,"チケット、どんどん売れてるよ！"],[1,"にゃん！列がのびてきた！"]],
+   win:[[0,"完売したー！！"],[1,"ぜんぶ売り切れたにゃん！すごい！"]],
+   lose:[[0,"あと少しで完売だった…"],[1,"つぎは売り切るにゃん！"]]}},
+ {title:"バトンをつかめ！",logo:"assets/dev-logo-baton.webp",img:"assets/dev-baton.webp",unit:"",goal:1,start:0,gaugeLabel:"バトンとの距離",special:[5,6], /* 担当：ぽむぽむティンク（青）・ぽにー（赤） */
+  lines:{
+   start:[[1,"いくよー！バトン投げるよ！"],[0,"まかせて！絶対つかむ！"]],
+   win:[[0,"つかんだ！！"],[1,"やったー！大成功！！"]],
+   lose:[[0,"あっ…！落としちゃった"],[1,"ドンマイ！次はつかもう！"]]}},
+ {title:"爆笑をとれ！",logo:"assets/dev-logo-bakusho.webp",img:"assets/dev-warawase.webp",unit:"人",goal:100,start:62,gaugeLabel:"笑った人数",special:[0,7], /* 担当：うっかりカサゴ（黄色・ボケ）・はいびすかす（茶色・ツッコミ） */
+  lines:{
+   start:[[0,"カレーはサラダ！"],[1,"それボケやろっ！！"]],
+   win:[[0,"大爆笑きたー！！"],[1,"これは認めるしかない…！"]],
+   lose:[[0,"うーん、すべっちゃった…"],[1,"次はウケるやつでいこう"]]}}
+];
+var SYM={SEVEN:"7",BELL:"🔔",PENG:"P",STAR:"★",DOT:"・",CIR:"●",TRI:"▲"};
+var SYMIMG={};
+SYMIMG[SYM.SEVEN]="assets/sym-seven.webp";
+SYMIMG[SYM.BELL]="assets/sym-bell.webp";
+SYMIMG[SYM.STAR]="assets/sym-replay.webp";
+SYMIMG[SYM.DOT]="assets/sym-dot.webp";
+SYMIMG[SYM.PENG]="assets/penguin-run.jpg";
+var SYMALT={};
+SYMALT[SYM.SEVEN]="7"; SYMALT[SYM.BELL]="ベル";
+SYMALT[SYM.STAR]="リプレイ"; SYMALT[SYM.DOT]="点"; SYMALT[SYM.PENG]="ペンギン";
+/* メンバー図柄：チェリー系4人／スイカ系4人（各メンバーが別々の図柄・ミニキャラ版） */
+/* MEMBERS順：カサゴ/うきょ/ぴヨ/はっぴぃ=チェリー（ピンク縞）、にゃろん/ティンク/ぽにー/はいび=カットスイカ（薄緑ドット） */
+var MEMSYM=["assets/sym-cherry-kasago.webp","assets/sym-cherry-ukyo.webp","assets/sym-cherry-gyarupiyo.webp","assets/sym-cherry-happi.webp","assets/sym-melon-nyaronpan.webp","assets/sym-melon-pompom.webp","assets/sym-melon-pony.webp","assets/sym-melon-haibisukasu.webp"];
+MEMBERS.forEach(function(m,i){m.sym=MEMSYM[i];});
+var CHERRY_MEMBERS=[0,1,2,3], MELON_MEMBERS=[7,6,5,4];
+var CHSYMS=[],MESYMS=[];
+CHERRY_MEMBERS.forEach(function(mi){var s="CH"+mi;CHSYMS.push(s);SYMIMG[s]=MEMBERS[mi].sym;SYMALT[s]=MEMBERS[mi].name;});
+MELON_MEMBERS.forEach(function(mi){var s="ME"+mi;MESYMS.push(s);SYMIMG[s]=MEMBERS[mi].sym;SYMALT[s]=MEMBERS[mi].name;});
+var FILLERS=[SYM.DOT,SYM.BELL,SYM.STAR].concat(CHSYMS,MESYMS);
+var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]];
+
+/* ================= state ================= */
+function newState(){
+ return {chips:100,stock:0,lastWin:0,mode:"normal",feverPay:0,feverCap:200,feverNet:0,free:false,busy:false,started:false,
+  spins:0,totalWon:0,feverCount:0,maxFever:0,refills:0,stage:0,secretNext:false,
+  zoneLeft:0,rushShown:0,rushNet:0,sessionBest:100,over:false,hattenNext:false,feverNext:false,
+  jcLeft:0,jcHits:0,jcStockGiven:false};
+}
+var S=newState();
+
+/* ================= 途中状態の自動保存と再開（localStorage） =================
+   FEVER中など特殊状態の途中で閉じても続きから再開できるよう、安定した状態
+   （スピンとスピンの間＝busyでないとき）だけを保存する。演出・抽選の途中の
+   不安定な状態は保存しないので、再開は必ずゲーム間の状態からになる。
+   特殊状態が解消したら（FEVER終了後に通常へ戻る／結果画面へ進む等）保存は消す。
+   通常時（特殊状態でない）は保存しない＝従来どおり100チップから開始する */
+var RESUME_KEY="fasupen_slot_resume_v1";
+var pendingResume=null;
+function hasSpecialState(s){
+ if(!s)return false;
+ return s.mode==="fever"||s.mode==="rush"||s.mode==="comeback"||(s.jcLeft&&s.jcLeft>0)||(s.stock&&s.stock>0)||!!s.feverNext||!!s.hattenNext||!!s.secretNext;
+}
+function clearResumeState(){
+ try{ localStorage.removeItem(RESUME_KEY); }catch(e){}
+}
+function saveResumeState(){
+ try{
+   if(!S.started)return; /* 起動直後（復元判定前）は保存済みデータを消さない */
+   if(S.over){ clearResumeState(); return; }
+   if(S.busy)return; /* 抽選・演出の途中は保存しない（最後の安定状態が残る） */
+   if(!hasSpecialState(S)){ clearResumeState(); return; }
+   var st={
+     chips:S.chips,stock:S.stock,lastWin:S.lastWin,mode:S.mode,
+     feverPay:S.feverPay,feverCap:S.feverCap,feverNet:S.feverNet,free:!!S.free,started:true,
+     spins:S.spins,totalWon:S.totalWon,feverCount:S.feverCount,maxFever:S.maxFever,refills:S.refills,
+     stage:S.stage,secretNext:!!S.secretNext,zoneLeft:S.zoneLeft,rushShown:S.rushShown,rushNet:S.rushNet,
+     sessionBest:S.sessionBest,hattenNext:!!S.hattenNext,feverNext:!!S.feverNext,
+     jcLeft:S.jcLeft,jcHits:S.jcHits,jcStockGiven:!!S.jcStockGiven
+   };
+   var lit=0;
+   try{ if(typeof jcLit==="number")lit=jcLit; }catch(e){}
+   localStorage.setItem(RESUME_KEY,JSON.stringify({v:1,savedAt:Date.now(),state:st,jcLit:lit}));
+ }catch(e){}
+}
+function loadResumeData(){
+ try{
+   var raw=localStorage.getItem(RESUME_KEY);
+   if(!raw)return null;
+   var data=JSON.parse(raw);
+   if(!data||!data.state||!hasSpecialState(data.state))return null;
+   if(typeof data.state.chips!=="number"||typeof data.state.mode!=="string")return null;
+   return data;
+ }catch(e){ return null; }
+}
+function resumeModeLabel(st){
+ var labels=[];
+ if(st.jcLeft>0)labels.push("JACKPOT CHANCE中");
+ if(st.mode==="fever")labels.push("FEVER中");
+ else if(st.mode==="rush")labels.push("PENGUIN RUSH中");
+ else if(st.mode==="comeback")labels.push("COME BACK CHANCE中");
+ if(!labels.length)labels.push("特殊状態の途中");
+ return labels.join(" ＋ ");
+}
+function showResumeModal(data){
+ pendingResume=data;
+ var st=data.state, rows=[];
+ rows.push(["状態",resumeModeLabel(st)]);
+ rows.push(["所持コイン",st.chips+" 枚"]);
+ rows.push(["FEVERストック",st.stock+" 個"]);
+ if(st.mode==="fever")rows.push(["FEVER 獲得 / 上限",st.feverPay+" / "+st.feverCap+" 枚"]);
+ if(st.jcLeft>0)rows.push(["JACKPOT CHANCE 残り",st.jcLeft+" ゲーム（当選 "+(st.jcHits||0)+" 回）"]);
+ if(st.mode==="rush")rows.push(["PENGUIN RUSH 残り",st.zoneLeft+" ゲーム"]);
+ if(st.mode==="comeback")rows.push(["COME BACK CHANCE 残り",st.zoneLeft+" ゲーム"]);
+ rows.push(["総回転数",st.spins+" 回"]);
+ $("resumeTable").innerHTML=rows.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>";}).join("");
+ $("resumeModal").className="modal on";
+}
+function restoreResume(){
+ var data=pendingResume; pendingResume=null;
+ $("resumeModal").className="modal";
+ if(!data)return;
+ var st=data.state, base=newState();
+ /* 保存値の検証：既知のキーだけを、型が合うものだけ取り込む */
+ ["chips","stock","lastWin","feverPay","feverCap","feverNet","spins","totalWon","feverCount","maxFever","refills","stage","zoneLeft","rushShown","rushNet","sessionBest","jcLeft","jcHits"].forEach(function(k){
+   if(typeof st[k]==="number"&&isFinite(st[k]))base[k]=st[k];
+ });
+ if(st.mode==="fever"||st.mode==="rush"||st.mode==="comeback"||st.mode==="normal")base.mode=st.mode;
+ base.free=!!st.free; base.secretNext=!!st.secretNext; base.hattenNext=!!st.hattenNext; base.feverNext=!!st.feverNext; base.jcStockGiven=!!st.jcStockGiven;
+ base.stock=Math.max(0,Math.min(99,base.stock));
+ base.feverCap=Math.max(200,base.feverCap);
+ base.chips=Math.max(0,base.chips);
+ base.started=true; base.busy=false; base.over=false;
+ S=base;
+ /* JACKPOT CHANCE背景と点灯した星を復元する */
+ if(S.jcLeft>0&&typeof jcBgRestore==="function")jcBgRestore((typeof data.jcLit==="number")?data.jcLit:(S.jcHits||0));
+ else if(typeof jcBgHide==="function")jcBgHide();
+ /* PENGUIN RUSHの表示済みメンバーを復元する */
+ var rm=$("rushMembers"); if(rm){ rm.innerHTML=""; for(var k=0;k<S.rushShown&&k<7;k++){ var im=document.createElement("img"); im.src=poseImg(k,"cheer"); im.alt=MEMBERS[k].name; rm.appendChild(im); } }
+ renderReels(buildGrid(null,0).grid);
+ updateHUD(); slideKick();
+ setMsg("続きから再開！ "+resumeModeLabel(S)+(S.mode==="fever"?"（獲得 "+S.feverPay+" / "+S.feverCap+"）":"")+" ─ SPINでそのまま遊べます");
+ var sta=$("stageArea"); if(sta&&sta.scrollIntoView)sta.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function discardResume(){
+ pendingResume=null;
+ $("resumeModal").className="modal";
+ clearResumeState();
+ try{ jcBgHide(); }catch(e){}
+ try{ jcLit=0; }catch(e){}
+ S=newState();
+ var rm=$("rushMembers"); if(rm)rm.innerHTML="";
+ renderReels(buildGrid(null,0).grid);
+ setMsg("BET 3チップ固定。「ゲームスタート」でスタート！");
+ updateHUD();
+}
+
+/* ================= audio ================= */
+var AC=null,muted=false,bgmTimer=null,bgmStep=0;
+var ljOnly=false; /* LAST JUDGMENT演出中=true：この間は鼓動音（hb=trueで呼ぶbeep）だけを通し、BGM・他の効果音はすべて止める */
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function beep(f,d,type,v,when,hb){
+ if(muted)return; if(ljOnly&&!hb)return; var c=ac(); if(!c)return;
+ var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(when||0);
+ o.type=type||"square"; o.frequency.value=f; g.gain.setValueAtTime(v||0.05,t);
+ g.gain.exponentialRampToValueAtTime(0.001,t+(d||0.12));
+ o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+(d||0.12)+0.02);
+}
+function jingle(kind){
+ if(kind==="win"){ [523,659,784,1046].forEach(function(f,i){beep(f,0.16,"square",0.06,i*0.09);}); }
+ else if(kind==="big"){ [392,523,659,784,1046,1318].forEach(function(f,i){beep(f,0.2,"square",0.07,i*0.1);}); }
+ else if(kind==="fever"){ [523,659,784,1046,784,1046,1318,1568].forEach(function(f,i){beep(f,0.22,"triangle",0.09,i*0.11);}); }
+ else if(kind==="lose"){ beep(220,0.25,"sawtooth",0.04); beep(185,0.3,"sawtooth",0.04,0.15); }
+ else if(kind==="coin"){ beep(1320,0.07,"square",0.05); beep(1760,0.12,"square",0.05,0.06); }
+}
+function bgmStart(){
+ if(bgmTimer)return;
+ var notes=[262,330,392,523,392,330,294,392];
+ bgmTimer=setInterval(function(){
+   if(muted||!AC)return;
+   var f=notes[bgmStep%notes.length]; if(S.mode==="fever")f*=1.5;
+   beep(f,0.22,"triangle",0.022); bgmStep++;
+ },300);
+}
+$("muteBtn").addEventListener("click",function(){
+ muted=!muted; this.textContent=muted?"✕":"♪"; if(!muted){ac();bgmStart();}
+});
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id);}
+function rnd(n){return Math.floor(Math.random()*n);}
+function pick(a){return a[rnd(a.length)];}
+function chance(p){return Math.random()<p;}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function setMsg(html){$("msg").innerHTML=html;}
+function updateHUD(){
+ $("coinVal").textContent=S.chips;
+ $("winVal").textContent=S.lastWin;
+ /* ストック示唆表示：FEVER中とJC中だけ出し、ストックありは金色点灯／0は消灯グレーで区別する */
+ var sbox=$("stockBox");
+ sbox.className="ledbox"+((S.mode==="fever"||S.jcLeft>0)?" on":"")+(S.stock>0?" has":"");
+ $("stockVal").textContent=S.stock;
+ $("stageArea").style.background=(S.mode==="fever")?"linear-gradient(180deg,#5e1a4d,#2a1050)":STAGE_COLORS[S.stage];
+ $("feverMeter").className=(S.mode==="fever")?"on":"";
+ if(S.mode==="fever"){
+   /* 上限（S.feverCap）は基本200。上乗せが出るたびに上限だけが増えるので、
+      ラベルの分母とバーの進みも上限に連動させ、上乗せで上限が増えたことが分かる形にする */
+   $("feverLabel").textContent="FEVER 獲得 "+S.feverPay+" / "+S.feverCap+(S.feverCap>200?"（上乗せで上限UP！・超えたら終了）":"（超えたら終了）");
+   $("feverFill").style.width=Math.min(100,S.feverPay/S.feverCap*100)+"%";
+ }
+ var zi=$("zoneInfo");
+ if(S.jcLeft>0){zi.className="on";zi.textContent="JACKPOT CHANCE 残り "+S.jcLeft+" ゲーム"+(S.jcHits>0?"（当選 "+S.jcHits+" 回）":"");}
+ else if(S.mode==="rush"){zi.className="on";zi.textContent="PENGUIN RUSH 残り "+S.zoneLeft+" ゲーム";}
+ else if(S.mode==="comeback"){zi.className="on";zi.textContent="COME BACK CHANCE 残り "+S.zoneLeft+" ゲーム";}
+ else zi.className="";
+ /* COME BACK CHANCE中だけ、演出ゾーン左上にロゴ＋残りゲーム数を常時表示する */
+ var cb=$("cbBadge");
+ if(S.mode==="comeback"&&!S.over){ cb.className="on"; $("cbLeft").textContent="残り "+S.zoneLeft+" ゲーム"; }
+ else if(cb.className)cb.className="";
+ $("rushMembers").className=(S.mode==="rush")?"on":"";
+ var sb=$("spinBtn");
+ sb.disabled=S.busy;
+ sb.className=S.free?"free":"";
+ sb.textContent=S.free?"リプレイ！もう1回転":"SPIN";
+ sb.style.display=S.started?"":"none";
+ $("startBtn").style.display=S.started?"none":"";
+ $("stageArea").classList.toggle("feverlamps",S.mode==="fever");
+ syncFeverConfetti();
+ syncRushFx();
+ saveResumeState();
+}
+/* ================= reels ================= */
+function cellHTML(sym){
+ var src=SYMIMG[sym];
+ if(src)return '<img'+((sym.indexOf("CH")===0||sym.indexOf("ME")===0)?' class="mem"':'')+' src="'+src+'" alt="'+esc(SYMALT[sym]||"")+'">';
+ return esc(sym);
+}
+function renderReels(grid,winCells){
+ var r=$("reels"); r.innerHTML="";
+ grid.forEach(function(sym,i){
+   var d=document.createElement("div");
+   d.className="cell"+(sym===SYM.SEVEN?" seven":"")+(sym===SYM.STAR?" replay":"");
+   if(winCells&&winCells.indexOf(i)>=0)d.className+=" win";
+   d.innerHTML=cellHTML(sym);
+   r.appendChild(d);
+ });
+}
+function randomGrid(){
+ var g=[]; for(var i=0;i<9;i++)g.push(pick(FILLERS)); return g;
+}
+/* 演出中もリールを回し続けるための継続回転（擬似連がリールを描く間は reelHold で止める） */
+var reelSpinTimer=null, reelHold=false;
+function startReelSpin(){
+ if(reelSpinTimer)return;
+ reelSpinTimer=setInterval(function(){
+   if(reelHold)return;
+   var cells=$("reels").children;
+   for(var i=0;i<cells.length;i++){
+     cells[i].className="cell spinning";
+     cells[i].innerHTML=cellHTML(pick(FILLERS.concat([SYM.SEVEN])));
+   }
+ },90);
+}
+function stopReelSpin(){
+ if(reelSpinTimer){ clearInterval(reelSpinTimer); reelSpinTimer=null; }
+}
+function spinAnim(grid){
+ return new Promise(function(resolve){
+   var cells=$("reels").children, ticks=0;
+   var iv=setInterval(function(){
+     ticks++;
+     for(var i=0;i<9;i++){
+       if(ticks>10+i*4){ cells[i].className="cell"+(grid[i]===SYM.SEVEN?" seven":"")+(grid[i]===SYM.STAR?" replay":""); cells[i].innerHTML=cellHTML(grid[i]); }
+       else { cells[i].className="cell spinning"; cells[i].innerHTML=cellHTML(pick(FILLERS.concat([SYM.SEVEN]))); }
+     }
+     if(ticks%3===0)beep(180+Math.random()*80,0.05,"square",0.03);
+     if(ticks>=24){clearInterval(iv);resolve();}
+   },70);
+ });
+}
+
+/* ================= draw （内部抽選先行） ================= */
+function isPaySym(s){return s===SYM.SEVEN||s===SYM.BELL||s===SYM.STAR||CHSYMS.indexOf(s)>=0||MESYMS.indexOf(s)>=0;}
+function buildGrid(lineSym,lineIdx){
+ var g=randomGrid(),win=[];
+ if(lineSym){ LINES[lineIdx].forEach(function(c){g[c]=lineSym;win.push(c);}); }
+ /* 当選ライン以外で払い出し図柄が誤って揃って見えないよう崩す（表示と払い出しを一致させる） */
+ LINES.forEach(function(L,li){
+   if(lineSym&&li===lineIdx)return;
+   var a=g[L[0]];
+   if(a===g[L[1]]&&g[L[1]]===g[L[2]]&&isPaySym(a)){
+     for(var k=0;k<3;k++){ if(win.indexOf(L[k])<0){ g[L[k]]=SYM.DOT; break; } }
+   }
+ });
+ return {grid:g,win:win,sym:lineSym||null};
+}
+function finishDraw(r){
+ var b;
+ if(r.gridRole==="seven")b=buildGrid(SYM.SEVEN,1);
+ else if(r.gridRole==="bell")b=buildGrid(SYM.BELL,rnd(5));
+ else if(r.gridRole==="replay")b=buildGrid(SYM.STAR,rnd(5));
+ else if(r.gridRole==="cherryK")b=buildGrid(pick(CHSYMS),0);   /* 角チェリー＝上段ライン */
+ else if(r.gridRole==="cherryC")b=buildGrid(pick(CHSYMS),1);   /* 中段チェリー＝中段ライン */
+ else if(r.gridRole==="cherryD")b=buildGrid(pick(CHSYMS),pick([3,4])); /* 斜めチェリー＝斜めライン */
+ else if(r.gridRole==="melonC")b=buildGrid(pick(MESYMS),1);    /* センタースイカ＝中段ライン */
+ else if(r.gridRole==="melonD")b=buildGrid(pick(MESYMS),pick([3,4])); /* 斜めスイカ＝斜めライン */
+ else b=buildGrid(null,0);
+ r.grid=b.grid; r.win=b.win; if(b.sym)r.winSym=b.sym; return r;
+}
+function drawNormal(){
+ var r={role:"lose",gridRole:"lose",pay:0,free:false,fever:false,stock:0,jc:false,uwase:0,secret:null};
+ if(S.secretNext){ r.fever=true; r.secret="announced"; r.gridRole="seven"; S.secretNext=false; return finishDraw(r); }
+ /* 演出の辻褄合わせ（確定・プレミア級の表示／発展成功の予約）：次のゲームは必ず7が揃ってFEVERへ入る */
+ if(S.feverNext){ r.fever=true; r.role="seven"; r.gridRole="seven"; S.feverNext=false; return finishDraw(r); }
+
+ var x=Math.random(),cum=0;
+ function hit(p){cum+=p;return x<cum;}
+ if(hit(1/128)){ r.role="seven"; r.gridRole="seven"; r.fever=true; }
+ else if(hit(1/8)){ r.role="bell"; r.gridRole="bell"; r.pay=15; }
+ else if(hit(1/7)){ r.role="replay"; r.gridRole="replay"; r.free=true; }
+ else if(hit(1/30)){ r.role="cherryK"; r.gridRole="cherryK"; r.pay=4; r.bonusP=1/35; }
+ else if(hit(1/80)){ r.role="cherryC"; r.gridRole="cherryC"; r.pay=4; r.bonusP=1/12; }
+ else if(hit(1/100)){ r.role="melonC"; r.gridRole="melonC"; r.pay=8; r.bonusP=1/20; }
+ else if(hit(1/150)){ r.role="melonD"; r.gridRole="melonD"; r.pay=8; r.bonusP=1/50; }
+ if(r.bonusP&&chance(r.bonusP)){ r.fever=true; if(r.gridRole==="lose")r.gridRole="seven"; }
+ /* 秘密演出（隠し要素）：FEVERでないゲームにだけ、秘密の合図を付ける。このゲーム自体は通常抽選のまま。
+    合図を出した次ゲームのFEVER確定は、playPreFx で合図を表示したときに S.secretNext で予約する */
+ if(!r.fever&&chance(1/256))r.secret=chance(0.5)?"stage":"serif";
+ return finishDraw(r);
+}
+function drawFever(){
+ var r={role:"lose",gridRole:"lose",pay:0,free:false,fever:false,stock:0,jc:false,uwase:0,secret:null};
+ if(S.jcLeft<=0&&chance(1/70)){ r.jc=true; r.gridRole="replay"; return finishDraw(r); }
+ if(chance(1/100))r.stock+=1;
+ var x=Math.random(),cum=0;
+ function hit(p){cum+=p;return x<cum;}
+ if(hit(1/3)){ r.role="bell"; r.gridRole="bell"; r.pay=15; }
+ else if(hit(1/7.3)){ r.role="replay"; r.gridRole="replay"; r.free=true; }
+ else if(hit(1/35)){ r.role="cherryK"; r.gridRole="cherryK"; r.pay=4; r.bonusP=1/35; r.uwaseP=0.60; }  /* ラインチェリー（角）＝上乗せ60% */
+ else if(hit(1/70)){ r.role="cherryC"; r.gridRole="cherryC"; r.pay=4; r.bonusP=1/12; r.uwaseP=0.60; }  /* ラインチェリー（中段）＝上乗せ60% */
+ else if(hit(1/100)){ r.role="cherryD"; r.gridRole="cherryD"; r.pay=4; r.bonusP=1/50; r.uwaseP=0.25; } /* 斜めチェリー＝上乗せ25%（ラインチェリーとは別区分） */
+ else if(hit(1/70)){ r.role="melonC"; r.gridRole="melonC"; r.pay=8; r.bonusP=1/20; r.uwaseP=0.40; }   /* ラインスイカ＝上乗せ40% */
+ else if(hit(1/100)){ r.role="melonD"; r.gridRole="melonD"; r.pay=8; r.bonusP=1/50; r.uwaseP=0.20; }   /* 斜めスイカ＝上乗せ20% */
+ if(r.bonusP&&chance(r.bonusP))r.stock+=1;
+ if(r.uwaseP&&chance(r.uwaseP)){
+   var u=Math.random(),uc=0,amts=[[30,.33],[50,.21],[100,.16],[150,.10],[200,.08],[250,.06],[300,.06]];
+   for(var i=0;i<amts.length;i++){uc+=amts[i][1]; if(u<uc){r.uwase=amts[i][0];break;}}
+   if(!r.uwase)r.uwase=30;
+ }
+ return finishDraw(r);
+}
+/* ================= fx layer ================= */
+var fxEl=$("fx");
+var fullEl=$("fullFx");
+/* fxHost＝いま演出を表示している受け皿。通常は演出ゾーンの #fx、大きな演出の間だけ全画面オーバーレイ #fullFx に切り替える。
+   enterFull() で全画面に入り、その演出が最後に呼ぶ fxHide() が自動でオーバーレイを解除して受け皿をゾーンへ戻す */
+var fxHost=fxEl;
+function enterFull(){ fxHost=fullEl; fullEl.setAttribute("aria-hidden","false"); document.body.classList.add("full-lock"); }
+function exitFull(){ fullEl.className=""; fullEl.innerHTML=""; fullEl.setAttribute("aria-hidden","true"); document.body.classList.remove("full-lock"); if(fxHost===fullEl)fxHost=fxEl; }
+function fxShow(html,dim){
+ fxHost.innerHTML=(dim===false?"":'<div class="dim"></div>')+html;
+ fxHost.className="on";
+}
+function fxHide(){ if(fxHost===fullEl){ exitFull(); return; } fxEl.className=""; fxEl.innerHTML=""; }
+/* JACKPOT CHANCE専用背景：開始で通常版に切り替え（星は全消灯）、当選のたびに星を1つずつ虹色に点灯（累積） */
+var jcLit=0;
+function jcBgShow(){
+ jcLit=0;
+ var bg=$("jcBg"); if(!bg)return;
+ var stars=bg.querySelectorAll(".jc-star");
+ for(var i=0;i<stars.length;i++)stars[i].classList.remove("lit");
+ bg.classList.add("on");
+}
+function jcStarLight(){
+ var bg=$("jcBg"); if(!bg)return;
+ var stars=bg.querySelectorAll(".jc-star");
+ if(jcLit<stars.length){ stars[jcLit].classList.add("lit"); jcLit++; }
+}
+function jcBgHide(){ var bg=$("jcBg"); if(bg)bg.classList.remove("on"); }
+/* 再開時のJC背景復元：背景を出し直し、保存されていた点灯数ぶん星を灯す */
+function jcBgRestore(litCount){
+ jcBgShow();
+ var n=Math.max(0,Math.min(5,litCount|0));
+ for(var i=0;i<n;i++)jcStarLight();
+}
+/* JACKPOT CHANCE当選の瞬間：ゾーン側の星点灯（jcStarLight）に加えて、星が虹色に光った背景を全画面で大きく見せる。
+   見せ終わったらオーバーレイを解除して通常画面に戻る（JCの残りゲーム数・抽選・ストック付与は従来どおり） */
+function jcWinMoment(){
+ return (async function(){
+   enterFull();
+   fxShow('<div class="jcwin-wrap"><img class="jcwin-bg" src="assets/jc-bg-win.webp" alt=""><img class="jcwin-img" src="assets/jc-bg-win.webp" alt="JACKPOT CHANCE 当選！ 星が虹色に光った"><div class="jcwin-text">JACKPOT！</div><div class="fever-flash" id="jcWinFlash"></div>'+RB_LIGHTS+'</div>',false);
+   var fl=$("jcWinFlash"); if(fl)fl.classList.add("go");
+   confettiBurst(36);
+   await wait(1750);
+   fxHide();
+ })();
+}
+/* PENGUIN RUSH中だけピンク＋ハートネオンの背景レイヤーを出す */
+function syncRushFx(){ var rf=$("rushFx"); if(rf)rf.className=(S.mode==="rush")?"on":""; }
+function confettiBurst(n){
+ var colors=["#ff5d8f","#ffd94d","#43e08a","#39c2ff","#b06bff","#ff8c42"];
+ /* 落下距離は受け皿（演出ゾーン or 全画面）の実高さ＋余裕分にし、どの画面でも一番下まで降らせる */
+ var fallPx=((fxHost&&fxHost.clientHeight)||window.innerHeight)+48;
+ for(var i=0;i<(n||40);i++){
+   var d=document.createElement("div"); d.className="confetti";
+   d.style.setProperty("--fall",fallPx+"px");
+   d.style.left=Math.random()*100+"%"; d.style.background=colors[i%colors.length];
+   /* 紙片の形と大きさにバラつきを持たせる（細長・正方形・丸） */
+   var w=6+Math.random()*6;
+   d.style.width=w+"px"; d.style.height=(w*(0.7+Math.random()*1.1))+"px";
+   if(Math.random()<0.3)d.style.borderRadius="50%";
+   d.style.animationDuration=(1.4+Math.random()*1.6)+"s"; d.style.animationDelay=(Math.random()*0.5)+"s";
+   fxHost.appendChild(d);
+ }
+}
+/* FEVER中は演出ゾーンに紙吹雪が軽く降り続ける（FEVER以外では止めて掃除する） */
+var feverConfTimer=null;
+function spawnFeverConfetti(){
+ var layer=$("feverConfetti"); if(!layer||S.mode!=="fever")return;
+ if(layer.childElementCount>26)return;
+ var colors=["#ff5d8f","#ffd94d","#43e08a","#39c2ff","#b06bff","#ff8c42"];
+ var d=document.createElement("div"); d.className="fconfetti";
+ d.style.setProperty("--fall",((layer.clientHeight||0)+48)+"px");
+ d.style.left=Math.random()*100+"%"; d.style.background=colors[rnd(colors.length)];
+ var w=6+Math.random()*5;
+ d.style.width=w+"px"; d.style.height=(w*(0.7+Math.random()*1.1))+"px";
+ if(Math.random()<0.3)d.style.borderRadius="50%";
+ var dur=2.6+Math.random()*2.2;
+ d.style.animationDuration=dur+"s";
+ layer.appendChild(d);
+ setTimeout(function(){ if(d.parentNode)d.parentNode.removeChild(d); },dur*1000+150);
+}
+function syncFeverConfetti(){
+ var layer=$("feverConfetti"); if(!layer)return;
+ if(S.mode==="fever"){
+   layer.className="on";
+   if(!feverConfTimer){ feverConfTimer=setInterval(spawnFeverConfetti,420); spawnFeverConfetti(); }
+ }else{
+   layer.className=""; layer.innerHTML="";
+   if(feverConfTimer){ clearInterval(feverConfTimer); feverConfTimer=null; }
+ }
+}
+var FX={};
+/* セリフ演出（通常／激アツ／秘密=他人のセリフ） */
+FX.serif=function(mi,kind,speakerIdx){
+ return new Promise(function(res){
+   var m=MEMBERS[mi], line=(kind==="hot")?m.hot:m.normal;
+   var spk=(speakerIdx!==undefined&&speakerIdx!==null)?MEMBERS[speakerIdx]:m;
+   fxShow('<div class="fxcenter"><div class="serif-row"><div class="serif-left"><img class="serif-photo" src="'+spk.photo+'" alt="'+esc(spk.name)+'"><div class="nm">'+esc(spk.name)+'</div></div>'+
+     '<div class="bubble'+(kind==="hot"?" hot":"")+'">「'+esc(line)+'」</div></div></div>');
+   beep(kind==="hot"?880:660,0.15,"square",0.05);
+   setTimeout(function(){fxHide();res();},2100);
+ });
+};
+/* ミニキャラ予告：出現数と看板（期待度）の対応を固定する
+   出現数が多いほど期待度が高い看板しか出さない。
+   1体=ん？/あれ？ 2体=あれ？/まさか？ 3体=まさか？/チャンス！
+   4体=チャンス！/あつい！ 5体=あつい！/大チャンス！ 6体=大チャンス！〜発展？
+   7体=ファスペン！〜発展！ 8体=発展！/激アツ！/やったね！ */
+function miniTierRange(count){
+ if(count<=1)return [0,1];
+ if(count===2)return [1,2];
+ if(count===3)return [2,3];
+ if(count===4)return [3,4];
+ if(count===5)return [4,5];
+ if(count===6)return [5,7];
+ if(count===7)return [6,8];
+ return [7,10];
+}
+function signForMini(count){
+ var r=miniTierRange(count);
+ return SIGNS[r[0]+rnd(r[1]-r[0]+1)];
+}
+/* 予告ポーズは看板（期待度）に連動させる：期待度が上がるほど動きの大きいポーズにする。
+   ん？/あれ？＝驚いた顔 → まさか？/チャンス！＝指さし → あつい！/大チャンス！＝応援
+   → ファスペン！/発展？＝フルーツ持ち笑顔 → 発展！/激アツ！/やったね！＝ジャンプ */
+function miniPoseFor(signIdx){
+ if(signIdx<=1)return "surprised";
+ if(signIdx<=3)return "point";
+ if(signIdx<=5)return "cheer";
+ if(signIdx<=7)return "fruit";
+ return "jump";
+}
+/* ミニキャラ予告：白枠カードはやめ、切り抜きキャラそのものを演出ゾーンの下から出す。
+   人数は 1人→3人→5人→8人 と段階的に増えていく（最終人数が上限。2/4/6/7人のときは
+   その人数で打ち止め）。キャラのサイズは人数によらず固定で、広がりは並びと折り返しで吸収する。
+   看板は全員出そろってから最後に1つだけ、本物のサインボード風（板＋枠＋鋲・丸ゴシック文字）で出す */
+FX.mini=function(count,sign){
+ return new Promise(function(res){
+   count=Math.max(1,Math.min(8,count));
+   /* 看板が出現数の期待度帯から外れていたら帯の中へ寄せる（数は嘘をつかない） */
+   var range=miniTierRange(count), idx=SIGNS.indexOf(sign);
+   if(idx<range[0]||idx>range[1])sign=signForMini(count);
+   /* 辻褄合わせ：看板の文言が約束する内容は次ゲームの展開と一致させる
+      （発展？／発展！／激アツ！→次ゲームで必ず発展演出／やったね！＝プレミア級→次ゲームで必ず7揃いFEVER） */
+   if(sign==="発展？"||sign==="発展！"||sign==="激アツ！")markHattenNext();
+   else if(sign==="やったね！")markFeverNext();
+   var mems=shuffle([0,1,2,3,4,5,6,7]).slice(0,count);
+   var pose=miniPoseFor(SIGNS.indexOf(sign));
+   fxShow('<div class="minis" id="miniBox"></div><div class="finalsign'+(count>=5?" hot":"")+'" id="miniSign">'+esc(sign)+'</div>',false);
+   beep(740,0.12,"square",0.05);
+   /* 段階の区切り：1→3→5→8（最終人数以下でフィルタし、最後に必ず最終人数で止める） */
+   var stages=[1,3,5,8].filter(function(n){return n<count;});
+   stages.push(count);
+   var box=$("miniBox"), shown=0, lastStageEnd=0;
+   stages.forEach(function(target,si){
+     var add=target-shown, startAt=si*620;
+     for(var k=0;k<add;k++){
+       (function(mi,delay){
+         setTimeout(function(){
+           if(!box||!document.body.contains(box))return;
+           var d=document.createElement("div");
+           d.className="mini";
+           d.innerHTML='<img src="'+poseCutImg(mi,pose)+'" alt="'+esc(MEMBERS[mi].name)+'">';
+           box.appendChild(d);
+           beep(700+si*60,0.1,"square",0.04);
+         },delay);
+       })(mems[target-add+k],startAt+k*130);
+     }
+     shown=target;
+     lastStageEnd=startAt+(add-1)*130+520;
+   });
+   /* 全員出そろってから、看板を1つだけ出す */
+   setTimeout(function(){
+     var sEl=$("miniSign"); if(sEl)sEl.className+=" on";
+     beep(count>=5?990:820,0.14,"square",0.06);
+   },lastStageEnd+250);
+   setTimeout(function(){fxHide();res();},lastStageEnd+1750);
+ });
+};
+/* 画像カットイン（最大5人・だんだん大きく）
+   ステップアップ：ステップごとに枠の色が変わり、影つきのグローがだんだん強く光る
+   色の段階：1白／2黄色／3青色／4緑色／5紫／6赤色／7金色／8虹色 */
+var STEPUP_COLORS=["#ffffff","#ffd94d","#39c2ff","#43e08a","#b06bff","#ff3b30","#ffd700",null];
+FX.cutin=function(list,frame){
+ return new Promise(function(res){
+   fxShow("",true);
+   var step=0;
+   function next(){
+     if(step>=list.length){ setTimeout(function(){fxHide();res();},900); return; }
+     var mi=list[step], maxS=Math.floor((fxEl.clientHeight||260)*0.74), size=Math.min(110+step*38,maxS);
+     var d=document.createElement("div");
+     var col=STEPUP_COLORS[Math.min(step,7)];
+     d.className="cutin "+(col===null?"frame-rainbow":(frame||"frame-white"));
+     if(col!==null)d.style.border="5px solid "+col;
+     var glowCol=col||"#ffd94d";
+     var blur1=12+step*11, blur2=26+step*22, spread=Math.floor(step*1.5);
+     d.style.boxShadow="0 0 "+blur1+"px "+glowCol+", 0 0 "+blur2+"px "+glowCol+", 0 0 6px "+spread+"px "+glowCol+", 0 12px 32px rgba(0,0,0,.55)";
+     d.style.animation="cutinIn .35s ease both, glowPulse .6s ease-in-out infinite alternate";
+     d.style.width=size+"px"; d.style.height=size+"px";
+     d.style.left="calc(50% - "+(size/2)+"px)"; d.style.transform="translateY(-50%)";
+     d.innerHTML='<img src="'+MEMBERS[mi].photo+'" alt="'+esc(MEMBERS[mi].name)+'">';
+     fxEl.appendChild(d);
+     if(col===null){ markFeverNext(); /* ステップアップ最終段（虹段階）＝プレミア級：次ゲームで必ず7揃いFEVERへ連動 */ var rl=document.createElement("div"); rl.className="rainbow-lights"; rl.setAttribute("aria-hidden","true"); rl.innerHTML='<i class="t"></i><i class="b"></i>'; fxEl.appendChild(rl); }
+     beep(500+step*120,0.12,"square",0.05);
+     step++; setTimeout(next,650);
+   }
+   next();
+ });
+};
+/* スポットライト予告：画面の上からスポットライトが差して光る予告。
+   色・強さは期待度段階（stage 1〜8）で変わり、段階の色はステップアップと同じ
+   白→黄→青→緑→紫→赤→金→虹。段階が上がるほどビームが太く・明るく・本数が増える。
+   辻褄合わせ（他の演出と同じ保証原則）：
+   ・金（7段）・虹（8段）＝確定級 → 出たら次ゲームで必ず7揃いFEVER（markFeverNext）
+   ・赤（6段）＝激アツ級 → 出たら次ゲームは最低でも発展演出（markHattenNext）
+   予約は実ゲーム中（fxGameCtx）のときだけ立つ。
+   呼び出し側（playPreFx）でも、ハズレ時は低段階（白〜青）しか選ばない＝当たらないのに確定級は出さない */
+var SPOT_STAGES=[
+ {col:"#ffffff",w:16,n:1}, /* 1 白 */
+ {col:"#ffd94d",w:20,n:1}, /* 2 黄 */
+ {col:"#39c2ff",w:25,n:1}, /* 3 青 */
+ {col:"#43e08a",w:29,n:2}, /* 4 緑 */
+ {col:"#b06bff",w:33,n:2}, /* 5 紫 */
+ {col:"#ff3b30",w:38,n:2}, /* 6 赤 */
+ {col:"#ffd700",w:44,n:3}, /* 7 金 */
+ {col:null,     w:50,n:3}  /* 8 虹 */
+];
+function spotRGBA(hex,a){
+ var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+ return "rgba("+r+","+g+","+b+","+a+")";
+}
+FX.spotlight=function(stage){
+ return new Promise(function(res){
+   stage=Math.max(1,Math.min(8,stage|0));
+   if(stage>=7)markFeverNext();       /* 金・虹＝確定級：次ゲームで必ず7揃いFEVERへ連動 */
+   else if(stage===6)markHattenNext(); /* 赤＝激アツ級：次ゲームは最低でも発展演出へ連動 */
+   var st=SPOT_STAGES[stage-1];
+   var posX=st.n===1?[50]:(st.n===2?[30,70]:[22,50,78]);
+   var html='<div class="spot-wrap" id="spotWrap">';
+   if(stage>=6)html+='<div class="spot-amb" style="background:radial-gradient(ellipse at 50% 0%,'+(st.col?spotRGBA(st.col,.32):"rgba(255,190,90,.30)")+',transparent 72%)"></div>';
+   for(var i=0;i<st.n;i++){
+     var tilt=(posX[i]<50?9:(posX[i]>50?-9:0));
+     var beamBg,srcBg;
+     if(st.col){
+       beamBg="linear-gradient(180deg,"+spotRGBA(st.col,.85)+","+spotRGBA(st.col,.38)+" 55%,"+spotRGBA(st.col,0)+" 96%)";
+       srcBg=spotRGBA(st.col,.95);
+     }else{
+       beamBg="linear-gradient(180deg,rgba(255,93,143,.85),rgba(255,181,46,.68) 30%,rgba(67,224,138,.58) 55%,rgba(57,194,255,.62) 78%,rgba(176,107,255,.72))";
+       srcBg="rgba(255,240,200,.95)";
+     }
+     html+='<div class="spot-pos" style="left:'+posX[i]+'%;width:'+st.w+'%;transform:translateX(-50%) rotate('+tilt+'deg);transform-origin:50% 0">'
+       +'<div class="spot-beam" style="background:'+beamBg+';animation-delay:'+(i*0.35)+'s"></div>'
+       +'<div class="spot-src" style="background:'+srcBg+';box-shadow:0 0 22px 8px '+srcBg+'"></div></div>';
+   }
+   var poolBg=st.col?("radial-gradient(ellipse at center,"+spotRGBA(st.col,.55)+",transparent 70%)")
+     :"radial-gradient(ellipse at center,rgba(255,220,120,.55),rgba(120,200,255,.25) 55%,transparent 72%)";
+   html+='<div class="spot-pool" style="left:50%;width:'+Math.round(st.w*2.3)+'%;background:'+poolBg+'"></div>';
+   if(stage===8)html+=RB_LIGHTS; /* 虹段階は虹色級共通のライトアップも重ねる */
+   html+='</div>';
+   fxShow(html,false);
+   var wrap=$("spotWrap");
+   setTimeout(function(){ if(wrap)wrap.classList.add("on"); },40);
+   if(stage>=7)jingle("big"); else beep(520+stage*70,0.22,"triangle",0.05);
+   setTimeout(function(){ if(wrap)wrap.classList.remove("on"); },1800);
+   setTimeout(function(){ fxHide(); res(); },2180);
+ });
+};
+/* 扉が開いたあとに出す文字は、扉の種類ごとに決まった承認済み画像の透過版（-cut）を使う：
+   木製＝「チャンス！」（白文字）／鉄製＝「発展！」（赤文字）／
+   赤＝「あつい！」（白文字）・「激アツ！」（赤文字）の2パターン／
+   金＝「確定！」（虹色）・「ファスペン！」（虹色）の2パターン／
+   虹＝「やったね！」（虹色）。
+   赤と金は扉表示時にどちらか1つが選ばれる（発生条件・保証内容は従来どおり、文字だけが2択になる） */
+var DOOR_TEXT={
+ wood:[{src:"assets/door-text-chance-cut.webp",alt:"チャンス！"}],
+ iron:[{src:"assets/door-text-hatten-cut.webp",alt:"発展！"}],
+ red:[{src:"assets/door-text-atsui-cut.webp",alt:"あつい！"}, {src:"assets/door-text-gekiatsu-cut.webp",alt:"激アツ！"}],
+ gold:[{src:"assets/door-text-kakutei-cut.webp",alt:"確定！"}, {src:"assets/door-text-fasupen-cut.webp",alt:"ファスペン！"}],
+ rainbow:[{src:"assets/door-text-yattane-cut.webp",alt:"やったね！"}]
+};
+function doorTextFor(type){
+ var arr=DOOR_TEXT[type]||DOOR_TEXT.wood;
+ return arr[Math.floor(Math.random()*arr.length)];
+}
+/* 虹色級演出共通のライトアップ（画面の上と下から虹色の光が差し込み、画面全体へ広がる）。
+   虹色が最高級として出る場面でのみ、演出本体に重ねるレイヤーとして付ける（発生条件・確率は変更なし） */
+var RB_LIGHTS='<div class="rainbow-lights" aria-hidden="true"><i class="t"></i><i class="b"></i></div>';
+/* 扉演出：暗転→扉が出現→扉が開く（開く動きに合わせて黄色い光が扉の隙間と一緒に広がり、奥は白背景）→白背景に文字画像を大きく出す。
+   開くまでの流れ・扉の格・保証内容・発生条件は従来どおり。変えたのは開いたあとの文字だけ */
+FX.door=function(type,text){
+ return new Promise(function(res){
+   enterFull(); /* 扉演出は全画面で表示する */
+   var dt=doorTextFor(type);
+   /* 辻褄合わせ：扉の文字が約束する内容は次ゲームの展開と一致させる
+      （発展！／激アツ！→次ゲームで必ず発展演出／確定！／ファスペン！／やったね！＝プレミア級→次ゲームで必ず7揃いFEVER） */
+   if(dt.alt==="発展！"||dt.alt==="激アツ！")markHattenNext();
+   else if(dt.alt==="確定！"||dt.alt==="ファスペン！"||dt.alt==="やったね！")markFeverNext();
+   /* dim（暗幕）は敷かない：扉と光の周りに黒背景が映る部分をなくすため、土台は扉レイヤー自身の白で覆う */
+   fxShow('<div class="doors" id="fxDoors"><div class="doorlight"></div><div class="door l '+type+'"></div><div class="door r '+type+'"></div></div>'+
+     '<div class="doorblack" id="fxDoorBlack"></div><div class="doorwhite" id="fxDoorWhite"></div><div class="doorflash" id="fxDoorFlash"></div>'+
+     '<div class="fxcenter" style="z-index:4"><div id="fxDoorText" style="opacity:0"><img class="doorimg" src="'+dt.src+'" alt="'+dt.alt+'"></div></div>'+((type==="rainbow"||type==="gold")?RB_LIGHTS:""),false);
+   beep(110,0.6,"sawtooth",0.04); /* 暗転 */
+   /* 暗転した闇の中から扉が出現する */
+   setTimeout(function(){
+     var d=$("fxDoors"), b=$("fxDoorBlack");
+     if(d)d.classList.add("in");
+     if(b)b.classList.add("out");
+     beep(140,0.5,"sawtooth",0.05);
+   },650);
+   /* 扉が開く：黄色い光は .doors.open に連動して扉の動きに合わせて広がる（CSS側 .doorlight）。奥は白背景のまま */
+   setTimeout(function(){
+     var d=$("fxDoors"); if(d)d.className="doors in open";
+     beep(96,0.7,"sawtooth",0.045); /* 重い扉のきしみ */
+     setTimeout(function(){beep(784,0.2,"square",0.06);},1500);
+   },1900);
+   /* 扉が開ききって奥の白背景になったところへ、その扉に対応する文字画像を大きく出す */
+   setTimeout(function(){
+     var w=$("fxDoorWhite"); if(w)w.classList.add("on");
+     var t=$("fxDoorText"); if(t){t.style.opacity="1"; t.classList.add("pop");}
+     jingle("big");
+   },3950);
+   setTimeout(function(){fxHide();res();},6000);
+ });
+};
+/* 次回予告：扉は経由しない。リール回転中にいきなり全画面（白背景）へ「次回予告！」の
+   文字画像をドンッと出し、そのあと中身を扉文字と同じ見せ方で続ける。
+   文字画像は通常＝赤文字版（door-text-jikai-red-cut.webp、透過版）。
+   虹色版（door-text-jikai-rainbow-cut.webp）はプレミアム専用で、出すのは
+   「FEVER確定時（opts.feverConfirmed）で、かつ演出選択に次回予告が含まれる場合」に限って約1/100のときだけ。
+   それ以外（FEVER確定でないとき・通常時）では虹色版は絶対に出さない。
+   次回予告の位置づけ・保証内容・発生条件（呼び出し側）は従来どおりで、変えたのは出方と文字だけ */
+var JIKAI_CONTENT_IMG={"激アツ！！":"assets/door-text-gekiatsu-cut.webp","確定！！":"assets/door-text-kakutei-cut.webp","ファーストペンギン！！":"assets/jikai-text-fasupen-cut.webp","100万人への道！":"assets/jikai-text-100man-cut.webp"};
+FX.nextPreview=function(title,opts){
+ return new Promise(function(res){
+   opts=opts||{};
+   var premium=false;
+   if(opts.feverConfirmed)premium=chance(1/100); /* 確定プレミアム：FEVER確定×次回予告選択時の約1/100だけ虹色 */
+   /* 辻褄合わせ：プレミアム版（虹色）が出たら次ゲームで必ず7揃いFEVER、中身の「確定！！」も同じ。
+      中身の「激アツ！！」は次ゲームで最低でも発展演出へつなげる */
+   if(premium)markFeverNext();
+   if(title==="確定！！")markFeverNext();
+   else if(title==="激アツ！！")markHattenNext();
+   var src=premium?"assets/door-text-jikai-rainbow-cut.webp":"assets/door-text-jikai-red-cut.webp";
+   var alt=premium?"次回予告！（プレミアム）":"次回予告！";
+   enterFull(); /* リール回転中に画面全体へいきなり出す（扉経由なし） */
+   fxShow('<div class="jikai-stage"><div class="jikai-pop"><img class="doorimg'+(premium?" premium":"")+'" src="'+src+'" alt="'+alt+'"></div>'+(premium?RB_LIGHTS:"")+'</div>',false);
+   jingle(premium?"fever":"big");
+   if(premium)confettiBurst(36);
+   /* 「次回予告！」のあとの中身：扉文字と同じ白背景の上に、同じドンッという拡大で出す。
+      中身4文言（激アツ！！／確定！！／ファーストペンギン！！／100万人への道！）はすべて文字画像（透過版）で出す */
+   setTimeout(function(){
+     var cSrc=JIKAI_CONTENT_IMG[title];
+     var inner=cSrc?'<img class="doorimg" src="'+cSrc+'" alt="'+esc(title)+'">':'<div class="jikai-text">'+esc(title||"")+'</div>';
+     fxShow('<div class="jikai-stage"><div class="jikai-pop">'+inner+'</div></div>',false);
+     confettiBurst(24); jingle("win");
+   },1950);
+   setTimeout(function(){fxHide();res();},3600);
+ });
+};
+/* 群予告：福引きの群予告と同じ形。新ミニキャラ1人のコピーが演出ゾーン画面いっぱいに大量に駆け抜ける。
+   キャラはミニキャラ予告と同じ枠なしの切り抜き（-cut）を使い、「群発生」の文字は出さない（群だけが流れる）。
+   整列させず、縦位置・大きさ・速さ・開始タイミング・傾きを1体ずつバラバラにする（保証・期待度・発生条件は従来どおり、見せ方だけ変更） */
+FX.group=function(){
+ return new Promise(function(res){
+   enterFull(); /* 群予告は全画面で流す（72体・約4.5〜5秒の構成は従来どおり） */
+   var m=MEMBERS[rnd(8)];
+   var total=72, runners="", maxEnd=0, i;
+   var order=[]; for(i=0;i<total;i++)order.push(i); order=shuffle(order);
+   for(i=0;i<total;i++){
+     var band=i%8;                                    /* 縦の帯（0=一番下〜7=一番上）：画面全体に8段で分散させる */
+     var h=16+Math.random()*14;                       /* 大きさもバラバラ（16〜30%）：帯が画面全体に広がった分、1体の絶対サイズは従来（下部62%帯のとき）と同程度に保つ */
+     var bottom=band*11.5-2+Math.random()*10;         /* 帯の中で上下にバラける：bottom は約-2〜90%まで画面いっぱいに広がる */
+     if(bottom>90)bottom=90; if(bottom<0)bottom=0;    /* 上端で頭が少しはみ出すのは自然な範囲に留め、下半分だけに偏らないよう 99-h の引き戻しはしない */
+     var dur=1500+Math.random()*1100;                 /* 速さもバラバラ（1.5〜2.6秒で横切る） */
+     /* 開始時点ですでに散らばっている先行隊（負ディレイ）に加え、後から次々と流れ込む後続隊（正ディレイ最大+1.9秒）も混ぜて、
+        全体で約4.5〜5秒キャラが駆け抜け続ける長さにする */
+     var delay=Math.round(-((order[i]%36+Math.random())/36)*dur + Math.floor(order[i]/36)*1900*Math.random());
+     var end=delay+dur; if(end>maxEnd)maxEnd=end;
+     var rot=(Math.random()*9-4.5).toFixed(1);
+     var z=Math.max(1,Math.round(90-bottom));         /* 下にいる子ほど手前 */
+     var gp=pick(["jump","jump","cheer","point","fruit"]); /* 群はポーズMIX：1体ごとにポーズが違う */
+     runners+='<div class="stamp-runner" style="bottom:'+bottom.toFixed(1)+'%;height:'+h.toFixed(1)+'%;z-index:'+z+';animation-duration:'+Math.round(dur)+'ms;animation-delay:'+delay+'ms"><img src="'+poseCutImg(MEMBERS.indexOf(m),gp)+'" alt="'+esc(m.name)+'" style="transform:rotate('+rot+'deg)"></div>';
+   }
+   fxShow('<div class="stamp">'+runners+'</div>');
+   jingle("big");
+   setTimeout(function(){fxHide();res();},Math.round(maxEnd)+250);
+ });
+};
+/* ひび割れ：銃弾の着弾イメージで作り替え。
+   1段階目＝左側に1発、着弾点の周りだけが小さく割れる（画面全体には広げない）。
+   2段階目＝左のひびが残ったまま、右側にもう1発当たって局所ひびが追加される。
+   3段階目＝真ん中に3発目が当たった瞬間に画面全体が割れる（従来の最終段階の見せ方：全面ひび＋破片＋白フラッシュ）。
+   各着弾の瞬間には、着弾点フラッシュと演出ゾーンの軽い揺れで衝撃を出す。段階と保証内容・発生条件は従来どおり */
+FX.crack=function(level){
+ return new Promise(function(res){
+   var zone=$("screenZone");
+   function shake(big){
+     if(!zone)return;
+     zone.classList.remove("impactshake","impactshakeBig");
+     void zone.offsetWidth; /* 同じ演出を連続で出しても揺れが再発火するように */
+     zone.classList.add(big?"impactshakeBig":"impactshake");
+   }
+   function unshake(){ if(zone)zone.classList.remove("impactshake","impactshakeBig"); }
+   function bang(){
+     beep(1500,0.05,"square",0.08);
+     setTimeout(function(){beep(700,0.08,"square",0.06);},55);
+     setTimeout(function(){beep(320,0.12,"sawtooth",0.05);},120);
+   }
+   var stayL='<div class="cracklocal hitL stay"></div>';
+   var stayR='<div class="cracklocal hitR stay"></div>';
+   if(level<=1){
+     fxShow('<div class="impactflash fL"></div><div class="cracklocal hitL"></div>',false);
+     shake(false); bang();
+     setTimeout(function(){unshake();fxHide();res();},1700);
+     return;
+   }
+   if(level===2){
+     fxShow(stayL+'<div class="impactflash fR"></div><div class="cracklocal hitR"></div>',false);
+     shake(false); bang();
+     setTimeout(function(){unshake();fxHide();res();},1800);
+     return;
+   }
+   /* 3段階目：左右の局所ひびが残る画面へ中央に着弾 → 全面割れ */
+   fxShow(stayL+stayR,false);
+   setTimeout(function(){
+     var html=stayL+stayR+'<div class="impactflash fC"></div><div class="glasscrack"></div>';
+     for(var s=0;s<9;s++){
+       var lf=(18+Math.random()*64).toFixed(1), sz=(8+Math.random()*12).toFixed(0), dl=(Math.random()*0.35).toFixed(2);
+       html+='<div class="shard" style="left:'+lf+'%;width:'+sz+'px;height:'+Math.round(sz*1.3)+'px;animation-delay:'+dl+'s"></div>';
+     }
+     fxEl.innerHTML=html;
+     shake(true); bang();
+     setTimeout(function(){beep(500,0.14,"square",0.05);},160);
+   },430);
+   setTimeout(function(){ fxEl.style.background="rgba(255,255,255,.92)"; beep(1600,0.2,"square",0.07); },950);
+   setTimeout(function(){ fxEl.style.background=""; },1210);
+   setTimeout(function(){unshake();fxEl.style.background="";fxHide();res();},2300);
+ });
+};
+/* PUSH演出 → 承認済みボタン画像を実際に押し込んでから枠つきカットインへ。
+   タップでボタンが沈み込み＋発光するアニメーション（.pressed）を挟んで次へ進む。
+   押されない場合は従来どおり5秒で自動的に押した扱いにして進行する（ゲームは止まらない） */
+FX.push=function(pattern,frame,mi){
+ return new Promise(function(res){
+   if(frame==="frame-rainbow")markFeverNext(); /* PUSH虹枠＝プレミア級：次ゲームで必ず7揃いFEVERへ連動 */
+   var big=(pattern==="big"||pattern==="bigdrop");
+   var drop=(pattern==="drop"||pattern==="bigdrop");
+   fxShow('<div class="fxcenter"><button type="button" class="pushbtn'+(big?" big":"")+(drop?" drop":"")+'" id="fxPushBtn" aria-label="PUSH"><img src="assets/push-button.webp" alt="PUSH"></button></div>');
+   beep(523,0.15,"square",0.06);
+   var done=false;
+   function press(){
+     if(done)return; done=true; jingle("win");
+     var btn=$("fxPushBtn");
+     if(btn)btn.classList.add("pressed");
+     setTimeout(function(){
+       var m=MEMBERS[mi!==undefined?mi:rnd(8)];
+       /* PUSH後の実写カットインは小さな額縁窓ではなく、演出ゾーン全体に出す。
+          写真は切らずに全体を見せ（contain）、余白は同じ写真をぼかして広げた下地で埋めるので、
+          顔が途中で切れて見えることがない。名前は下部に重ねて出す */
+       fxShow('<div class="pushcut-full '+(frame||"frame-white")+'"><img class="pc-bg" src="'+m.photo+'" alt=""><img class="pc-img" src="'+m.photo+'" alt="'+esc(m.name)+'"><div class="nm">'+esc(m.name)+'</div></div>'+(frame==="frame-rainbow"?RB_LIGHTS:""));
+       setTimeout(function(){fxHide();res();},1500);
+     },btn?380:0);
+   }
+   $("fxPushBtn").addEventListener("click",press);
+   setTimeout(press,5000);
+ });
+};
+/* 発展演出：タイトルロゴは画面一番上に常時表示し、会話は下部エリアで担当ペアが進める。
+   進行は画像直下のデジタル数字（現在値/目標値）。バトン（hi=2）だけは数字ではなく「つかめるか」の山場演出にする。 */
+function hatPanelHTML(hi){
+ var h=HATTEN[hi];
+ var meter=(hi===2)
+  ? '<div class="hat-meter"><div class="mrow"><span class="bstatus" id="hatCount">バトンを投げた…！</span></div>'+
+    '<div class="baton-track"><div class="baton-mark" id="hatBaton"></div><div class="baton-goal">キャッチ</div></div></div>'
+  : '<div class="hat-meter"><div class="hat-digi">'+
+    '<span class="dnum"><span id="hatCount" class="'+hatStageClass(h.start,h.goal)+'">'+h.start.toLocaleString()+'</span><span class="goal">/'+h.goal.toLocaleString()+'</span></span>'+
+    '<span class="dunit">'+esc(h.unit)+'</span></div></div>';
+ /* 全画面レイアウト：上から タイトルロゴ → 演出画像（上部にカウンターのラベル） → カウンター（バトンは状況表示） → 会話 の縦並び。
+    ラベルは数字の横ではなく、演出画像の上側にピル型で重ねて出す */
+ return '<div class="hatfull">'+
+  '<div class="hat-head"><img class="hat-logo" id="hatTitle" src="'+h.logo+'" alt="'+esc(h.title)+'"></div>'+
+  '<div class="hat-imgwrap"><img class="hat-bg" src="'+h.img+'" alt=""><div class="hat-imglab">'+esc(h.gaugeLabel)+'</div></div>'+
+  '<div class="hat-meterzone">'+meter+'</div>'+
+  '<div class="hat-bottom"><div class="hat-talk" id="hatTalk"></div></div></div>';
+}
+function hatTitleOut(){
+ /* タイトルロゴは新レイアウトでは画面一番上に常時表示する（消さない）。
+    従来の「タイトルを見せる間」のテンポはそのまま維持し、待ってから会話へ移る。 */
+ return new Promise(function(done){ setTimeout(done,650); });
+}
+function hatSpeak(members,lines){
+ /* 会話は一人ずつ表示する：画面に出すのは常に1行だけ。
+    読み切れる長さ（文字数に応じた時間）表示してから、次の話者へ切り替える */
+ return new Promise(function(done){
+   var box=$("hatTalk"); if(!box||!lines||!lines.length){done();return;}
+   var i=0;
+   function next(){
+     if(i>=lines.length){ setTimeout(done,500); return; }
+     var sp=lines[i][0], mi=members[sp], m=MEMBERS[mi];
+     box.innerHTML="";
+     var row=document.createElement("div"); row.className="tline"+(sp===1?" r":"");
+     row.innerHTML='<img src="'+m.talk+'" alt="'+esc(m.name)+'"><div class="tb2">'+esc(lines[i][1])+'</div>';
+     box.appendChild(row);
+     beep(sp===1?880:980,0.06,"square",0.04);
+     var hold=Math.min(4000,Math.max(2000,1300+lines[i][1].length*100));
+     i++; setTimeout(next,hold);
+   }
+   next();
+ });
+}
+/* 現在値の色段階：目標への接近度（現在値／目標値）で 緑→紫→黄→赤 と変え、達成（比率1以上）で虹色にする */
+function hatStageClass(now,goal){
+ var r=goal?now/goal:0;
+ return r>=1?"st-rainbow":r>=0.97?"st-red":r>=0.90?"st-yellow":r>=0.80?"st-purple":"st-green";
+}
+/* カウントアップのたびに現在値の色を更新する。目標に到達した瞬間は、虹色＋拡大（.goal-pop）に加えて
+   紙吹雪を出す（達成の瞬間の見せ方だけを変え、カウントの仕組み・テンポ・判定には触れない）。
+   紙吹雪はパネルごとに1回だけ（dataset.goalHit でガード）。失敗時は現在値が目標に届かないため発火しない */
+function hatPaintCount(c,now,h){
+ if(!c||!h||!h.goal)return;
+ var st=hatStageClass(now,h.goal);
+ if(c.dataset.stage!==st){
+   c.dataset.stage=st;
+   c.classList.remove("st-green","st-purple","st-yellow","st-red","st-rainbow");
+   c.classList.add(st);
+ }
+ if(now>=h.goal&&!c.dataset.goalHit){
+   c.dataset.goalHit="1";
+   c.classList.add("goal-pop");
+   confettiBurst(40);
+ }
+}
+function hatAnimate(hi,fromF,toF,steps,ms){
+ /* ゲージ（またはバトンの位置）を fromF→toF へゆっくり段階アニメーション。
+    終盤ほど1段の間隔を長くして、山場へ近づく「貯め」感を出す。終わったら解決 */
+ return new Promise(function(done){
+   var h=HATTEN[hi], n=0;
+   function setF(f){
+     if(hi===2){ var b=$("hatBaton"); if(b)b.style.left=(5+f*86)+"%"; }
+     else{
+       var now=Math.floor(h.start+(h.goal-h.start)*f);
+       var c=$("hatCount"); if(c){ c.textContent=now.toLocaleString(); hatPaintCount(c,now,h); }
+     }
+   }
+   setF(fromF);
+   function step(){
+     n++;
+     setF(fromF+(toF-fromF)*(n/steps));
+     beep(600+n*60,0.08,"square",0.04);
+     if(n>=steps){done();return;}
+     var prog=n/steps;
+     setTimeout(step,ms*(1+prog*0.9));
+   }
+   setTimeout(step,ms);
+ });
+}
+function hatTame(ms){
+ /* 山場の「貯め」の間：数字を脈打たせ／バトンを震わせ、低い音を刻みながら期待感を持たせて待つ */
+ return new Promise(function(done){
+   var c=$("hatCount"), b=$("hatBaton");
+   if(c)c.classList.add("tame");
+   if(b)b.classList.add("tame");
+   var n=0, pulses=Math.max(2,Math.round(ms/450));
+   var iv=setInterval(function(){
+     n++; beep(500+n*40,0.07,"square",0.035);
+     if(n>=pulses)clearInterval(iv);
+   },450);
+   setTimeout(function(){
+     if(c)c.classList.remove("tame");
+     if(b)b.classList.remove("tame");
+     done();
+   },ms);
+ });
+}
+FX.hatten=function(hi,members,success){
+ return (async function(){
+   var h=HATTEN[hi];
+   enterFull(); /* 発展演出は全画面で表示する */
+   fxShow(hatPanelHTML(hi),false); jingle("big");
+   await wait(2300); /* タイトルロゴを一番上で大きく見せる */
+   await hatTitleOut(); /* ロゴは残したまま、会話へ移る */
+   var midF=(hi===2)?0.45:0.55, endF=success?1:0.86;
+   await hatSpeak(members,h.lines.start);
+   await hatAnimate(hi,0,midF,5,520);
+   await hatTame(1300); /* 中盤の貯め */
+   if(hi===2){
+     var b=$("hatBaton"), c=$("hatCount");
+     if(c)c.textContent="キャッチなるか…！";
+     await hatAnimate(hi,midF,success?0.88:0.84,4,560);
+     await hatTame(1900); /* キャッチ直前、いちばん長い貯め */
+     await hatAnimate(hi,success?0.88:0.84,success?0.97:0.9,2,620);
+     if(b)b.className="baton-mark "+(success?"caught":"dropped");
+     if(c)c.textContent=success?"キャッチ成功！！":"落としちゃった…";
+     if(success){ jingle("fever"); confettiBurst(40); } else jingle("lose"); /* キャッチ成功＝達成の瞬間なので、数字カウンターの目標達成と同じく紙吹雪を出す（失敗時は出さない） */
+     await wait(1600); /* 決着の瞬間を見せる */
+   }else{
+     await hatAnimate(hi,midF,success?0.93:0.8,4,560);
+     await hatTame(1700); /* 目標目前の貯め */
+     await hatAnimate(hi,success?0.93:0.8,endF,2,620);
+   }
+   await fxResultImg(success); /* 決着：成功／失敗のパチ文字画像（背景なし透過）を、その時の画面に重ねてドンッと出す */
+   await hatSpeak(members,success?h.lines.win:h.lines.lose);
+   /* 決着の表示はパチ文字ロゴのみ。下部に小さな「成功／失敗」テキストは出さない（音と紙吹雪だけ従来どおり添える） */
+   if(success){ jingle("fever"); confettiBurst(30); }
+   else{ jingle("lose"); }
+   await wait(2800); fxHide();
+ })();
+};
+/* 超激アツ発展「とべ！」
+   流れ：タイトル「とべ！！」をセンターに大きく出す（数秒で消える）
+   → 前の子たちが渡っていくところはテンポよく
+   → 最後の一人で空気が変わり、静かに「貯め」
+   → 足元アップ＋白フラッシュが一番の山場（成功は強く長く／失敗は弱く短く）
+   → 成功のみ：着地した足を見せてもすぐには喜ばず、一拍置く→全員で喜ぶ画像で解放
+   → 失敗：着地の足元を挟まず、フラッシュからそのまま転ぶ画像へ */
+var TOBE_IMGS={main:"assets/tobe-main.webp",jump:"assets/tobe-jump.webp",land:"assets/tobe-land.webp",ok:"assets/tobe-success.webp",ng:"assets/tobe-fail.webp"};
+FX.tobe=function(success){
+ return (async function(){
+   enterFull(); /* 「とべ！」は全画面で表示する */
+   /* 山場の画像が遅れて出ないよう、開始直後に先読みしておく */
+   ["jump","land","ok","ng"].forEach(function(k){var im=new Image();im.src=TOBE_IMGS[k];});
+   fxShow('<div class="tobefull" id="tobeFull">'+
+     '<img class="tobe-img" id="tobeImg" src="'+TOBE_IMGS.main+'" alt="公園の丘。渡りきった子たちと、見守る子たちと、ジャンプする一人">'+
+     '<div class="tobe-shade"></div>'+
+     '<div class="tobe-flash" id="tobeFlash"></div>'+
+     '<img class="tobe-title" id="tobeTitle" src="assets/tobe-title-gold-cut.webp" alt="とべ！！">'+
+     '<div class="tobe-cap" id="tobeCap"></div></div>',false);
+   jingle("big");
+   var full=$("tobeFull"), img=$("tobeImg"), cap=$("tobeCap");
+   function setCap(t){
+     if(!cap)return;
+     cap.textContent=t||"";
+     cap.classList.remove("pop"); void cap.offsetWidth;
+     if(t)cap.classList.add("pop");
+   }
+   function swap(src,alt){
+     return new Promise(function(done){
+       if(!img){done();return;}
+       img.classList.add("fading");
+       setTimeout(function(){ img.src=src; if(alt)img.alt=alt; img.classList.remove("fading"); done(); },360);
+     });
+   }
+   await wait(2000); /* タイトル「とべ！！」を大きく見せる */
+   /* タイトルは数秒で消えて、流れに移る（発展演出と同じ作法：要素ごと消す） */
+   var tt=$("tobeTitle");
+   if(tt){
+     tt.style.animation="none"; tt.classList.add("gone");
+     tt.style.opacity="0"; tt.style.visibility="hidden";
+     setTimeout(function(){ if(tt.parentNode)tt.parentNode.removeChild(tt); },700);
+   }
+   /* 1) 前の子たちが渡っていく：横に流れる動き＋速い音でテンポよく */
+   if(full)full.classList.add("tempo");
+   setCap("みんな、つぎつぎ渡っていく…！");
+   for(var i=0;i<6;i++){ beep(520+i*70,0.09,"square",0.045); await wait(300); }
+   await wait(500);
+   /* 2) 最後の一人で空気が変わる：少し暗く落とし、音も静かにして「貯め」 */
+   if(full){ full.classList.remove("tempo"); full.classList.add("quiet"); }
+   setCap("最後の一人…！");
+   beep(240,0.35,"sine",0.05); await wait(800);
+   beep(220,0.4,"sine",0.04); await wait(1100);
+   /* 3) 足元アップ＋白フラッシュが一番の山場。切り替えはフラッシュで隠して長めに見せる */
+   if(full){ full.classList.remove("quiet"); full.classList.add("jump"); }
+   if(img){ img.src=TOBE_IMGS.jump; img.alt="最後の一人が飛ぶ瞬間の足元"; }
+   setCap("");
+   var fl=$("tobeFlash");
+   if(fl)fl.className="tobe-flash "+(success?"strong":"weak");
+   if(success){
+     beep(700,0.12,"square",0.05);
+     setTimeout(function(){beep(1050,0.16,"square",0.05);},180);
+     setTimeout(function(){beep(1500,0.3,"square",0.06);},420);
+     await wait(2500); /* フラッシュを長めに残す */
+   }else{
+     beep(420,0.25,"sine",0.05);
+     await wait(1500); /* 失敗のフラッシュは弱く短く */
+   }
+   /* 4) 成功のみ：着地した足を見せても、すぐには喜ばない。一拍置く（成功か分からない間） */
+   if(full)full.classList.remove("jump");
+   if(success){
+     await swap(TOBE_IMGS.land,"着地した足元");
+     await wait(1500);
+     /* 5) 決着：成功は全員で喜ぶ画像で解放 */
+     await swap(TOBE_IMGS.ok,"全員渡りきって喜ぶ");
+     setCap("全員わたりきった！！");
+     jingle("fever"); confettiBurst(36);
+   }else{
+     /* 5) 決着：失敗は着地の足元を挟まず、そのまま転ぶ画像へ */
+     await swap(TOBE_IMGS.ng,"公園で転ぶ一人");
+     setCap("あっ…！転んじゃった");
+     jingle("lose");
+   }
+   await fxResultImg(success); /* 決着：成功／失敗のパチ文字画像（背景なし透過）を、その時の画面に重ねてドンッと出す */
+   await wait(1200);
+   fxHide();
+ })();
+};
+/* 逆転演出：入りを作り替え（ユーザー指定）。
+   1) 開始直後、画面全体が急に大きくシェイクする（#app と全画面オーバーレイへ同じ揺れを同期させる）
+   2) 「！！！」のパチ文字ロゴ（承認済み画像の透過版）が奥から迫ってきて、画面に到達した瞬間に
+      全面ガラスひび＋破片＋着弾フラッシュ＋衝撃揺れで「画面を割って出てくる」見せ方にする
+   3) そのあとは従来どおりの本体（8人の手→わたしたちは！→あきらめない！）へ入る。
+   発生条件・保証内容・本体の流れと間隔は従来どおりで、変えたのは入り方だけ */
+FX.gyakuten=function(){
+ return new Promise(function(res){
+   enterFull(); /* 逆転演出は全画面で表示する */
+   var appEl=$("app");
+   /* 1) 大シェイク：真っ黒な画面でいきなり大きく揺れる */
+   fxShow('<div class="gyak-stage"></div>',false);
+   fxHost.classList.add("gyakshake");
+   if(appEl)appEl.classList.add("gyakshake");
+   beep(64,0.55,"sine",0.16); setTimeout(function(){beep(52,0.4,"sine",0.13);},180);
+   setTimeout(function(){
+     fxHost.classList.remove("gyakshake");
+     if(appEl)appEl.classList.remove("gyakshake");
+     /* 2) 「！！！」が奥から画面へ迫ってくる */
+     fxShow('<div class="gyak-stage"><div class="gyak-burst"><img class="gyak-bikkuri" src="assets/text-bikkuri-cut.webp" alt="！！！"></div><div id="gykFx"></div></div>',false);
+     beep(240,0.3,"sawtooth",0.05); setTimeout(function(){beep(520,0.25,"sawtooth",0.05);},140);
+   },640);
+   setTimeout(function(){
+     /* ロゴが画面に到達した瞬間：画面が割れる（全面ひび＋破片＋フラッシュ＋衝撃揺れ） */
+     var layer=$("gykFx"); if(!layer)return;
+     var html='<div class="impactflash fC"></div><div class="glasscrack"></div>';
+     for(var s=0;s<9;s++){
+       var lf=(16+Math.random()*68).toFixed(1), sz=(8+Math.random()*12).toFixed(0), dl=(Math.random()*0.3).toFixed(2);
+       html+='<div class="shard" style="left:'+lf+'%;width:'+sz+'px;height:'+Math.round(sz*1.3)+'px;animation-delay:'+dl+'s"></div>';
+     }
+     layer.innerHTML=html;
+     fxHost.classList.remove("gyakimpact"); void fxHost.offsetWidth; fxHost.classList.add("gyakimpact");
+     beep(1500,0.05,"square",0.08);
+     setTimeout(function(){beep(700,0.08,"square",0.06);},55);
+     setTimeout(function(){beep(300,0.14,"sawtooth",0.06);},120);
+     jingle("big");
+   },1080);
+   /* 3) 本体：従来どおり（手の3段階の間隔も従来どおりに保つ） */
+   setTimeout(function(){
+     fxHost.classList.remove("gyakimpact");
+     fxShow('<div class="fxcenter"><img class="handsfx" src="assets/hands-silhouette.jpg" alt="8人の手が集まるシルエット"></div>');
+     jingle("big");
+   },2250);
+   setTimeout(function(){
+     fxShow('<div class="fxcenter"><div class="gyak-stage"><img class="handsfx" src="assets/hands-white.jpg" alt="8人の手が中央に揃う"><img class="gyak-logo vt" src="assets/rev-watashitachiha-cut.webp" alt="わたしたちは！"></div></div>');
+     jingle("big");
+   },3150);
+   setTimeout(function(){
+     fxShow('<div class="fxcenter"><div class="gyak-stage"><img class="handsfx big" src="assets/hands-sky.jpg" alt="8人全員が空を指さす"><img class="gyak-logo vt final" src="assets/rev-akiramenai-cut.webp" alt="あきらめない！"></div></div>');
+     jingle("fever"); confettiBurst(30);
+   },4250);
+   setTimeout(function(){fxHide();res();},5650);
+ });
+};
+/* 擬似連（ペンギン揃い）：一回転ずつしっかり見せ、段階ごとに演出が強くなる。
+   1回目＝弱い（青NEXTロゴ・控えめ）→ 2回目＝ちょっと熱い（赤NEXTロゴ・大きく）→
+   3回目＝めちゃ熱い（赤NEXTロゴ最大＋フラッシュ＋紙吹雪＋強ジングル）で、呼び出し側の強演出へつなげる。
+   強さの段階は回数と一致させる：ハズレ側では1〜2回目までしか出ないので、確定級の強さ（3段階目）は
+   結果が見合うとき（大当たり系の3回）にだけ出る（確定系は嘘をつかない原則どおり） */
+FX.gijiren=function(times){
+ return (async function(){
+   reelHold=true; /* 擬似連は自分でリールを描くので継続回転を止める */
+   for(var n=1;n<=times;n++){
+     var g=buildGrid(null,0).grid; LINES[1].forEach(function(c){g[c]=SYM.PENG;});
+     renderReels(g,LINES[1]);
+     beep(600+n*150,0.15,"square",0.06);
+     await wait(1050); /* ペンギン揃いを一回転ぶん、しっかり見せる */
+     var last=(n>=times), climax=(last&&times>=3);
+     var src=(n===1)?"assets/next-blue.webp":"assets/next-red.webp";
+     var cls=(n===1)?"s1":(climax?"s3":"s2");
+     fxShow('<div class="fxcenter"><img class="next-logo '+cls+'" src="'+src+'" alt="NEXT">'+(climax?'<div class="fever-flash" id="gijiFlash"></div>':"")+'</div>',false);
+     if(climax){ var fl=$("gijiFlash"); if(fl)fl.classList.add("go"); confettiBurst(26); jingle("big"); }
+     else if(n===2){ jingle("win"); }
+     else { beep(880,0.14,"square",0.055); }
+     await wait(climax?1600:1250); /* NEXTロゴを見せる（最終段階だけ少し長く） */
+     fxHide();
+     if(!last)await wait(250);
+   }
+   reelHold=false;
+ })();
+};
+/* グループトーク */
+FX.talk=function(kind){
+ return new Promise(function(res){
+   var pools={
+     start:["なになに？","ちょっときいて！","きくよー！"],
+     chance:["あついあつい！","激アツだ！","いいことありそ！","子供の事情！","事件です！！"],
+     sure:["確定だよ！","ラッキーセブン！","100万人いこ！","みんなに会いたい！"],
+     expect:["なんかあるかな？","なにかありそう","チャンスかな","発展だよ！"],
+     daily:["なんでもなーい","またあした！","たのしんでる？","明日何する？","明日どこいく？"]
+   };
+   var seq=[["ねえねえ",null]];
+   var talkers=shuffle([0,1,2,3,4,5,6,7]);
+   var lines=3+rnd(3), pool=(kind==="sure")?pools.sure:(kind==="chance")?pools.chance:(kind==="daily")?pools.daily:pools.expect;
+   for(var i=0;i<lines;i++)seq.push([i===0?pick(pools.start):pick(pool),null]);
+   var html='<div class="fxcenter"><div class="talk" id="talkBox"></div></div>';
+   fxShow(html);
+   var box=$("talkBox"), idx=0;
+   var iv=setInterval(function(){
+     if(idx>=seq.length){ clearInterval(iv); setTimeout(function(){fxHide();res();},1100); return; }
+     var mi=talkers[idx%talkers.length];
+     var read=Math.min(8,idx+2+rnd(3));
+     var row=document.createElement("div"); row.className="trow";
+     /* トークのアイコンは発言ごとにポーズが変わる（指さし→フルーツ→驚き→応援→ジャンプ） */
+     row.innerHTML='<img src="'+poseImg(mi,["point","fruit","surprised","cheer","jump"][idx%5])+'" alt="'+esc(MEMBERS[mi].name)+'"><div class="tb">'+esc(seq[idx][0])+'</div><div class="read">既読'+read+'</div>';
+     box.appendChild(row);
+     /* 辻褄合わせ：実際に表示されたセリフが約束する内容は次ゲームの展開と一致させる
+        （発展だよ！→発展／確定だよ！→7揃いFEVER／激アツを含むセリフ→最低でも発展） */
+     if(seq[idx][0]==="発展だよ！")markHattenNext();
+     else if(seq[idx][0]==="確定だよ！")markFeverNext();
+     else if(seq[idx][0].indexOf("激アツ")>=0)markHattenNext();
+     beep(980,0.06,"square",0.04);
+     idx++;
+   },620);
+ });
+};
+/* プチュン（暗転）→プレミアムシーケンス→FEVER突入画面
+   流れ：①プチュンの暗転（従来どおり）
+        ②黒背景に白字・明朝体のテキストで4フレーズを1つずつ、ゆっくりフェードで出す
+          （4コマ画像は区切り線が画面に入るため廃止。改行位置は元のパネルの組みに合わせる）
+          「これは／ファーストペンギンを／目指す」→「8人の少女の／日常」→「彼女たちは」→「今日も飛びこむ！」
+          テンポ：フェードイン約0.9秒＋読める静止時間＋フェードアウト約0.9秒＋黒の余韻。
+          スクショが撮れる長さで1フレーズずつしっかり見せる
+        ③青空の指さし画像（ユーザー提供・「今日もいくぞ！」8人の手）をフラッシュとともに出し、
+          一瞬で終わらせずきちんと見せてから
+        ④ FEVER突入画面（FX.feverStart）へつなげる
+   プチュンの位置づけ（プレミアム）・FEVER突入の仕組み・確率は変更なし。変えたのは見せ方とテンポだけ
+   ※表示範囲は演出ゾーンではなく画面全体（全画面オーバーレイ）。FEVER突入画面まで全画面のままつなぎ、
+     シーケンスが終わったらオーバーレイを解除して通常画面に戻る */
+FX.puchun=function(){
+ return (async function(){
+   /* ① プチュン：突然の暗転 */
+   enterFull(); fxShow("",false); /* 全画面オーバーレイで画面全体を暗転させる */
+   beep(1400,0.05,"square",0.07); setTimeout(function(){beep(300,0.4,"sawtooth",0.05);},60);
+   await wait(1200);
+   /* ② 4フレーズを1つずつ、ゆっくりフェードで出す（テキスト表示） */
+   var phrases=["これは<br>ファーストペンギンを<br>目指す","8人の少女の<br>日常","彼女たちは","今日も飛びこむ！"];
+   var phHtml="";
+   for(var p=0;p<phrases.length;p++)phHtml+='<div class="pp-phrase">'+phrases[p]+'</div>';
+   fxShow('<div class="puchun-seq" id="puchunSeq">'
+     +'<div class="pp-phrases" role="img" aria-label="これはファーストペンギンを目指す 8人の少女の日常 彼女たちは 今日も飛びこむ！">'+phHtml+'</div>'
+     +'<img class="pp-skybg" id="ppSkyBg" src="assets/puchun-sky.jpg" alt="">'
+     +'<img class="pp-sky" id="ppSky" src="assets/puchun-sky.jpg" alt="青空の下、8人の手が真ん中を指さす「今日もいくぞ！」">'
+     +'<div class="fever-flash" id="ppFlash"></div>'
+     +'</div>',false);
+   var seq=$("puchunSeq"); if(!seq){fxHide();return;}
+   var els=seq.querySelectorAll(".pp-phrase");
+   var tones=[523,659,784,1046];
+   for(var i=0;i<els.length;i++){
+     els[i].classList.add("on");
+     beep(tones[i],0.35,"triangle",0.05);
+     await wait(3100); /* フェードイン0.9秒＋しっかり読める静止約2.2秒 */
+     els[i].classList.remove("on");
+     await wait(1250); /* フェードアウト0.9秒＋黒の余韻 */
+   }
+   /* ③ 青空の指さし画像：ホワイトフラッシュとともに切り替え、きちんと見せる */
+   seq.classList.add("sky");
+   var sb=$("ppSkyBg"), sk=$("ppSky"), fl=$("ppFlash");
+   if(sb)sb.classList.add("on");
+   if(sk)sk.classList.add("on");
+   if(fl)fl.classList.add("go");
+   jingle("big"); confettiBurst(26);
+   await wait(3600);
+   /* ④ FEVER突入画面へ */
+   seq.style.opacity="0";
+   await wait(520);
+   await FX.feverStart(); /* FEVER突入（全画面表示）がそのまま引き継ぎ、終了時にオーバーレイを解除する */
+ })();
+};
+/* FEVER突入演出：虹色FEVER文字画像（ミニキャラ8人）を画面全体（全画面オーバーレイ）にドーンと出し、
+   フラッシュ＋たっぷりの紙吹雪で見せ場にする。画像がフェードアウトしてオーバーレイが解除されると、
+   その下で切り替わっているFEVER中背景（体育館ライブ）が現れて自然につながる。
+   FEVER中のプレイ自体は従来どおり筐体内（演出ゾーン）
+   表示時間は長めに取る（ユーザー指示：FEVER突入は興奮する見せ方に）：登場→約4.4秒保持してから
+   フェードアウト、全体で約5.0秒。保持中はタイトルが脈動し（.celebrate）、紙吹雪は計5波、
+   フラッシュは計3回入れて「FEVERに入った」実感を大きくする */
+FX.feverStart=function(){
+ return new Promise(function(res){
+   enterFull(); /* FEVER突入は全画面で表示する */
+   fxShow('<div class="ff-wrap"><img class="ff-bg" src="assets/fever-title.webp" alt=""><img class="ff-img" id="feverTitleImg" src="assets/fever-title.webp" alt="FEVER！ 虹色のFEVER文字とミニキャラ8人"><div class="fever-flash" id="feverFlash"></div>'+RB_LIGHTS+'</div>',false);
+   jingle("fever");
+   var fl=$("feverFlash"); if(fl)fl.classList.add("go");
+   function refireFlash(){ var f=$("feverFlash"); if(!f)return; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+   confettiBurst(70); /* 突入の瞬間にしっかり降らせる（1波目） */
+   setTimeout(function(){ var im=$("feverTitleImg"); if(im)im.classList.add("celebrate"); },550); /* 登場が済んだら脈動へ */
+   setTimeout(function(){confettiBurst(45);},850); /* 2波目で華やかさを持続 */
+   setTimeout(refireFlash,1600); /* 2回目のフラッシュ */
+   setTimeout(function(){confettiBurst(55);},1750); /* 3波目 */
+   setTimeout(function(){confettiBurst(45);},2650); /* 4波目 */
+   setTimeout(refireFlash,2950); /* 3回目のフラッシュ */
+   setTimeout(function(){confettiBurst(35);},3550); /* 5波目：余韻 */
+   /* フェードアウト時は出現アニメーション（fill-mode:both）を止めてから消す（発展タイトルと同じ作法） */
+   setTimeout(function(){ var im=$("feverTitleImg"); if(im){ im.style.animation="none"; im.classList.add("out"); } },4400);
+   setTimeout(function(){fxHide();res();},5000);
+ });
+};
+/* 成功／失敗の決着画像：成功は虹色メタリック「成功！」、失敗は沈んだ色の「失敗…」。
+   画像は背景なし（透過）版なので、画面を切り替えず、現在の演出画面（fxHost）の上に
+   重ねてドンッと出してからフェードアウトさせる（発展・とべ！の決着で使う）。
+   成功側だけ長く・強く見せる（ユーザー指示：成功したところで興奮させたい）：
+   成功＝保持3600ms→フェードアウト完了4250ms。保持中はロゴが金グローで脈打ち（.success）、
+   フラッシュ計2回＋紙吹雪計4波（48→36→36→24枚）を重ねて余韻を作る。
+   失敗＝従来どおり保持1900ms→完了2400ms、追加の盛り上げなし */
+function fxResultImg(success){
+ return new Promise(function(res){
+   var im=document.createElement("img");
+   im.className="result-img"+(success?" success":"");
+   im.src=success?"assets/result-seiko.webp":"assets/result-shippai.webp";
+   im.alt=success?"成功！":"失敗…";
+   fxHost.appendChild(im);
+   if(!success){
+     setTimeout(function(){ im.style.animation="none"; im.classList.add("out"); },1900);
+     setTimeout(function(){ if(im.parentNode)im.parentNode.removeChild(im); res(); },2400);
+     return;
+   }
+   var flash=document.createElement("div");
+   flash.className="fever-flash";
+   fxHost.appendChild(flash);
+   function fireFlash(){ flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); }
+   fireFlash();
+   confettiBurst(48); /* 1波目：登場と同時に */
+   setTimeout(function(){ fireFlash(); confettiBurst(36); },1000); /* 2波目＋2回目のフラッシュ */
+   setTimeout(function(){ confettiBurst(36); },2100); /* 3波目 */
+   setTimeout(function(){ confettiBurst(24); },3000); /* 4波目：余韻 */
+   setTimeout(function(){ im.style.animation="none"; im.classList.add("out"); },3600);
+   setTimeout(function(){ if(im.parentNode)im.parentNode.removeChild(im); if(flash.parentNode)flash.parentNode.removeChild(flash); res(); },4250);
+ });
+}
+/* 突入タイトル画像を演出ゾーンいっぱいにドンッと出してフェードアウトさせる */
+function fxTitleImg(src,alt,cls,holdMs){
+ return new Promise(function(res){
+   var im=document.createElement("img");
+   im.className=cls;
+   im.src=src;
+   im.alt=alt;
+   fxEl.appendChild(im);
+   setTimeout(function(){ im.style.animation="none"; im.classList.add("out"); },holdMs);
+   setTimeout(function(){ if(im.parentNode)im.parentNode.removeChild(im); res(); },holdMs+500);
+ });
+}
+/* LAST JUDGMENT（作り替え版）
+   流れ：①このFEVERの純獲得（feverNet＝払い出し−ベットの実純増分。上乗せは払い出しではないので含まない）を表示
+        ②暗転 ③黒背景のまま白字・明朝体で「LAST / JUDGMENT」の2行
+        ④心臓の鼓動に合わせて画面がズームイン／アウトを3回
+        ⑤当選＝そのままFEVER突入画面へ（呼び出し側の startFever が担当）
+          ハズレ＝暗転したまま PENGUIN RUSH へ（呼び出し側のゾーンバナーが暗幕の上に出る）
+   音声：演出中は ljOnly を立て、BGM・効果音をすべて止めて心臓の鼓動音だけにする（終了時に通常へ戻す）
+   抽選確率1/2・発生条件・結果の行き先は従来どおり。変えたのは見せ方だけ */
+FX.judgment=function(win,net){
+ return (async function(){
+   enterFull(); /* LAST JUDGMENTは全画面で表示する（暗転→文字→鼓動ズーム×3、流れと音は従来どおり） */
+   ljOnly=true; /* ここから決着まで鼓動音だけ（①のジングル・②③の効果音もゲートで止まる） */
+   /* ① 純獲得枚数の表示 */
+   if(typeof net==="number"){
+     fxShow('<div class="fxcenter"><div class="lj-netlab">FEVER 終了</div><div class="lj-net">純獲得 '+(net>=0?"+":"")+net+' 枚</div></div>');
+     jingle("coin");
+     await wait(1900);
+   }
+   /* ② 暗転：いまの画面の上に黒レイヤーをフェードインさせ、真っ黒になってから中身を差し替える */
+   fxHost.className="on";
+   var fade=document.createElement("div");
+   fade.className="lj-fade";
+   fxHost.appendChild(fade);
+   await wait(80);
+   fade.classList.add("on");
+   beep(98,0.7,"sine",0.06);
+   await wait(1150); /* 暗転しきるまで待つ */
+   fxShow('<div class="lj-stage" id="ljStage"><div class="lj-text" id="ljText">LAST<br>JUDGMENT</div></div>',false);
+   /* ③ 黒背景のまま、白字・明朝体で LAST / JUDGMENT */
+   var tx=$("ljText"); if(tx)tx.classList.add("on");
+   beep(196,0.6,"sawtooth",0.035);
+   await wait(1000);
+   /* ④ 心臓の鼓動：ドクン（強）・ドクン（弱）の二拍子でズームを3回。音も鼓動に同期させる
+        鼓動音は hb=true で呼ぶ＝ljOnly中でも鳴る唯一の音。ズーム（ljBeat 1.15s）の
+        盛り上がり（12%＝強・38%＝弱）に合わせて強拍は即時、弱拍は0.30s遅れで鳴らす */
+   var stage=$("ljStage");
+   if(stage)stage.classList.add("beat");
+   for(var i=0;i<3;i++){
+     beep(55,0.16,"sine",0.22,0,true);
+     beep(50,0.13,"sine",0.15,0.30,true);
+     await wait(1150);
+   }
+   if(stage)stage.classList.remove("beat");
+   await wait(250);
+   /* ⑤ 決着：当選はfxを消してFEVER突入画面へ。ハズレは文字だけ消し、黒いままRUSHへ渡す */
+   if(win){
+     fxHide();
+   }else{
+     if(tx)tx.classList.remove("on");
+     await wait(650);
+     fxHide();
+   }
+   ljOnly=false; /* 演出終了：BGM・効果音を通常に戻す（FEVER／RUSH側の音が鳴る） */
+ })();
+};
+/* ゾーン突入バナー */
+FX.zoneBanner=function(title,sub){
+ return new Promise(function(res){
+   if(title==="PENGUIN RUSH"){
+     /* PENGUIN RUSH突入：金文字タイトル画像（黒抜き透過済み）を背景に重ねてドンッと出す */
+     /* 金文字タイトルのみ表示（タイトル下の説明文はユーザー指示で廃止） */
+     fxShow('<div class="rush-wrap"><img class="rush-title-img" id="rushTitleImg" src="assets/title-rush.webp" alt="PENGUIN RUSH"></div>');
+     jingle("big");
+     setTimeout(function(){ var im=$("rushTitleImg"); if(im){ im.style.animation="none"; im.classList.add("out"); } },1750);
+     setTimeout(function(){fxHide();res();},2200);
+     return;
+   }
+   if(title==="COME BACK CHANCE"){
+     /* COME BACK CHANCE突入：背景付きのカード枠は廃止し、ロゴの文字部分だけ（背景透過の切り抜き）を
+        タイトルとして大きくドンッと出す。添え文は出さない。
+        ロゴが出たらホワイトアウトし、そのまま通常背景（スライドショー）に戻る。
+        その後の常時表示（左上バッジ）は updateHUD がモードを見て出す */
+     fxShow('<div class="cb-title-wrap" id="cbTitleWrap"><img class="cb-title-img" src="assets/title-comeback-cut.webp" alt="COME BACK CHANCE"></div><div class="fever-flash" id="cbFlash"></div>');
+     jingle("big"); confettiBurst(30);
+     setTimeout(function(){ var f=$("cbFlash"); if(f)f.classList.add("go"); },1380); /* ホワイトアウト開始 */
+     setTimeout(function(){ var w=$("cbTitleWrap"); if(w)w.classList.add("out"); },1560); /* 白のピーク付近でロゴを消す */
+     setTimeout(function(){fxHide();res();},2150);
+     return;
+   }
+   fxShow('<div class="fxcenter"><img src="assets/penguin-run.jpg" alt="ペンギン" style="width:120px;height:120px;object-fit:cover;border-radius:16px;border:3px solid var(--gold)"><div class="bigtext" style="margin-top:12px">'+esc(title)+'</div><div style="font-weight:700;margin-top:6px">'+esc(sub)+'</div></div>');
+   jingle("big");
+   setTimeout(function(){fxHide();res();},2200);
+ });
+};
+/* 上乗せ表示（専用画像）：金額に対応するパチ文字ロゴ画像（黒抜き透過済み）を
+   ドンッと飛び出させる（登場時に白フラッシュ＋紙吹雪も重ねる）。旧CSSバナー（pachi文字）は廃止。
+   金額は drawFever の抽選結果そのまま（確率・金額テーブルは変更なし、見せ方だけ変更） */
+var UWASE_IMG={30:"assets/uwase-30.webp",50:"assets/uwase-50.webp",100:"assets/uwase-100.webp",150:"assets/uwase-150.webp",200:"assets/uwase-200.webp",250:"assets/uwase-250.webp",300:"assets/uwase-300.webp"};
+FX.uwaseBanner=function(amount){
+ return new Promise(function(res){
+   var src=UWASE_IMG[amount]||UWASE_IMG[150];
+   fxShow('<div class="uwase-wrap"><img class="uwase-img" id="uwaseImg" src="'+src+'" alt="上乗せ +'+amount+'枚"></div><div class="fever-flash" id="uwFlash"></div>'+RB_LIGHTS);
+   var fl=$("uwFlash"); if(fl)fl.classList.add("go");
+   jingle("big"); confettiBurst(36);
+   setTimeout(function(){ var w=$("uwaseImg"); if(w){ w.style.animation="none"; w.classList.add("out"); } },1650);
+   setTimeout(function(){ fxHide(); res(); },2100);
+ });
+};
+
+/* ================= 演出セレクタ（抽選結果に合わせる） ================= */
+function hattenMembers(hi){
+ /* 担当は各発展とも割り当ての2人固定（ランダムな組み合わせにはしない） */
+ return HATTEN[hi].special.slice();
+}
+/* ================= 演出の辻褄合わせ（約束と次ゲームの連動） =================
+   表示・予告・示唆が約束する内容は、必ず次ゲームの展開と一致させる：
+   ・「発展」の示唆（鉄扉「発展！」／グループトーク「発展だよ！」／看板「発展？」「発展！」）と
+     「激アツ」の表示（赤扉「激アツ！」／看板「激アツ！」／トーク「激アツだ！」／次回予告「激アツ！！」／スポットライト赤段階）
+     → 次のゲームは必ず発展演出へつなげる（S.hattenNext を playPreFx の先頭で消化する）
+   ・「確定」表示とプレミア級の表示（金扉「確定！」「ファスペン！」／虹扉「やったね！」／看板「やったね！」／
+     次回予告プレミアム（虹色版）と中身「確定！！」／ステップアップ虹段階／PUSH虹枠／スポットライト金・虹段階）
+     → 次のゲームは必ず7が揃ってFEVERへ入る（S.feverNext を drawNormal で消化する）
+   ・発展演出が成功で決着した場合も、次ゲームで必ず7揃いFEVER（playHatten が S.feverNext を立てる）
+   予約は実際のゲーム中（spin→playPreFx の流れの中＝fxGameCtx）でのみ立てる */
+var fxGameCtx=false;
+function markHattenNext(){ if(fxGameCtx)S.hattenNext=true; }
+function markFeverNext(){ if(fxGameCtx)S.feverNext=true; }
+/* 発展演出：発生したそのゲームの中で完結する（連続演出は廃止）。
+   決着は発生したゲーム自身の結果で決まる：確定系（FEVER／JACKPOT CHANCE のゲーム＝big）は必ず成功し、
+   ハズレのゲームで出た発展はそのゲームで失敗決着する（確定系が嘘をつかない原則は従来どおり）。
+   1ゲームの中でカウントアップ→「貯め」→決着（パチ文字ロゴ）まで見せる。担当ペアはシナリオごとに固定。 */
+async function playHatten(r,big){
+ var hi=rnd(4);
+ var success=(big||r.role!=="lose");
+ await FX.hatten(hi,hattenMembers(hi),success);
+ /* 発展が成功で決着したら、次のゲームは必ず7が揃ってFEVERへ入る（連動。失敗時は発動しない） */
+ if(success)S.feverNext=true;
+}
+async function playPreFx(r){
+ var big=r.fever||r.jc;
+ var rare=(r.role==="cherryK"||r.role==="cherryC"||r.role==="cherryD"||r.role==="melonC"||r.role==="melonD");
+ /* 辻褄合わせ：前のゲームで「発展」の示唆／「激アツ」が出ていたら、このゲームは必ず発展演出へつなげる（予約の消化が最優先） */
+ if(S.hattenNext){ S.hattenNext=false; await playHatten(r,big); return; }
+ if(r.secret==="serif"){
+   var a=rnd(8),b; do{b=rnd(8);}while(b===a);
+   await FX.serif(b,"normal",a); /* 他人の通常セリフ＝秘密演出（合図は「セリフと話者のズレ」そのもの。文章での種明かしはしない） */
+   S.secretNext=true; /* 合図が出たら、次ゲームでいきなりFEVERに入る確定予約 */
+   return;
+ }
+ if(r.secret==="stage"){
+   /* ステージの合図：文章では一切説明しない。背景ステージの移り変わりが通常の順番とズレることだけが合図（隠し要素） */
+   S.stage=(S.stage+2)%STAGES.length; slideKick(); updateHUD();
+   S.secretNext=true; /* 合図が出たら、次ゲームでいきなりFEVERに入る確定予約 */
+   await wait(900);
+   return;
+ }
+ if(big){
+   var pat=rnd(9);
+   if(pat===0){ await playHatten(r,big); }
+   else if(pat===1){ await FX.tobe(true); }
+   else if(pat===2){ await FX.push("bigdrop","frame-rainbow"); }
+   else if(pat===3){ await FX.group(); }
+   else if(pat===4){ var dp=pick([["gold","確定！"],["rainbow","やったね！"]]); await FX.door(dp[0],dp[1]); }
+   else if(pat===5){ await FX.nextPreview(pick(["激アツ！！","ファーストペンギン！！","100万人への道！","確定！！"]),{feverConfirmed:!!r.fever}); await playHatten(r,big); }
+   else if(pat===6){ await FX.gijiren(3); await playHatten(r,big); }
+   else if(pat===7){ await FX.gyakuten(); }
+   else { await FX.spotlight(pick([6,7,8])); } /* 大当たり級：スポットライトは赤〜虹の高段階のみ */
+   return;
+ }
+ if(rare){
+   var grp=(r.role.indexOf("cherry")===0)?[0,1,2,3]:[7,6,5,4];
+   if(chance(0.6))await FX.serif(pick(grp),"normal");
+   if(chance(0.4))await FX.cutin(shuffle(grp).slice(0,1+rnd(3)),"frame-white");
+   if(chance(0.3))await FX.spotlight(3+rnd(3)); /* レア役：青〜紫の中段階のみ（確定級は出さない） */
+   return;
+ }
+ if(r.role==="bell"||r.role==="replay"){
+   /* 小役：ミニキャラは1〜3体まで、看板も出現数の期待度帯の中だけ */
+   if(chance(0.35)){ var bc=pick([1,2,3]); await FX.mini(bc,signForMini(bc)); }
+   return;
+ }
+ /* ハズレ：たまに煽って外す（ただし大チャンス級の煽りは使わない） */
+ var t=Math.random();
+ if(t<0.10){ await playHatten(r,false); } /* ハズレのゲームで出た発展は、そのゲームの中で失敗決着まで見せる */
+ else if(t<0.18){ await FX.serif(rnd(8),chance(0.3)?"hot":"normal"); }
+ else if(t<0.26){ var lc=pick([1,2,3]); await FX.mini(lc,signForMini(lc)); } /* ハズレ時：最大3体・低期待度の看板のみ */
+ else if(t<0.32){ await FX.door(pick(["wood","iron","red"])); }
+ else if(t<0.37){ await FX.crack(1+rnd(2)); }
+ else if(t<0.42){ await FX.push(pick(["normal","drop"]),"frame-white"); }
+ else if(t<0.47){ await FX.talk(pick(["daily","expect"])); } /* ハズレ時：激アツ系トークは使わない */
+ else if(t<0.51){ await FX.gijiren(1+rnd(2)); }
+ else if(t<0.54){ await FX.cutin(shuffle([0,1,2,3,4,5,6,7]).slice(0,1+rnd(3)),"frame-white"); }
+ else if(t<0.59){ await FX.spotlight(1+rnd(3)); } /* ハズレ時：スポットライトは白〜青の低段階のみ（大チャンス級の煽りは使わない） */
+}
+
+/* ================= ゲーム進行 ================= */
+async function startFever(fromChain){
+ S.mode="fever"; S.feverPay=0; S.feverCap=200; S.feverNet=0; S.feverCount++;
+ S.jcLeft=0; jcBgHide(); /* 新しいFEVERはJCなしで始める */
+ updateHUD(); slideKick(); /* 背景をFEVER専用画像へ即切替 */
+ if(!fromChain)await FX.feverStart();
+ else { setMsg("ストック消費！ FEVER連チャン！"); jingle("fever"); await wait(900); }
+}
+async function feverEndChain(){
+ /* FEVER終了時：ストック→連チャン／なければ審判フロー */
+ await wait(600);
+ if(S.stock>0){ S.stock--; await startFever(true); return; }
+ var win=chance(1/2);
+ await FX.judgment(win,S.feverNet);
+ if(win){ await startFever(false); return; }
+ S.mode="rush"; S.zoneLeft=8; S.rushShown=0; S.rushNet=0;
+ syncRushFx();
+ $("rushMembers").innerHTML="";
+ await FX.zoneBanner("PENGUIN RUSH","");
+ updateHUD();
+}
+async function spin(){
+ if(S.busy||S.over||!S.started)return;
+ ac(); bgmStart();
+ if(!S.free){
+   if(S.chips<3){
+     if(S.refills>=3){ gameOver("チップがなくなりました"); return; }
+     S.refills++; S.chips+=50;
+     setMsg("救済チップ +50（"+S.refills+"/3回）");
+     await wait(900);
+   }
+   S.chips-=3;
+   if(S.mode==="rush")S.rushNet-=3;
+   if(S.mode==="fever")S.feverNet-=3; /* FEVER中のベットは純獲得から差し引く */
+ } else S.free=false;
+ S.busy=true; S.spins++; S.lastWin=0;
+ updateHUD();
+ setMsg('<span class="small">抽選中…</span>');
+ beep(440,0.08,"square",0.05);
+
+ var inFever=(S.mode==="fever");
+ var jcGame=(S.jcLeft>0),jcHitNow=false,jcFirstHit=false,jcEnded=false;
+ var r=inFever?drawFever():drawNormal();
+
+ /* ゾーン抽選（RUSH / COME BACK） */
+ var zoneHit=false;
+ if(S.mode==="rush"){ S.zoneLeft--; zoneHit=chance(1/28); }
+ else if(S.mode==="comeback"){ S.zoneLeft--; zoneHit=chance(1/80); }
+
+ /* 演出が流れている間もリールは回し続け、演出が終わるタイミングで順に止めて確定させる */
+ startReelSpin();
+ fxGameCtx=true; /* この間の演出表示だけが「次ゲームへの約束（予約）」を立てられる */
+ await playPreFx(r);
+ fxGameCtx=false;
+ stopReelSpin();
+ await spinAnim(r.grid);
+ renderReels(r.grid,r.win);
+
+ /* JACKPOT CHANCE突入：赤グラデーションのタイトル画像をドンッと出して通常プレイに戻り、
+    続く5ゲームがJC対象になる（このゲーム自体は対象外） */
+ if(r.jc){
+   S.jcLeft=5; S.jcHits=0; S.jcStockGiven=false;
+   jcBgShow(); /* 演出ゾーンの背景をJC専用背景に切り替え（星は全消灯） */
+   fxShow("",false); jingle("big"); confettiBurst(40);
+   await fxTitleImg("assets/title-jackpot.webp","JACKPOT CHANCE","jackpot-title-img",1500);
+   fxHide();
+   setMsg("JACKPOT CHANCE！ 5ゲームのあいだ、毎ゲーム抽選つき！");
+   updateHUD();
+ }
+ /* JACKPOT CHANCE中：毎ゲーム1回抽選（1/10）。当選でネオン星が1つずつ虹色に点灯（累積）。
+    ストック付与（ユーザー決定 2026-12-09）：そのJCの初当選で+10、以後は当選のたびに+1ずつ加算
+    （5ゲーム全当選でもJC1回で最大+14まで）。JCの抽選結果は払い出しではなく、FEVERの終了上限判定にも含めない */
+ if(jcGame){
+   S.jcLeft--;
+   if(chance(1/10)){
+     jcHitNow=true; S.jcHits++;
+     jcStarLight(); beep(1200,0.15,"square",0.07);
+     if(!S.jcStockGiven){ S.jcStockGiven=true; jcFirstHit=true; S.stock=Math.min(99,S.stock+10); jingle("fever"); }
+     else S.stock=Math.min(99,S.stock+1);
+     await jcWinMoment(); /* 当選の瞬間は全画面で大きく見せる（ゾーン側の星も点灯済み） */
+   }
+   if(S.jcLeft<=0){
+     jcEnded=true;
+     updateHUD();
+     await wait(1300); /* 光った星を少し見せてからFEVER背景に戻す */
+     jcBgHide();
+   }
+ }
+
+ /* 払い出しと上乗せの扱い（ユーザー確定 2026-12-09・訂正版）：
+    ・払い出しは役の分（r.pay）だけ。チップ・累計獲得（S.feverPay）・純獲得（S.feverNet）に
+      入るのはこの分のみ。
+    ・上乗せ（r.uwase）は払い出しではない。出た時点ではチップも累計獲得も増えず、
+      FEVERの終了条件の上限（S.feverCap、基本200）にだけ加算され、FEVERが長く続く。
+    ・終了判定は下の S.feverPay>S.feverCap（累計獲得が上限を超えたら終了） */
+ var gained=r.pay;
+ if(inFever&&r.uwase>0)S.feverCap+=r.uwase;
+ if(gained>0){
+   S.chips+=gained; S.totalWon+=gained; jingle(r.uwase?"big":"coin");
+   if(inFever){ S.feverPay+=gained; S.feverNet+=gained; }
+ } else if(r.uwase>0){ jingle("big"); }
+ S.lastWin=gained;
+ if(r.free){ S.free=true; }
+ if(r.stock>0){ S.stock=Math.min(99,S.stock+r.stock); }
+ if(S.chips>S.sessionBest)S.sessionBest=S.chips;
+
+ /* 結果メッセージ */
+ var roleName={"bell":"ベル！ +15","replay":"リプレイ！ 無料でもう1回転","cherryK":"角チェリー！ +4","cherryC":"中段チェリー！ +4","cherryD":"斜めチェリー！ +4","melonC":"センタースイカ！ +8","melonD":"斜めスイカ！ +8","seven":"7 7 7！！"};
+ if(r.uwase)setMsg("上乗せ +"+r.uwase+"！ FEVER終了ラインが "+S.feverCap+"枚にアップ！"+(r.pay?"（役 +"+r.pay+"）":""));
+ else if(r.role!=="lose"){ var rn=roleName[r.role]||""; if(r.winSym&&(r.role.indexOf("cherry")===0||r.role.indexOf("melon")===0))rn+="（"+SYMALT[r.winSym]+"）"; setMsg(rn); }
+ else if(!r.jc)setMsg("はずれ…");
+ if(r.stock>0)setMsg($("msg").innerHTML+'<br><span class="small">FEVERストック +'+r.stock+"！</span>");
+ if(jcHitNow)setMsg($("msg").innerHTML+'<br><span class="small">'+(jcFirstHit?"JACKPOT！！ FEVERストック +10":"JACKPOT！ 星が光った！ FEVERストック +1")+"</span>");
+ if(jcEnded)setMsg($("msg").innerHTML+'<br><span class="small">JACKPOT CHANCE 終了'+(S.jcHits>0?"（当選 "+S.jcHits+"回）":"… 当選なし")+"</span>");
+ /* 上乗せ当選：パチ文字（虹色メタリック＋金のフチ）でドンと表示する */
+ if(r.uwase)await FX.uwaseBanner(r.uwase);
+
+ /* RUSHメンバー増加演出 */
+ if(S.mode==="rush"&&!zoneHit){
+   var add=1+rnd(2);
+   for(var k=0;k<add&&S.rushShown<7;k++){
+     var im=document.createElement("img");
+     im.src=poseImg(S.rushShown,"cheer"); im.alt=MEMBERS[S.rushShown].name;
+     $("rushMembers").appendChild(im); S.rushShown++;
+   }
+ }
+
+ S.busy=false; updateHUD();
+ await wait(350);
+
+ /* モード遷移 */
+ if(zoneHit){
+   if(S.mode==="rush"){
+     $("rushMembers").innerHTML="";
+     MEMBERS.forEach(function(m,i){var im=document.createElement("img");im.src=poseImg(i,"cheer");im.alt=m.name;$("rushMembers").appendChild(im);});
+     setMsg("8人そろった！！ FEVER突入！"); jingle("fever");
+     await wait(1200); $("rushMembers").innerHTML="";
+   }
+   await startFever(false);
+   return;
+ }
+ if(S.mode==="rush"&&S.zoneLeft<=0){
+   $("stageArea").className="grayout";
+   var net=S.rushNet;
+   setMsg("PENGUIN RUSH終了… このゾーンの純増 "+(net>=0?"+":"")+net+"枚");
+   jingle("lose"); await wait(1800);
+   $("stageArea").className="";
+   S.mode="comeback"; S.zoneLeft=42;
+   await FX.zoneBanner("COME BACK CHANCE","");
+   updateHUD(); return;
+ }
+ if(S.mode==="comeback"&&S.zoneLeft<=0){
+   S.mode="normal"; setMsg("通常モードにもどりました");
+   updateHUD(); return;
+ }
+ if(r.secret==="announced"){ S.secretNext=false; }
+ if(r.fever&&!inFever){ await startFever(false); return; }
+ /* 秘密の合図が出たゲーム自体はここでFEVERに入らない（確定は次ゲーム。予約は playPreFx で立て済み） */
+ if(inFever&&S.feverPay>S.feverCap){
+   setMsg("FEVER終了！ このFEVERの純獲得 "+(S.feverNet>=0?"+":"")+S.feverNet+"枚");
+   if(S.feverPay>S.maxFever)S.maxFever=S.feverPay;
+   await wait(1000);
+   S.mode="normal"; S.jcLeft=0; jcBgHide(); /* JC中にFEVERが終わったらJCも終了し、背景を戻す */
+   updateHUD(); slideKick(); /* 背景にフィナーレ画像をはさんでから日常へ戻す */
+   await feverEndChain();
+   return;
+ }
+ /* ステージ送り（通常時） */
+ if(S.mode==="normal")S.stage=(S.stage+1)%STAGES.length;
+ updateHUD();
+}
+$("spinBtn").addEventListener("click",spin);
+$("startBtn").addEventListener("click",function(){
+ if(S.busy||S.over||S.started)return;
+ S.started=true;
+ updateHUD();
+ var st=$("stageArea");
+ if(st&&st.scrollIntoView)st.scrollIntoView({behavior:"smooth",block:"center"});
+ spin();
+});
+
+/* ================= 記録 ================= */
+function saveRecord(){
+ try{
+   var all=JSON.parse(localStorage.getItem("fpg_records_v1")||"{}");
+   var rec=all["slot"]||{plays:0,best:0,cleared:0};
+   rec.plays=(rec.plays||0)+1;
+   rec.best=Math.max(rec.best||0,S.sessionBest);
+   if(S.feverCount>0)rec.cleared=1;
+   all["slot"]=rec;
+   localStorage.setItem("fpg_records_v1",JSON.stringify(all));
+ }catch(e){}
+}
+
+/* ================= 結果画面 ================= */
+function showResult(lead){
+ S.over=true;
+ clearResumeState(); /* 結果画面に進んだら途中状態は解消＝保存をクリアする */
+ $("cbBadge").className=""; /* 結果画面ではCOME BACK常時表示ロゴを消す */
+ saveRecord();
+ $("resultLead").textContent=lead||"おつかれさまでした！";
+ var rows=[
+   ["最終チップ",S.chips+" 枚"],
+   ["総回転数",S.spins+" 回"],
+   ["総獲得チップ",S.totalWon+" 枚"],
+   ["FEVER回数",S.feverCount+" 回"],
+   ["FEVER最大払い出し",S.maxFever+" 枚"],
+   ["最高所持チップ",S.sessionBest+" 枚"]
+ ];
+ $("resultTable").innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
+ var text="ファスペンカジノ SLOTで遊んだよ！ FEVER "+S.feverCount+"回・最終チップ "+S.chips+"枚 #ファーストペンギン #ファスゲー";
+ $("shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(text);
+ $("shareLine").href="https://line.me/R/share?text="+encodeURIComponent(text);
+ $("resultModal").className="modal on";
+}
+function gameOver(reason){ showResult(reason+"。結果はこちら！"); }
+$("endBtn").addEventListener("click",function(){ if(!S.busy)showResult(); });
+$("againBtn").addEventListener("click",function(){
+ $("resultModal").className="modal";
+ clearResumeState();
+ S=newState(); jcBgHide(); renderReels(buildGrid(null,0).grid); setMsg("BET 3チップ固定。「ゲームスタート」でスタート！"); updateHUD();
+});
+$("resumeContinueBtn").addEventListener("click",function(){ ac(); restoreResume(); });
+$("resumeFreshBtn").addEventListener("click",function(){ discardResume(); });
+window.addEventListener("beforeunload",function(){ saveResumeState(); });
+document.addEventListener("visibilitychange",function(){ if(document.hidden)saveResumeState(); });
+
+/* ================= カジノに戻る（フロア直行フラグ） ================= */
+function writeCasinoGotoFlag(){
+ try{
+   localStorage.setItem("fasupen_casino_goto",JSON.stringify({to:"floor",ts:Date.now()}));
+ }catch(e){}
+}
+(function(){
+ var backs=document.querySelectorAll(".casino-back");
+ for(var i=0;i<backs.length;i++){
+   backs[i].addEventListener("click",function(){ writeCasinoGotoFlag(); });
+ }
+})();
+
+/* ================= 演出ゾーン：日常スライドショー ================= */
+var SCENES=[
+ {src:"assets/daily-classroom.webp",cap:"教室でおしゃべり"},
+ {src:"assets/daily-park.webp",cap:"公園でおあそび"},
+ {src:"assets/daily-town.webp",cap:"街をおさんぽ"},
+ {src:"assets/daily-filming.webp",cap:"撮影の合間"},
+ {src:"assets/daily-meal.webp",cap:"みんなでごはん"}
+];
+/* FEVER中は背景を専用画像に切り替える：体育館ライブのワイド→4人アップA→ワイド→4人アップBを繰り返し、
+   FEVERが終わるタイミングでフィナーレ（全員ポーズ・紙吹雪）を1枚はさんでから日常スライドショーへ戻す */
+var FEVER_BG=[
+ {src:"assets/fever-wide.webp",cap:"FEVER！ 体育館ライブで8人がダンス"},
+ {src:"assets/fever-close-a.webp",cap:"FEVER！ ダンスアップ（4人）"},
+ {src:"assets/fever-wide.webp",cap:"FEVER！ 体育館ライブで8人がダンス"},
+ {src:"assets/fever-close-b.webp",cap:"FEVER！ ダンスアップ（別の4人）"}
+];
+var FEVER_FINALE={src:"assets/fever-finale.webp",cap:"FEVERフィナーレ！ 全員ポーズ"};
+var slideIdx=0,slideFlip=false,slideMode="daily",feverIdx=0;
+function slideShow(sc,fromR){
+ var a=$("slideA"),b=$("slideB"); if(!a||!b)return;
+ var cur=slideFlip?b:a, nxt=slideFlip?a:b;
+ nxt.src=sc.src; nxt.alt=sc.cap;
+ nxt.classList.remove("on","fromR");
+ if(fromR)nxt.classList.add("fromR");
+ void nxt.offsetWidth;
+ nxt.classList.add("on");
+ cur.classList.remove("on");
+ slideFlip=!slideFlip;
+}
+function slideStep(){
+ if(S.mode==="fever"){
+   if(slideMode!=="fever"){ slideMode="fever"; feverIdx=0; slideShow(FEVER_BG[0]); return; }
+   feverIdx=(feverIdx+1)%FEVER_BG.length;
+   slideShow(FEVER_BG[feverIdx]);
+   return;
+ }
+ if(slideMode==="fever"){ slideMode="finale"; slideShow(FEVER_FINALE); return; }
+ if(slideMode==="finale"){ slideMode="daily"; slideIdx=0; slideShow(SCENES[0]); return; }
+ slideMode="daily";
+ slideIdx=(slideIdx+1)%SCENES.length;
+ slideShow(SCENES[slideIdx],slideIdx%2===0);
+}
+/* モード切替の瞬間にスライドショー側も即追随させる（次の定期切替を待たない） */
+function slideKick(){ slideStep(); }
+setInterval(slideStep,3400);
+
+/* ================= init ================= */
+["assets/slot-banner.webp","assets/sym-seven.webp","assets/sym-bell.webp","assets/sym-replay.webp","assets/sym-dot.webp","assets/sym-cherry-kasago.webp","assets/sym-cherry-ukyo.webp","assets/sym-cherry-gyarupiyo.webp","assets/sym-cherry-happi.webp","assets/sym-melon-haibisukasu.webp","assets/sym-melon-pony.webp","assets/sym-melon-pompom.webp","assets/sym-melon-nyaronpan.webp","assets/yt.jpg","assets/hands-sky.jpg","assets/hands-white.jpg","assets/hands-silhouette.jpg","assets/hands-meadow.jpg","assets/daily-classroom.webp","assets/daily-park.webp","assets/daily-town.webp","assets/daily-filming.webp","assets/daily-meal.webp","assets/door-normal.jpg","assets/door-iron.jpg","assets/door-red.jpg","assets/door-gold.jpg","assets/door-rainbow.jpg","assets/door-text-chance-cut.webp","assets/door-text-hatten-cut.webp","assets/door-text-atsui-cut.webp","assets/door-text-gekiatsu-cut.webp","assets/door-text-kakutei-cut.webp","assets/door-text-fasupen-cut.webp","assets/door-text-yattane-cut.webp","assets/door-text-jikai-red-cut.webp","assets/door-text-jikai-rainbow-cut.webp","assets/jikai-text-fasupen-cut.webp","assets/jikai-text-100man-cut.webp","assets/text-bikkuri-cut.webp","assets/tobe-title-gold-cut.webp","assets/rev-watashitachiha-cut.webp","assets/rev-akiramenai-cut.webp","assets/crack-glass.webp","assets/next-blue.webp","assets/next-red.webp"].forEach(function(s){var pi=new Image();pi.src=s;});
+MEMBERS.forEach(function(m){var pi=new Image();pi.src=m.photo;var ti=new Image();ti.src=m.talk;});
+/* キャラシートのポーズ切り出しとFEVER背景も先読みしておく */
+["fruit","surprised","cheer","point","jump"].forEach(function(p){MEMBERS.forEach(function(m,i){var pi=new Image();pi.src=poseImg(i,p);var ci=new Image();ci.src=poseCutImg(i,p);});});
+["assets/fever-wide.webp","assets/fever-close-a.webp","assets/fever-close-b.webp","assets/fever-finale.webp","assets/fever-title.webp","assets/result-seiko.webp","assets/result-shippai.webp","assets/title-jackpot.webp","assets/title-rush.webp","assets/jc-bg.webp","assets/jc-bg-win.webp","assets/title-comeback-cut.webp","assets/logo-comeback-cut.webp","assets/puchun-sky.jpg","assets/uwase-30.webp","assets/uwase-50.webp","assets/uwase-100.webp","assets/uwase-150.webp","assets/uwase-200.webp","assets/uwase-250.webp","assets/uwase-300.webp","assets/dev-logo-ichiman.webp","assets/dev-logo-kanbai.webp","assets/dev-logo-baton.webp","assets/dev-logo-bakusho.webp","assets/push-button.webp"].forEach(function(s){var pi=new Image();pi.src=s;});
+renderReels(buildGrid(null,0).grid);
+updateHUD();
+/* 保存された途中状態（FEVER中などの特殊状態）があれば、「続きから／はじめから」の選択を出す。
+   保存が無い通常時は選択を出さず、従来どおりの開始画面のまま */
+(function(){
+ var data=loadResumeData();
+ if(data)showResumeModal(data);
+})();
+document.addEventListener("pointerdown",function(){ ac(); bgmStart(); },{once:true});
+</script>
+</body>
+</html>
