@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>ブラックジャック｜ファスペンカジノ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700;800&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+--felt:#0d5c3f; --felt-deep:#073d29; --felt-edge:#052a1c;
+--gold:#e8c268; --gold-bright:#ffd977; --gold-dim:#a9853d;
+--ink:#f5efdd; --ink-dim:#c9d4c6;
+--panel:#0a2e20; --panel-line:#1d5c40;
+--red:#e5484d; --black-card:#23272e;
+--btn-hit:#1f8a54; --btn-stand:#b03a3a; --btn-split:#2b5ea7;
+--bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+--mincho:"Shippori Mincho B1","Shippori Mincho","Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","MS PMincho","MS Mincho",serif;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{ margin:0; padding:0;}
+body{
+font-family:var(--mincho);
+background:#04170f radial-gradient(120% 60% at 50% 0%, #0a3524 0%, #04170f 60%);
+color:var(--ink);
+min-height:100vh;
+padding-bottom:var(--bottom-pad);
+}
+button{ font-family:inherit; cursor:pointer;}
+button, a.btn-link{ min-height:48px;}
+.wrap{ max-width:560px; margin:0 auto; padding:10px 12px 28px;}
+
+/* ===== top bar ===== */
+.topbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 2px 10px;}
+.chip-wallet{
+display:flex; align-items:center; gap:8px;
+background:linear-gradient(180deg,#123f2c,#0a2a1c);
+border:1px solid var(--gold-dim); border-radius:999px;
+padding:6px 14px 6px 8px; font-weight:900; font-size:17px; letter-spacing:.02em;
+}
+.chip-ico{
+width:28px; height:28px; border-radius:50%; flex:none; position:relative;
+background:
+radial-gradient(circle at 50% 50%, #ffedb8 0 36%, #e8c268 37% 58%, transparent 59%),
+repeating-conic-gradient(from 0deg, #f6f0da 0deg 26deg, #c79a2e 26deg 60deg);
+border:2px solid #8a6a24;
+box-shadow:0 2px 3px rgba(0,0,0,.5), inset 0 1px 2px rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.3);
+display:flex; align-items:center; justify-content:center;
+font-size:11px; color:#6d5312; font-weight:900;
+text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+.chip-wallet small{ font-size:11px; color:var(--ink-dim); font-weight:700;}
+.top-actions{ display:flex; gap:8px;}
+.icon-btn{
+min-width:48px; min-height:48px; border-radius:12px;
+background:#0d3524; border:1px solid var(--panel-line); color:var(--ink);
+font-size:19px; display:flex; align-items:center; justify-content:center;
+}
+.icon-btn[aria-pressed="true"]{ color:#8fae9d;}
+
+/* ===== screens ===== */
+.screen{ display:none;}
+.screen.active{ display:block;}
+
+/* start screen */
+.hero{
+text-align:center; padding:8px 16px 4px;
+}
+.cat-chip{
+display:inline-block; background:#def5dc; color:#14532d; font-weight:900;
+font-size:12px; padding:4px 12px; border-radius:999px; letter-spacing:.06em;
+}
+.game-title{
+font-family:var(--mincho); font-weight:800;
+font-size:clamp(38px, 10vw, 54px); line-height:1.15; margin:14px 0 2px;
+color:var(--gold-bright);
+text-shadow:0 2px 0 #7a5c14, 0 6px 22px rgba(0,0,0,.55);
+letter-spacing:.04em;
+}
+.game-logo{
+display:block; width:min(92%, 440px); height:auto; margin:8px auto 2px;
+border-radius:14px;
+box-shadow:0 10px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(232,194,104,.35);
+}
+.game-sub{ font-size:13px; color:var(--ink-dim); letter-spacing:.28em; font-weight:700; margin:0;}
+.record-box{
+margin:10px auto 0; max-width:420px; background:rgba(0,0,0,.28);
+border:1px solid var(--panel-line); border-radius:12px; padding:8px 14px;
+font-size:13px; color:var(--ink-dim); text-align:center;
+}
+.record-box b{ color:var(--gold-bright);}
+.rules-card{
+margin:12px auto 0; max-width:460px; text-align:left;
+background:rgba(0,0,0,.25); border:1px solid var(--panel-line);
+border-radius:14px; padding:12px 16px; font-size:13px; line-height:1.65;
+}
+.rules-card h3{ margin:0 0 6px; font-size:14px; color:var(--gold); letter-spacing:.08em;}
+.rules-card ul{ margin:0; padding-left:1.2em;}
+.big-btn{
+display:block; width:100%; max-width:420px; margin:14px auto 0;
+border:none; border-radius:14px; padding:14px;
+background:linear-gradient(180deg,#ffd977,#dfae3e);
+color:#3a2a05; font-size:19px; font-weight:900; letter-spacing:.1em;
+box-shadow:0 4px 0 #8a6a24, 0 10px 24px rgba(0,0,0,.4);
+}
+.big-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #8a6a24;}
+.start-actions{ max-width:420px; margin:10px auto 0; display:flex; flex-direction:column; gap:10px;}
+.start-actions .big-btn{ margin:0;}
+.back-btn{
+display:flex; align-items:center; justify-content:center; min-height:48px;
+border-radius:14px; padding:12px;
+background:rgba(0,0,0,.25); border:1px solid var(--gold-dim);
+color:var(--gold-bright); font-size:15px; font-weight:700; letter-spacing:.1em;
+text-decoration:none;
+}
+.back-btn:active{ background:rgba(0,0,0,.45);}
+.note-small{ text-align:center; font-size:11.5px; color:#7d968a; margin-top:8px; line-height:1.6;}
+
+/* ===== table ===== */
+.table{
+background:
+radial-gradient(130% 90% at 50% 28%, rgba(32,160,110,.55) 0%, rgba(13,92,63,.25) 48%, rgba(0,0,0,.38) 100%),
+repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 2px, rgba(0,0,0,.028) 2px 4px),
+repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 2px, rgba(0,0,0,.022) 2px 4px),
+radial-gradient(130% 90% at 50% 30%, #12805a 0%, var(--felt) 45%, var(--felt-deep) 100%);
+border:10px solid #4a2f16;
+border-image:linear-gradient(160deg,#7a5228,#4a2f16 40%,#2e1c0c 75%,#5d3d1c) 1;
+outline:2px solid #2a1a0a;
+border-radius:26px;
+padding:16px 12px 18px;
+box-shadow:
+inset 0 0 0 2px rgba(232,194,104,.28),
+inset 0 0 70px rgba(0,0,0,.5),
+inset 0 18px 34px rgba(255,255,255,.06),
+0 14px 30px rgba(0,0,0,.45);
+position:relative; overflow:hidden;
+}
+.table::after{
+content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+.table::before{
+content:"BLACKJACK PAYS 3 TO 2";
+position:absolute; left:50%; top:47%; transform:translate(-50%,-50%);
+font-family:var(--mincho); font-weight:700;
+font-size:15px; letter-spacing:.34em; white-space:nowrap;
+color:rgba(255,255,255,.10); pointer-events:none;
+}
+#player-hands{ position:relative; z-index:1;}
+.seat-label{
+display:flex; align-items:center; justify-content:space-between;
+font-size:12.5px; font-weight:900; letter-spacing:.14em; color:#ffe9ad;
+margin:2px 2px 8px; position:relative; z-index:1;
+}
+/* ===== big current-total display (right of each hand) ===== */
+.side-total{
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+text-align:center; line-height:1;
+}
+.side-total-num{
+font-size:52px; font-weight:800; color:#fff; letter-spacing:.01em;
+text-shadow:0 2px 0 rgba(0,0,0,.45), 0 4px 14px rgba(0,0,0,.55), 0 0 22px rgba(255,217,119,.22);
+}
+.side-total-sub{ font-size:11px; font-weight:900; letter-spacing:.14em; color:#ffe9ad; margin-top:5px;}
+.side-total.bj .side-total-num{ color:var(--gold-bright);}
+#dealer-total{ flex:none; width:78px; min-height:92px;}
+.hand-side{ flex:none; width:78px; display:flex; flex-direction:column; align-items:center; gap:2px;}
+.hand-side .side-total{ min-height:58px;}
+
+/* ===== BURST overlay ===== */
+.burst-overlay{
+position:absolute; inset:0; z-index:6; pointer-events:none;
+display:flex; align-items:center; justify-content:flex-start; padding-left:4px;
+}
+.burst-overlay span{
+font-size:clamp(42px, 13.5vw, 60px); font-weight:800; letter-spacing:.03em; line-height:1;
+color:#ffe93d;
+-webkit-text-stroke:2px #4a2c00;
+text-shadow:0 3px 0 #4a2c00, 0 6px 18px rgba(0,0,0,.65), 3px 0 0 rgba(74,44,0,.55), -3px 0 0 rgba(74,44,0,.55);
+transform:rotate(-6deg);
+animation:burstIn .38s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes burstIn{ 0%{ transform:rotate(-6deg) scale(1.9); opacity:0;} 60%{ transform:rotate(-6deg) scale(.94); opacity:1;} 100%{ transform:rotate(-6deg) scale(1); opacity:1;}}
+@media (prefers-reduced-motion: reduce){
+.burst-overlay span{ animation:none;}
+}
+.cards-row{
+display:flex; gap:8px; flex-wrap:wrap; min-height:96px;
+align-items:flex-start; position:relative; z-index:1; padding:2px;
+}
+.hand-block{ margin-bottom:6px;}
+.hand-block.active-hand .cards-row{
+background:rgba(255,217,119,.10); border-radius:12px;
+box-shadow:0 0 0 2px rgba(255,217,119,.55);
+}
+.hand-tag{
+font-size:11.5px; font-weight:900; color:var(--gold-bright);
+letter-spacing:.1em; margin:8px 2px 4px; display:flex; gap:8px; align-items:center;
+}
+
+
+/* ===== chip stacks & bet spot ===== */
+.hand-main{ display:flex; gap:10px; align-items:flex-start;}
+.hand-main .cards-row{ flex:1; min-width:0;}
+.bet-stack-wrap{
+flex:none; width:58px; display:flex; flex-direction:column; align-items:center; gap:2px;
+padding-top:6px;
+}
+.bet-stack-cap{ font-size:10px; font-weight:700; letter-spacing:.14em; color:rgba(255,233,173,.85);}
+.chip-stack{ position:relative; width:48px;}
+.stack-chip, .anim-chip{
+border-radius:50%; position:relative; flex:none;
+display:flex; align-items:center; justify-content:center;
+font-weight:800; color:#fff;
+text-shadow:0 1px 1px rgba(0,0,0,.55), 0 0 .6px rgba(0,0,0,.4);
+}
+.stack-chip{
+width:46px; height:46px; font-size:12.5px; position:absolute; left:1px;
+border:2px solid rgba(0,0,0,.35);
+box-shadow:0 3px 5px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -3px 4px rgba(0,0,0,.35);
+}
+.stack-chip.pop{ animation:chipPop .38s cubic-bezier(.2,1.6,.4,1) both;}
+@keyframes chipPop{ 0%{ transform:translateY(-14px) scale(.7); opacity:0;} 60%{ transform:translateY(2px) scale(1.06); opacity:1;} 100%{ transform:none; opacity:1;}}
+.den-50{
+background:
+radial-gradient(circle at 50% 50%, #7ea6dd 0 34%, #2b5ea7 35% 57%, transparent 58%),
+repeating-conic-gradient(from 0deg, #f6f0da 0deg 26deg, #2b5ea7 26deg 60deg);
+border-color:#1c4176;
+}
+.den-10{
+background:
+radial-gradient(circle at 50% 50%, #fdfaf0 0 34%, #ddd6c2 35% 57%, transparent 58%),
+repeating-conic-gradient(from 0deg, #c9403d 0deg 26deg, #efe9d8 26deg 60deg);
+border-color:#9a8f74; color:#7a1f24; text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+.den-win{
+background:
+radial-gradient(circle at 50% 50%, #ffedb8 0 34%, #e8c268 35% 57%, transparent 58%),
+repeating-conic-gradient(from 0deg, #f6f0da 0deg 26deg, #c79a2e 26deg 60deg);
+border-color:#8a6a24; color:#6d5312; text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+.bet-spot{
+display:none; flex-direction:column; align-items:center; gap:4px;
+margin:12px auto 4px; position:relative; z-index:1;
+}
+.bet-spot.show{ display:flex;}
+.bet-circle{
+width:104px; height:104px; border-radius:50%;
+border:2px dashed rgba(255,233,173,.55);
+background:radial-gradient(circle at 50% 42%, rgba(255,255,255,.07), rgba(0,0,0,.14) 75%);
+display:flex; align-items:flex-end; justify-content:center;
+box-shadow:inset 0 4px 14px rgba(0,0,0,.35);
+padding-bottom:16px;
+}
+.bet-spot-label{ font-size:11.5px; font-weight:700; letter-spacing:.22em; color:rgba(255,233,173,.9);}
+
+/* ===== flying chips overlay ===== */
+#chip-overlay{ position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden;}
+.anim-chip{
+position:fixed; width:46px; height:46px; font-size:12.5px; margin:0;
+border:2px solid rgba(0,0,0,.35);
+box-shadow:0 8px 14px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -3px 4px rgba(0,0,0,.35);
+will-change:transform, opacity;
+}
+.anim-chip.den-50{ border-color:#1c4176;}
+.anim-chip.den-10{ border-color:#9a8f74;}
+.anim-chip.den-win{ border-color:#8a6a24;}
+.chip-wallet.bump{ animation:walletBump .45s cubic-bezier(.2,1.6,.4,1);}
+@keyframes walletBump{ 0%{ transform:scale(1);} 35%{ transform:scale(1.1);} 100%{ transform:scale(1);}}
+@media (prefers-reduced-motion: reduce){
+.stack-chip.pop{ animation:none;}
+.chip-wallet.bump{ animation:none;}
+}
+
+/* playing card */
+.pcard{
+width:64px; height:92px; border-radius:8px; flex:none;
+background:
+linear-gradient(155deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 46%),
+repeating-linear-gradient(0deg, rgba(0,0,0,.016) 0 2px, rgba(255,255,255,.016) 2px 4px),
+linear-gradient(165deg,#ffffff 0%,#f4f2ea 55%,#e7e5d8 100%);
+color:var(--black-card); position:relative;
+box-shadow:
+1px 0 0 #cfccc0, 0 1px 0 #cfccc0, 2px 2px 0 #bdb9aa,
+0 6px 12px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.35),
+inset 0 0 0 1px rgba(0,0,0,.07), inset 0 1px 0 rgba(255,255,255,.9);
+animation:dealIn .32s ease both;
+font-weight:900;
+}
+.pcard.red{ color:var(--red);}
+.pcard .corner{ white-space:nowrap; position:absolute; top:4px; left:6px; font-size:15px; line-height:1.05; text-align:center; text-shadow:0 0 .6px currentColor, 0 1px 0 rgba(255,255,255,.55);}
+.pcard .corner small{ display:block; font-size:13px;}
+.pcard .pip{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; text-shadow:0 0 .8px currentColor, 0 1px 1px rgba(0,0,0,.14);}
+.pcard .corner-br{ white-space:nowrap; position:absolute; bottom:4px; right:6px; font-size:15px; line-height:1.05; text-align:center; transform:rotate(180deg); text-shadow:0 0 .6px currentColor, 0 1px 0 rgba(255,255,255,.55);}
+.pcard .corner-br small{ display:block; font-size:13px;}
+.pcard.back{
+background:
+radial-gradient(circle at 50% 50%, rgba(232,194,104,.16) 0 26%, transparent 27%),
+repeating-linear-gradient(45deg, rgba(232,194,104,.4) 0 5px, rgba(232,194,104,.08) 5px 7px, transparent 7px 13px),
+repeating-linear-gradient(-45deg, rgba(232,194,104,.4) 0 5px, rgba(232,194,104,.08) 5px 7px, transparent 7px 13px),
+linear-gradient(160deg,#1d4470,#0c2138 70%,#081829);
+border:3px solid #f2ead2;
+box-shadow:
+1px 0 0 #cfccc0, 0 1px 0 #cfccc0, 2px 2px 0 #bdb9aa,
+0 6px 12px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.35),
+inset 0 0 0 1px rgba(232,194,104,.35), inset 0 0 18px rgba(0,0,0,.45);
+}
+.pcard.back::before{
+content:""; position:absolute; inset:5px; border:1.5px solid rgba(232,194,104,.55); border-radius:5px; pointer-events:none;
+}
+.pcard.back::after{
+content:"FP"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+font-family:var(--mincho); font-weight:800; font-size:19px; color:rgba(255,217,119,.9); letter-spacing:.1em;
+text-shadow:0 1px 3px rgba(0,0,0,.6);
+}
+@keyframes dealIn{ from{ transform:translateY(-16px) rotate(-3deg); opacity:0;} to{ transform:none; opacity:1;}}
+
+/* ===== hole-card slow 3D flip (dealer reveal) ===== */
+.cards-row{ perspective:700px;}
+.flip-wrap{ width:64px; height:92px; flex:none; position:relative; perspective:700px;}
+.flip-inner{
+position:absolute; inset:0; transform-style:preserve-3d;
+animation:holeFlip .85s cubic-bezier(.25,.7,.3,1) both;
+}
+.flip-face{
+position:absolute; inset:0; margin:0; animation:none !important;
+backface-visibility:hidden; -webkit-backface-visibility:hidden;
+}
+.flip-face.front{ transform:rotateY(180deg);}
+@keyframes holeFlip{
+0%{ transform:rotateY(0deg);}
+18%{ transform:rotateY(-14deg);}
+100%{ transform:rotateY(180deg);}
+}
+.flip-hint{
+position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+font-size:11px; font-weight:700; letter-spacing:.12em; color:rgba(255,233,173,.85);
+background:rgba(0,0,0,.35); padding:3px 10px; border-radius:999px; pointer-events:none; z-index:2;
+}
+@media (prefers-reduced-motion: reduce){
+.pcard{ animation:none;}
+.flip-inner{ animation-duration:.01s;}
+}
+
+.message-bar{
+margin:12px 0 0; min-height:52px; position:relative; z-index:1;
+background:rgba(0,0,0,.42); border:1px solid rgba(232,194,104,.4);
+border-radius:12px; padding:10px 14px; text-align:center;
+font-size:15.5px; font-weight:700; line-height:1.5;
+display:flex; align-items:center; justify-content:center;
+}
+.message-bar strong{ color:var(--gold-bright);}
+.message-bar .delta-plus{ color:#7be495; font-weight:900;}
+.message-bar .delta-minus{ color:#ff9a9d; font-weight:900;}
+
+/* ===== controls ===== */
+.controls{ margin-top:14px;}
+.bet-panel{
+background:var(--panel); border:1px solid var(--panel-line);
+border-radius:16px; padding:14px;
+}
+.bet-row{ display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.bet-label{ font-size:12.5px; font-weight:900; letter-spacing:.12em; color:var(--ink-dim);}
+.bet-amount{ font-size:26px; font-weight:900; color:var(--gold-bright);}
+.bet-amount small{ font-size:12px; color:var(--ink-dim); font-weight:700;}
+.chip-btns{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.chip-btn{
+flex:1 1 60px; min-height:52px; border-radius:12px; border:1px solid var(--gold-dim);
+background:linear-gradient(180deg,#1b4f35,#0d2f1f); color:var(--ink);
+font-size:15px; font-weight:900; position:relative;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 6px rgba(0,0,0,.35), 0 3px 6px rgba(0,0,0,.3);
+text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.chip-btn::before{
+content:""; display:block; width:22px; height:22px; margin:0 auto 2px; border-radius:50%;
+background:
+radial-gradient(circle at 50% 50%, #ffedb8 0 36%, #e8c268 37% 58%, transparent 59%),
+repeating-conic-gradient(from 0deg, #f6f0da 0deg 26deg, #c79a2e 26deg 60deg);
+border:1.5px solid #8a6a24;
+box-shadow:0 1px 2px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.7);
+}
+.chip-btn.selected{ background:linear-gradient(180deg,#ffd977,#dfae3e); color:#3a2a05; border-color:#fff0bd; text-shadow:none;}
+.chip-btn:disabled{ opacity:.35;}
+.bet-stepper{ display:flex; gap:8px; margin-top:10px;}
+.step-btn{
+flex:1; min-height:44px; border-radius:10px; border:1px solid var(--panel-line);
+background:#0d3524; color:var(--ink); font-size:15px; font-weight:900;
+}
+.action-row{ display:flex; gap:10px; margin-top:12px;}
+.action-btn{
+flex:1; border:none; border-radius:14px; padding:15px 6px;
+font-size:17px; font-weight:900; letter-spacing:.06em; color:#fff;
+box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+.action-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.35);}
+.action-btn:disabled{ opacity:.35; box-shadow:none;}
+.btn-deal{ background:linear-gradient(180deg,#e9c766,#c79a2e); color:#3a2a05; width:100%;}
+.btn-hit{ background:linear-gradient(180deg,#27a866,#177a46);}
+.btn-stand{ background:linear-gradient(180deg,#c94f4f,#9c2f2f);}
+.btn-split{ background:linear-gradient(180deg,#3f74c2,#2b5ea7);}
+.sub-row{ display:flex; gap:10px; margin-top:12px;}
+.ghost-btn{
+flex:1; min-height:48px; border-radius:12px; border:1px solid var(--panel-line);
+background:transparent; color:var(--ink-dim); font-size:14px; font-weight:700;
+display:flex; align-items:center; justify-content:center; text-decoration:none;
+}
+
+/* ===== result / end ===== */
+.result-panel{
+margin-top:14px; background:var(--panel); border:1px solid var(--gold-dim);
+border-radius:16px; padding:16px 14px; text-align:center; display:none;
+}
+.result-panel.show{ display:block;}
+.result-title{ font-family:var(--mincho); font-size:26px; font-weight:800; color:var(--gold-bright); margin:0 0 4px;}
+.result-head{ display:flex; align-items:baseline; justify-content:center; gap:14px; flex-wrap:wrap; margin:0 0 4px;}
+.result-head .result-title{ margin:0;}
+.result-delta{ font-size:21px; font-weight:800; white-space:nowrap; letter-spacing:.02em;}
+.result-delta.plus{ color:#7be495;}
+.result-delta.minus{ color:#ff9a9d;}
+.result-delta.zero{ color:var(--ink-dim);}
+.result-detail{ font-size:14px; line-height:1.8; color:var(--ink); margin:0 0 6px; white-space:pre-line;}
+.share-row{ display:flex; gap:10px; margin-top:12px;}
+.share-btn{
+flex:1; min-height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+font-weight:900; font-size:14.5px; text-decoration:none; color:#fff;
+}
+.share-x{ background:#000; border:1px solid #333;}
+.share-line{ background:#06c755;}
+.yt-banner{ margin-top:16px; border-radius:14px; overflow:hidden; border:1px solid var(--panel-line); display:block;}
+.yt-banner img{ width:100%; aspect-ratio:4/3; object-fit:cover; object-position:center 30%; display:block;}
+.yt-caption{ background:#0d3524; padding:9px 12px; font-size:13px; font-weight:700; text-align:center; color:var(--ink);}
+.stats-line{ font-size:13px; color:var(--ink-dim); margin-top:10px; line-height:1.8;}
+.stats-line b{ color:var(--gold-bright);}
+
+dialog{
+border:1px solid var(--gold-dim); background:#0b2c1e; color:var(--ink);
+border-radius:16px; max-width:min(480px, 92vw); padding:20px; line-height:1.8; font-size:14px;
+}
+dialog::backdrop{ background:rgba(0,0,0,.65);}
+dialog h2{ margin:0 0 8px; font-size:17px; color:var(--gold-bright);}
+dialog table{ border-collapse:collapse; width:100%; margin:8px 0; font-size:13.5px;}
+dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-align:left;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+<div class="chip-wallet" aria-live="polite">
+<span class="chip-ico">C</span>
+<span><span id="chip-balance">1,000</span> <small>チップ</small></span>
+</div>
+<div class="top-actions">
+<button class="icon-btn" id="btn-rules" type="button" aria-label="ルールを見る">？</button>
+<button class="icon-btn" id="btn-mute" type="button" aria-label="BGMのオン・オフ" aria-pressed="false">♪</button>
+</div>
+</div>
+
+<!-- ===== START ===== -->
+<section class="screen active" id="screen-start">
+<div class="hero">
+<span class="cat-chip">暇つぶし</span>
+<img class="game-logo" src="assets/logo.webp" alt="ブラックジャック BLACKJACK ロゴ" width="2736" height="912" />
+<h1 class="game-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">ブラックジャック</h1>
+<p class="game-sub">FASPEN CASINO — BLACKJACK</p>
+<div class="start-actions">
+<button class="big-btn" id="btn-start" type="button">ゲームスタート</button>
+<a class="back-btn" href="../casino-resort-map/" onclick="try{localStorage.setItem('fasupen_casino_goto',JSON.stringify({to:'floor',ts:Date.now()}))}catch(e){}">カジノに戻る</a>
+</div>
+<div class="record-box" id="record-box">あなたの記録：記録なし</div>
+<div class="rules-card">
+<h3>遊び方</h3>
+<ul>
+<li>カードの合計を <b>21</b> に近づけて、ディーラーより大きくすれば勝ち。21を超えるとバーストで負け。</li>
+<li>Aは1か11、J・Q・Kは10として数えます。</li>
+<li><b>HIT</b>＝もう1枚引く／<b>STAND</b>＝今の点数で勝負／<b>SPLIT</b>＝最初の2枚が同じランクのときだけ（例：8と8、QとQ）、2つの手札に分けて勝負できます（追加ベット同額・1回まで）。</li>
+<li>ディーラーは16以下で引き、17以上で止まります。</li>
+<li>最初の2枚で21＝<b>ブラックジャック</b>！</li>
+</ul>
+</div>
+<p class="note-small">所持チップ 1,000 からスタート ／ ベットは 10〜500 チップ<br />BGMが流れます（右上の ♪ でオン・オフ）</p>
+</div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section class="screen" id="screen-game">
+<div class="table">
+<div class="seat-label"><span>ディーラー</span></div>
+<div class="hand-main">
+<div class="cards-row" id="dealer-cards"></div>
+<div class="side-total" id="dealer-total"><span class="side-total-num">？</span></div>
+</div>
+
+<div class="bet-spot" id="bet-spot" aria-hidden="true">
+<div class="bet-circle"><div class="chip-stack" id="bet-spot-stack"></div></div>
+<div class="bet-spot-label">BET</div>
+</div>
+
+<div id="player-hands"></div>
+
+<div class="message-bar" id="message-bar">ベットしてね！</div>
+</div>
+
+<div class="controls">
+<!-- betting -->
+<div class="bet-panel" id="bet-panel">
+<div class="bet-row">
+<span class="bet-label">ベット額</span>
+<span class="bet-amount"><span id="bet-amount">100</span> <small>チップ（10〜500）</small></span>
+</div>
+<div class="chip-btns" id="chip-btns">
+<button class="chip-btn" type="button" data-bet="10">10</button>
+<button class="chip-btn" type="button" data-bet="50">50</button>
+<button class="chip-btn selected" type="button" data-bet="100">100</button>
+<button class="chip-btn" type="button" data-bet="200">200</button>
+<button class="chip-btn" type="button" data-bet="500">500</button>
+</div>
+<div class="bet-stepper">
+<button class="step-btn" type="button" id="bet-minus">−10</button>
+<button class="step-btn" type="button" id="bet-plus">＋10</button>
+<button class="step-btn" type="button" id="bet-max">MAX</button>
+</div>
+<div class="action-row">
+<button class="action-btn btn-deal" id="btn-deal" type="button">カードを配る（BET）</button>
+</div>
+<div class="sub-row">
+<button class="ghost-btn" id="btn-refill" type="button" style="display:none">チップが足りない… 1,000にリセット</button>
+<button class="ghost-btn" id="btn-finish" type="button">おわる（結果画面へ）</button>
+</div>
+</div>
+
+<!-- playing -->
+<div id="play-panel" style="display:none">
+<div class="action-row" style="margin-top:0">
+<button class="action-btn btn-hit" id="btn-hit" type="button">HIT</button>
+<button class="action-btn btn-stand" id="btn-stand" type="button">STAND</button>
+<button class="action-btn btn-split" id="btn-split" type="button" style="display:none">SPLIT</button>
+</div>
+</div>
+
+<!-- round result -->
+<div class="result-panel" id="round-result">
+<div class="result-head">
+<p class="result-title" id="round-result-title"></p>
+<span class="result-delta" id="round-result-delta"></span>
+</div>
+<div class="action-row">
+<button class="action-btn btn-deal" id="btn-next" type="button">次のラウンドへ</button>
+</div>
+<div class="sub-row">
+<button class="ghost-btn" id="btn-finish2" type="button">おわる（結果画面へ）</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== END ===== -->
+<section class="screen" id="screen-end">
+<div class="result-panel show" style="margin-top:6px">
+<p class="result-title">おつかれさま！</p>
+<p class="result-detail" id="end-detail"></p>
+<p class="stats-line" id="end-stats"></p>
+<div class="share-row">
+<a class="share-btn share-x" id="btn-share-x" href="#" target="_blank" rel="noopener">𝕏 でシェア</a>
+<a class="share-btn share-line" id="btn-share-line" href="#" target="_blank" rel="noopener">LINEで送る</a>
+</div>
+<a class="yt-banner" href="https://youtube.com/@1st-penguin1111?si=Bm9aeerJJKuCQP9f" target="_blank" rel="noopener">
+<img src="assets/yt.jpg" alt="ファーストペンギンのYouTubeチャンネル" />
+<span class="yt-caption">▶ ファーストペンギンのYouTubeはこちら</span>
+</a>
+<div class="sub-row">
+<a class="ghost-btn" href="../casino-resort-map/" onclick="try{localStorage.setItem('fasupen_casino_goto',JSON.stringify({to:'floor',ts:Date.now()}))}catch(e){}">カジノに戻る</a>
+</div>
+</div>
+</section>
+</div>
+
+<div id="chip-overlay" aria-hidden="true"></div>
+
+<dialog id="rules-dialog">
+<h2>ブラックジャック ルール</h2>
+<p>プレイヤーとディーラーの1対1。トランプ52枚（ジョーカーなし）を使い、ラウンドごとに全部のカードを山札に戻してシャッフルします。</p>
+<table>
+<tr><th>カード</th><th>点数</th></tr>
+<tr><td>A</td><td>1 または 11（有利な方で自動計算）</td></tr>
+<tr><td>2〜10</td><td>数字どおり</td></tr>
+<tr><td>J・Q・K</td><td>10</td></tr>
+</table>
+<p><b>HIT</b>：1枚追加。21を超えるとバーストで負け。<br />
+<b>STAND</b>：追加せず勝負。<br />
+<b>SPLIT</b>：最初の2枚が同じランクのときだけ使えます。2つの手札に分け、それぞれに1枚ずつ追加配布。追加ベットは元のベットと同額、1ラウンド1回まで。勝敗・払い戻しは手札ごとに判定します。<br />
+ディーラーは、プレイヤーの行動が終わってから伏せカードを公開し、16以下はHIT、17以上はSTANDします。</p>
+<table>
+<tr><th>結果</th><th>払い戻し</th></tr>
+<tr><td>通常の勝ち</td><td>賭け金 ＋ 同額の勝ち分</td></tr>
+<tr><td>ブラックジャック（最初の2枚で21）</td><td>賭け金 ＋ 1.5倍の勝ち分</td></tr>
+<tr><td>引き分け</td><td>賭け金が戻ります</td></tr>
+<tr><td>負け・バースト</td><td>なし</td></tr>
+</table>
+<p>※ HITやSPLITのあとに21になっても、ブラックジャックにはならず通常の21として扱います。プレイヤーとディーラーが両方ブラックジャックのときは引き分けです。ベット額は10〜500チップ（単品版の仮設定）です。</p>
+<button class="big-btn" id="btn-rules-close" type="button" style="margin-top:8px">とじる</button>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var GAME_ID = 'blackjack';
+var SHARE_URL = 'https://1st-penguin1111.github.io/first-penguin-games/games.html';
+var MIN_BET = 10, MAX_BET = 500, START_CHIPS = 1000;
+
+/* ---------- records (fpg_records_v1) ---------- */
+function loadRecords(){ try { return JSON.parse(localStorage.getItem('fpg_records_v1') || '{}');} catch(e){ return {};}}
+function renderRecordBox(){
+var r = loadRecords()[GAME_ID];
+var box = document.getElementById('record-box');
+if (r && r.plays > 0) {
+box.innerHTML = 'あなたの記録：最高 <b>' + (r.best!= null? r.best.toLocaleString(): '―') + ' チップ</b> ／ ' + r.plays + ' ラウンド' + (r.cleared? ' ／ ✓ブラックジャック達成': '');
+} else {
+box.textContent = 'あなたの記録：記録なし';
+}
+}
+function saveRecord(balance, gotBJ){
+var all = loadRecords();
+var r = all[GAME_ID] || { plays:0, best:null, cleared:false};
+r.plays += 1;
+if (r.best == null || balance > r.best) r.best = balance;
+if (gotBJ) r.cleared = true;
+all[GAME_ID] = r;
+try { localStorage.setItem('fpg_records_v1', JSON.stringify(all));} catch(e){}
+}
+
+/* ---------- audio (WebAudio BGM + SE) ---------- */
+var audioCtx = null, bgmTimer = null, muted = false, bgmStep = 0;
+function ensureAudio(){
+if (!audioCtx) {
+try { audioCtx = new (window.AudioContext || window.webkitAudioContext)();} catch(e){ audioCtx = null;}
+}
+if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+return audioCtx;
+}
+function tone(freq, t, dur, type, vol, when){
+if (!audioCtx || muted) return;
+var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+o.type = type || 'sine'; o.frequency.value = freq;
+var start = audioCtx.currentTime + (when || 0);
+g.gain.setValueAtTime(0.0001, start);
+g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+o.connect(g); g.connect(audioCtx.destination);
+o.start(start); o.stop(start + dur + 0.05);
+}
+// mellow casino lounge loop: Am7 - Fmaj7 - Cmaj7 - G6
+var CHORDS = [
+[220.00, 261.63, 329.63, 392.00],
+[174.61, 220.00, 261.63, 329.63],
+[130.81, 196.00, 261.63, 329.63],
+[196.00, 246.94, 293.66, 392.00]
+];
+function bgmTick(){
+if (!audioCtx || muted) return;
+var chord = CHORDS[bgmStep % CHORDS.length];
+for (var i = 0; i < chord.length; i++) tone(chord[i], 0, 1.9, 'triangle', 0.028, i * 0.03);
+tone(chord[0] / 2, 0, 1.9, 'sine', 0.05, 0);
+bgmStep++;
+}
+function startBGM(){
+if (!ensureAudio() || bgmTimer) return;
+bgmTick();
+bgmTimer = setInterval(bgmTick, 2000);
+}
+function seDeal(){ tone(660, 0, 0.07, 'square', 0.03, 0); tone(880, 0, 0.06, 'square', 0.025, 0.05);}
+function seFlip(){
+if (!audioCtx || muted) return;
+var o = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+o.type = 'sawtooth'; o.frequency.setValueAtTime(160, audioCtx.currentTime);
+o.frequency.exponentialRampToValueAtTime(720, audioCtx.currentTime + 0.5);
+f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1.2;
+g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.1);
+g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+o.start(); o.stop(audioCtx.currentTime + 0.65);
+tone(1180, 0, 0.09, 'triangle', 0.05, 0.55);
+}
+function seChip(){ tone(1250, 0, 0.05, 'square', 0.04, 0); tone(1560, 0, 0.07, 'square', 0.04, 0.06);}
+function seWin(){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f,i){ tone(f, 0, 0.22, 'triangle', 0.07, i * 0.09);});}
+function seBJ(){ [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0].forEach(function(f,i){ tone(f, 0, 0.3, 'triangle', 0.08, i * 0.08);});}
+function seLose(){ [392.0, 349.23, 293.66].forEach(function(f,i){ tone(f, 0, 0.25, 'triangle', 0.05, i * 0.12);});}
+function sePush(){ tone(440, 0, 0.18, 'triangle', 0.05, 0); tone(440, 0, 0.18, 'triangle', 0.05, 0.22);}
+
+var btnMute = document.getElementById('btn-mute');
+btnMute.addEventListener('click', function(){
+muted =!muted;
+btnMute.setAttribute('aria-pressed', muted? 'true': 'false');
+btnMute.textContent = muted? '♪̸': '♪';
+if (!muted) startBGM();
+});
+
+/* ---------- cards ---------- */
+var SUITS = ['♠','♥','♦','♣'];
+var RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function buildDeck(){
+var deck = [];
+for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) deck.push({ suit: SUITS[s], rank: RANKS[r], red: (s === 1 || s === 2)});
+for (var i = deck.length - 1; i > 0; i--) {
+var j = Math.floor(Math.random() * (i + 1));
+var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+}
+return deck;
+}
+function cardPoints(card){ if (card.rank === 'A') return 11; if (card.rank === 'K' || card.rank === 'Q' || card.rank === 'J') return 10; return parseInt(card.rank, 10);}
+function handValue(cards){
+var total = 0, aces = 0;
+for (var i = 0; i < cards.length; i++) { total += cardPoints(cards[i]); if (cards[i].rank === 'A') aces++;}
+while (total > 21 && aces > 0) { total -= 10; aces--;}
+return total;
+}
+function isSoft(cards){
+var total = 0, aces = 0;
+for (var i = 0; i < cards.length; i++) { total += cardPoints(cards[i]); if (cards[i].rank === 'A') aces++;}
+var used = 0;
+while (total > 21 && used < aces) { total -= 10; used++;}
+return used < aces; // an ace still counted as 11
+}
+function cardEl(card, faceDown, flip){
+var d = document.createElement('div');
+d.className = 'pcard' + (faceDown? ' back': (card.red? ' red': '')) + (flip? ' flip-in': '');
+if (!faceDown) {
+d.innerHTML = '<span class="corner">' + card.rank + '<small>' + card.suit + '</small></span>' +
+'<span class="pip">' + card.suit + '</span>' +
+'<span class="corner-br">' + card.rank + '<small>' + card.suit + '</small></span>';
+}
+d.setAttribute('role','img');
+d.setAttribute('aria-label', faceDown? '伏せカード': card.suit + 'の' + card.rank);
+return d;
+}
+/* hole card wrapped in a slow 3D flip: back face -> front face */
+function flipCardEl(card){
+var wrap = document.createElement('div');
+wrap.className = 'flip-wrap';
+wrap.id = 'hole-flip';
+var inner = document.createElement('div');
+inner.className = 'flip-inner';
+var back = cardEl(card, true, false);
+back.classList.add('flip-face');
+back.style.animation = 'none';
+var front = cardEl(card, false, false);
+front.classList.add('flip-face', 'front');
+front.style.animation = 'none';
+inner.appendChild(back);
+inner.appendChild(front);
+wrap.appendChild(inner);
+wrap.setAttribute('role','img');
+wrap.setAttribute('aria-label', '伏せカードを公開中');
+return wrap;
+}
+
+/* ---------- state ---------- */
+var chips = START_CHIPS;
+var bet = 100;
+var deck = [];
+var dealerHand = [];
+var hands = []; // [{cards:[], bet:n, done:bool, result:null|{kind,label,credit}}]
+var activeHand = 0;
+var splitUsed = false;
+var phase = 'betting'; // betting | playing | dealer | settled
+var session = { rounds:0, wins:0, bj:0, best:START_CHIPS};
+var flipping = false;   // hole-card flip in progress
+var flipSkip = null;    // tap-to-skip resolver while flipping
+
+var el = function(id){ return document.getElementById(id);};
+var balanceEl = el('chip-balance'), msgEl = el('message-bar');
+
+/* ---------- chip motion system ---------- */
+var chipAnimating = false; // true while chips are flying: blocks game input
+var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function chipValues(amount){
+var vals = [], rest = amount;
+while (rest >= 50) { vals.push(50); rest -= 50;}
+while (rest >= 10) { vals.push(10); rest -= 10;}
+return vals; // bottom -> top
+}
+function stackChipEl(value, kind){
+var c = document.createElement('div');
+c.className = 'stack-chip ' + (kind === 'win'? 'den-win': (value >= 50? 'den-50': 'den-10'));
+c.textContent = kind === 'win'? value: value;
+return c;
+}
+function paintStack(stackEl, amount, kind){
+if (!stackEl) return;
+stackEl.innerHTML = '';
+var vals = chipValues(amount);
+stackEl.style.height = (46 + Math.max(0, vals.length - 1) * 6) + 'px';
+vals.forEach(function(v, i){
+var c = stackChipEl(v, kind);
+c.style.bottom = (i * 6) + 'px';
+c.style.left = (1 + ((i * 7) % 3) - 1) + 'px';
+c.style.zIndex = i + 1;
+stackEl.appendChild(c);
+});
+}
+function appendStackChips(stackEl, amount){
+if (!stackEl) return;
+var base = stackEl.children.length;
+var vals = chipValues(amount);
+vals.forEach(function(v, i){
+var c = stackChipEl(v, 'win');
+var idx = base + i;
+c.style.bottom = (idx * 6) + 'px';
+c.style.left = (1 + ((idx * 7) % 3) - 1) + 'px';
+c.style.zIndex = idx + 1;
+c.classList.add('pop');
+stackEl.appendChild(c);
+});
+stackEl.style.height = (46 + Math.max(0, stackEl.children.length - 1) * 6) + 'px';
+}
+function centerOf(node){
+if (!node) return null;
+var r = node.getBoundingClientRect();
+if (!r.width && !r.height) return null;
+return { x: r.left + r.width / 2, y: r.top + r.height / 2};
+}
+function walletPoint(){ return centerOf(document.querySelector('.chip-wallet'));}
+function dealerPoint(){
+var p = centerOf(el('dealer-cards'));
+if (p) return p;
+var t = document.querySelector('.table');
+return t? centerOf(t): null;
+}
+function stackPoint(idx){
+var s = document.querySelector('.bet-stack[data-hand="' + idx + '"]');
+return s? centerOf(s): null;
+}
+/* Fly `amount` worth of chips from point A to point B with an arcing,
+   staggered, slightly bouncing motion. Resolves when all chips land. */
+function flyChips(fromPt, toPt, amount, kind){
+return new Promise(function(resolve){
+if (!fromPt || !toPt || amount <= 0) { resolve(); return;}
+var vals = chipValues(amount);
+if (!vals.length) { resolve(); return;}
+var overlay = el('chip-overlay');
+var dur = reducedMotion? 90: 640;
+var pending = vals.length;
+vals.forEach(function(v, i){
+var chip = document.createElement('div');
+chip.className = 'anim-chip ' + (kind === 'win'? 'den-win': (v >= 50? 'den-50': 'den-10'));
+chip.textContent = v;
+var jx = ((i * 13) % 9) - 4, jy = ((i * 7) % 5) - 2;
+var sx = fromPt.x - 23 + jx, sy = fromPt.y - 23 + jy;
+var ex = toPt.x - 23 + jx * 0.5, ey = toPt.y - 23 - i * 6;
+chip.style.left = '0px'; chip.style.top = '0px';
+chip.style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
+overlay.appendChild(chip);
+var mx = (sx + ex) / 2, my = Math.min(sy, ey) - 56 - (i % 3) * 10;
+var anim;
+try {
+anim = chip.animate([
+{ transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(0deg) scale(1)', opacity: 1},
+{ transform: 'translate(' + mx + 'px,' + my + 'px) rotate(' + (jx * 3) + 'deg) scale(1.06)', opacity: 1, offset: 0.55},
+{ transform: 'translate(' + ex + 'px,' + (ey + 7) + 'px) rotate(' + (jx * 4) + 'deg) scale(1)', opacity: 1, offset: 0.86},
+{ transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(' + (jx * 4) + 'deg) scale(1)', opacity: 1}
+], { duration: dur, delay: reducedMotion? 0: i * 75, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'forwards'});
+} catch(e) { anim = null;}
+var done = function(){
+if (chip.parentNode) chip.parentNode.removeChild(chip);
+seChip();
+if (--pending <= 0) resolve();
+};
+if (anim && anim.finished) anim.finished.then(done).catch(done);
+else if (anim) anim.onfinish = done;
+else setTimeout(done, 30);
+});
+});
+}
+function bumpWallet(){
+var w = document.querySelector('.chip-wallet');
+if (!w || reducedMotion) return;
+w.classList.remove('bump');
+void w.offsetWidth;
+w.classList.add('bump');
+}
+function renderBetPreview(pop){
+var spot = el('bet-spot');
+if (!spot) return;
+var show = phase === 'betting' && !hands.length;
+spot.classList.toggle('show', show);
+if (!show) return;
+var stack = el('bet-spot-stack');
+paintStack(stack, bet);
+if (pop && stack.lastChild) stack.lastChild.classList.add('pop');
+}
+
+function fmt(n){ return n.toLocaleString();}
+function renderBalance(){ balanceEl.textContent = fmt(chips);}
+function setMsg(html){ msgEl.style.display = ''; msgEl.innerHTML = html;}
+
+function showScreen(id){
+['screen-start','screen-game','screen-end'].forEach(function(s){ el(s).classList.toggle('active', s === id);});
+window.scrollTo(0, 0);
+}
+
+/* ---------- rendering ---------- */
+function burstOverlayEl(){
+var o = document.createElement('div');
+o.className = 'burst-overlay';
+o.setAttribute('aria-hidden','true');
+o.innerHTML = '<span>BURST</span>';
+return o;
+}
+function renderDealer(reveal, useFlip){
+var row = el('dealer-cards');
+row.innerHTML = '';
+dealerHand.forEach(function(card, i){
+if (useFlip && i === 1) { row.appendChild(flipCardEl(card)); return;}
+var down =!reveal && i === 1;
+row.appendChild(cardEl(card, down, false));
+});
+if (useFlip) {
+var hint = document.createElement('span');
+hint.className = 'flip-hint';
+hint.textContent = 'タップでスキップ';
+row.appendChild(hint);
+}
+var total = el('dealer-total');
+if (!dealerHand.length) { total.className = 'side-total'; total.innerHTML = '<span class="side-total-num">？</span>'; return;}
+if (reveal) {
+var v = handValue(dealerHand);
+var isBJ = dealerHand.length === 2 && v === 21;
+total.className = 'side-total' + (isBJ? ' bj': '');
+total.innerHTML = '<span class="side-total-num">' + v + '</span>' + (isBJ? '<span class="side-total-sub">BLACKJACK</span>': '');
+if (v > 21) row.appendChild(burstOverlayEl());
+} else {
+total.className = 'side-total';
+total.innerHTML = '<span class="side-total-num">' + cardPoints(dealerHand[0]) + '</span><span class="side-total-sub">＋ ？</span>';
+}
+}
+function renderHands(){
+var wrap = el('player-hands');
+wrap.innerHTML = '';
+hands.forEach(function(hand, idx){
+var block = document.createElement('div');
+block.className = 'hand-block' + ((phase === 'playing' && idx === activeHand)? ' active-hand': '');
+var label = document.createElement('div');
+label.className = 'seat-label';
+var v = handValue(hand.cards);
+var isBJ =!splitUsed && hands.length === 1 && hand.cards.length === 2 && v === 21;
+label.innerHTML = '<span>' + (hands.length > 1? 'あなたの手札 ' + (idx + 1): 'あなた') + '（ベット ' + fmt(hand.bet) + '）</span>';
+block.appendChild(label);
+var main = document.createElement('div');
+main.className = 'hand-main';
+var row = document.createElement('div');
+row.className = 'cards-row';
+hand.cards.forEach(function(c){ row.appendChild(cardEl(c, false, false));});
+if (v > 21) row.appendChild(burstOverlayEl());
+main.appendChild(row);
+var side = document.createElement('div');
+side.className = 'hand-side';
+var total = document.createElement('div');
+total.className = 'side-total' + (isBJ? ' bj': '');
+total.innerHTML = '<span class="side-total-num">' + v + '</span>' +
+(isBJ? '<span class="side-total-sub">BLACKJACK</span>': (isSoft(hand.cards) && v!== 21? '<span class="side-total-sub">ソフト</span>': ''));
+side.appendChild(total);
+var stackWrap = document.createElement('div');
+stackWrap.className = 'bet-stack-wrap';
+var stack = document.createElement('div');
+stack.className = 'chip-stack bet-stack';
+stack.setAttribute('data-hand', idx);
+paintStack(stack, hand.bet);
+stackWrap.appendChild(stack);
+var cap = document.createElement('div');
+cap.className = 'bet-stack-cap';
+cap.textContent = 'BET ' + fmt(hand.bet);
+stackWrap.appendChild(cap);
+side.appendChild(stackWrap);
+main.appendChild(side);
+block.appendChild(main);
+wrap.appendChild(block);
+});
+}
+function renderAll(reveal, useFlip){ renderDealer(reveal, useFlip); renderHands(); renderBalance();}
+
+/* ---------- betting UI ---------- */
+var chipBtns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+function setBet(n){
+var prev = bet;
+bet = Math.max(MIN_BET, Math.min(MAX_BET, Math.min(n, Math.max(chips, MIN_BET))));
+el('bet-amount').textContent = fmt(bet);
+chipBtns.forEach(function(b){ b.classList.toggle('selected', parseInt(b.getAttribute('data-bet'), 10) === bet);});
+el('btn-deal').disabled = chips < MIN_BET || chipAnimating;
+el('btn-refill').style.display = chips < MIN_BET? '': 'none';
+renderBetPreview(bet !== prev);
+}
+chipBtns.forEach(function(b){
+b.addEventListener('click', function(){ ensureAudio(); seChip(); setBet(parseInt(b.getAttribute('data-bet'), 10));});
+});
+el('bet-minus').addEventListener('click', function(){ setBet(bet - 10);});
+el('bet-plus').addEventListener('click', function(){ setBet(bet + 10);});
+el('bet-max').addEventListener('click', function(){ setBet(Math.min(MAX_BET, chips));});
+el('btn-refill').addEventListener('click', function(){
+chips = START_CHIPS; renderBalance(); setBet(100);
+setMsg('チップを <strong>1,000</strong> にリセットしたよ。また遊ぼう！');
+});
+
+function showBetPanel(){
+el('bet-panel').style.display = '';
+el('play-panel').style.display = 'none';
+el('round-result').classList.remove('show');
+}
+function showPlayPanel(){
+el('bet-panel').style.display = 'none';
+el('play-panel').style.display = '';
+el('round-result').classList.remove('show');
+updateActionButtons();
+}
+function canSplit(){
+if (phase!== 'playing' || splitUsed || hands.length!== 1) return false;
+var hand = hands[0];
+if (hand.cards.length!== 2) return false;
+return hand.cards[0].rank === hand.cards[1].rank && chips >= hand.bet;
+}
+function updateActionButtons(){
+el('btn-split').style.display = canSplit()? '': 'none';
+}
+
+/* ---------- game flow ---------- */
+function startRound(){
+if (chipAnimating) return;
+if (chips < MIN_BET) { setMsg('チップが足りないよ。下のボタンでリセットしてね。'); return;}
+if (bet > chips) setBet(chips);
+ensureAudio(); startBGM();
+var betAmt = bet;
+var fromPt = walletPoint(); // capture before the layout changes
+chips -= betAmt;
+deck = buildDeck();
+dealerHand = [deck.pop(), deck.pop()];
+hands = [{ cards: [deck.pop(), deck.pop()], bet: betAmt, done: false, result: null}];
+activeHand = 0; splitUsed = false; phase = 'playing';
+renderAll(false);
+renderBetPreview(false);
+showPlayPanel();
+setPlayButtonsEnabled(false);
+seDeal();
+setMsg('チップをベット中…');
+var stackEl = document.querySelector('.bet-stack[data-hand="0"]');
+if (stackEl) stackEl.style.visibility = 'hidden';
+chipAnimating = true;
+flyChips(fromPt, stackPoint(0), betAmt).then(function(){
+if (stackEl) { stackEl.style.visibility = ''; if (stackEl.lastChild) stackEl.lastChild.classList.add('pop');}
+chipAnimating = false;
+setPlayButtonsEnabled(true);
+updateActionButtons();
+var v = handValue(hands[0].cards);
+if (v === 21) {
+setMsg('<strong>ブラックジャック！</strong> そのまま勝負します…');
+hands[0].done = true;
+setTimeout(dealerTurn, 900);
+} else if (canSplit()) {
+setMsg('ペアだ！ <strong>SPLIT</strong> もできるよ。HIT か STAND を選んでね。');
+} else {
+setMsg('あなたは <strong>' + v + '</strong>。HIT か STAND を選んでね。');
+}
+});
+}
+function setPlayButtonsEnabled(on){
+['btn-hit','btn-stand','btn-split'].forEach(function(id){
+var b = el(id);
+if (b) b.disabled =!on;
+});
+}
+
+function currentHand(){ return hands[activeHand];}
+
+function advanceHand(){
+// move to next unfinished hand, or dealer turn
+for (var i = activeHand + 1; i < hands.length; i++) {
+if (!hands[i].done) {
+activeHand = i;
+renderAll(false); updateActionButtons();
+var v = handValue(hands[i].cards);
+if (v === 21) {
+hands[i].done = true;
+setMsg('手札' + (i + 1) + 'は <strong>21</strong>！ そのまま勝負します。');
+setTimeout(advanceHand, 800);
+} else {
+setMsg('手札' + (i + 1) + '： <strong>' + v + '</strong>。HIT か STAND を選んでね。');
+}
+return;
+}
+}
+dealerTurn();
+}
+
+function doHit(){
+if (phase!== 'playing' || chipAnimating) return;
+ensureAudio(); seDeal();
+var hand = currentHand();
+hand.cards.push(deck.pop());
+var v = handValue(hand.cards);
+renderAll(false); updateActionButtons();
+if (v > 21) {
+hand.done = true;
+setMsg('手札' + (hands.length > 1? (activeHand + 1): '') + 'は <strong>' + v + '</strong>… バースト！');
+setTimeout(advanceHand, 850);
+} else if (v === 21) {
+hand.done = true;
+setMsg('<strong>21！</strong> そのまま勝負します。');
+setTimeout(advanceHand, 850);
+} else {
+setMsg('あなたは <strong>' + v + '</strong>。HIT か STAND を選んでね。');
+}
+}
+
+function doStand(){
+if (phase!== 'playing' || chipAnimating) return;
+currentHand().done = true;
+advanceHand();
+}
+
+function doSplit(){
+if (!canSplit() || chipAnimating) return;
+ensureAudio(); seDeal();
+var hand = hands[0];
+var addBet = hand.bet;
+var fromPt = walletPoint(); // capture before re-render
+chips -= addBet; // 追加ベット = 元のベットと同額
+splitUsed = true;
+var c1 = hand.cards[0], c2 = hand.cards[1];
+hands = [
+{ cards: [c1, deck.pop()], bet: hand.bet, done: false, result: null},
+{ cards: [c2, deck.pop()], bet: hand.bet, done: false, result: null}
+];
+activeHand = 0;
+renderAll(false); updateActionButtons(); renderBalance();
+setPlayButtonsEnabled(false);
+setMsg('<strong>SPLIT！</strong> 手札2へチップを追加中…');
+var stackEl = document.querySelector('.bet-stack[data-hand="1"]');
+if (stackEl) stackEl.style.visibility = 'hidden';
+chipAnimating = true;
+flyChips(fromPt, stackPoint(1), addBet).then(function(){
+if (stackEl) { stackEl.style.visibility = ''; if (stackEl.lastChild) stackEl.lastChild.classList.add('pop');}
+chipAnimating = false;
+setPlayButtonsEnabled(true);
+updateActionButtons();
+var v = handValue(hands[0].cards);
+setMsg('<strong>SPLIT！</strong> 2つの手札で勝負。手札1は <strong>' + v + '</strong>。');
+if (v === 21) {
+hands[0].done = true;
+setTimeout(advanceHand, 900);
+}
+});
+}
+
+function dealerTurn(){
+phase = 'dealer';
+el('play-panel').style.display = 'none';
+var anyAlive = hands.some(function(h){ return handValue(h.cards) <= 21;});
+// --- slow 3D flip of the hole card (the reveal climax; tap the table to skip) ---
+flipping = true;
+ensureAudio(); seFlip();
+renderAll(false, true);
+setMsg('ディーラーの伏せカードを<strong>公開</strong>…');
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var wait = reduced? 60: 920; // flip animation itself runs .85s
+var finished = false;
+var timer = setTimeout(finish, wait);
+flipSkip = finish;
+function finish(){
+if (finished) return;
+finished = true;
+clearTimeout(timer);
+flipSkip = null;
+flipping = false;
+renderAll(true); // fully revealed — dealer BJ is judged here
+var dv = handValue(dealerHand);
+var dealerBJ = dealerHand.length === 2 && dv === 21;
+if (!anyAlive) { settle(dealerBJ); return;}
+if (dealerBJ) { setMsg('ディーラーの伏せカードは… <strong>ブラックジャック！</strong>'); setTimeout(function(){ settle(true);}, 900); return;}
+setMsg('ディーラーは <strong>' + dv + '</strong>。');
+setTimeout(dealerStep, 750);
+}
+}
+function dealerStep(){
+var dv = handValue(dealerHand);
+if (dv <= 16) {
+seDeal();
+dealerHand.push(deck.pop());
+renderAll(true);
+var nv = handValue(dealerHand);
+setMsg(nv > 21? 'ディーラーは <strong>' + nv + '</strong>… バースト！': 'ディーラーは <strong>' + nv + '</strong>。');
+setTimeout(dealerStep, 750);
+} else {
+settle(false);
+}
+}
+
+function settle(dealerBJ){
+phase = 'settled';
+var dv = handValue(dealerHand);
+var dealerBust = dv > 21;
+var totalCredit = 0, totalBet = 0;
+var gotBJ = false, anyWin = false, allLose = true;
+var credits = [];
+
+hands.forEach(function(hand, idx){
+totalBet += hand.bet;
+var v = handValue(hand.cards);
+var playerBJ =!splitUsed && hands.length === 1 && hand.cards.length === 2 && v === 21;
+var credit = 0, kind, label;
+if (v > 21) {
+kind = 'lose'; label = 'バースト…';
+} else if (playerBJ && dealerBJ) {
+credit = hand.bet; kind = 'push'; label = '両方BJ・引き分け';
+} else if (playerBJ) {
+credit = Math.floor(hand.bet * 2.5); kind = 'win'; label = 'ブラックジャック！'; gotBJ = true;
+} else if (dealerBJ) {
+kind = 'lose'; label = 'ディーラーのBJ…';
+} else if (dealerBust) {
+credit = hand.bet * 2; kind = 'win'; label = 'ディーラーがバースト！勝ち';
+} else if (v > dv) {
+credit = hand.bet * 2; kind = 'win'; label = '勝ち！';
+} else if (v < dv) {
+kind = 'lose'; label = '負け…';
+} else {
+credit = hand.bet; kind = 'push'; label = '引き分け';
+}
+if (credit > hand.bet) anyWin = true;
+if (credit > 0) allLose = false;
+totalCredit += credit;
+credits.push(credit);
+hand.result = { kind: kind === 'win'? 'win': (kind === 'push'? 'push': 'lose'), label: label};
+});
+
+var netTotal = totalCredit - totalBet;
+var title;
+if (gotBJ) { title = '🎉 ブラックジャック！'; seBJ();}
+else if (netTotal > 0) { title = '✨ 勝ち！'; seWin();}
+else if (netTotal < 0) { title = '💦 負け…'; seLose();}
+else { title = '🤝 引き分け'; sePush();}
+
+/* Render the final table WITHOUT crediting the balance yet: the balance
+   only moves when the payout chips physically arrive at the wallet. */
+renderAll(true);
+el('bet-panel').style.display = 'none';
+el('play-panel').style.display = 'none';
+setMsg(title + '　チップを精算中…');
+
+/* ---- payout chip motion, per hand (runs in parallel across hands) ---- */
+chipAnimating = true;
+var jobs = hands.map(function(hand, idx){
+var stackEl = document.querySelector('.bet-stack[data-hand="' + idx + '"]');
+var fromPt = stackPoint(idx);
+var credit = credits[idx];
+var kind = hand.result.kind;
+if (kind === 'lose') {
+// dealer collects the bet stack
+if (stackEl) stackEl.style.visibility = 'hidden';
+return flyChips(fromPt, dealerPoint(), hand.bet);
+}
+if (kind === 'push') {
+// bet stack slides back to the player
+if (stackEl) stackEl.style.visibility = 'hidden';
+return flyChips(fromPt, walletPoint(), hand.bet).then(function(){ bumpWallet();});
+}
+// win: winnings fly in from the dealer and land on the stack first,
+// then the whole pile (bet + winnings) slides back to the player.
+var winnings = credit - hand.bet;
+return flyChips(dealerPoint(), fromPt, winnings, 'win').then(function(){
+appendStackChips(stackEl, winnings);
+return new Promise(function(res){ setTimeout(res, reducedMotion? 20: 260);});
+}).then(function(){
+if (stackEl) stackEl.style.visibility = 'hidden';
+return flyChips(fromPt, walletPoint(), credit, 'win');
+}).then(function(){ bumpWallet();});
+});
+
+Promise.all(jobs).then(function(){
+chipAnimating = false;
+chips += totalCredit;
+session.rounds++;
+if (anyWin) session.wins++;
+if (gotBJ) session.bj++;
+if (chips > session.best) session.best = chips;
+saveRecord(chips, gotBJ);
+renderBalance();
+
+msgEl.style.display = 'none';
+
+el('round-result-title').textContent = title;
+var deltaEl = el('round-result-delta');
+deltaEl.textContent = (netTotal > 0? '+' + fmt(netTotal): netTotal < 0? fmt(netTotal): '±0') + 'コイン';
+deltaEl.className = 'result-delta ' + (netTotal > 0? 'plus': netTotal < 0? 'minus': 'zero');
+el('round-result').classList.add('show');
+});
+}
+
+/* ---------- wiring ---------- */
+/* tap the table during the hole-card flip to skip it */
+document.querySelector('.table').addEventListener('click', function(){
+if (flipping && flipSkip) flipSkip();
+});
+el('btn-start').addEventListener('click', function(){
+if (chipAnimating) return;
+ensureAudio(); startBGM();
+showScreen('screen-game');
+showBetPanel();
+dealerHand = []; hands = [];
+phase = 'betting';
+renderBalance(); setBet(100);
+el('dealer-cards').innerHTML = ''; el('player-hands').innerHTML = '';
+el('dealer-total').className = 'side-total';
+el('dealer-total').innerHTML = '<span class="side-total-num">？</span>';
+setMsg('ベット額を決めて <strong>「カードを配る」</strong> を押してね！');
+});
+el('btn-deal').addEventListener('click', startRound);
+el('btn-hit').addEventListener('click', doHit);
+el('btn-stand').addEventListener('click', doStand);
+el('btn-split').addEventListener('click', doSplit);
+el('btn-next').addEventListener('click', function(){
+if (chipAnimating) return;
+if (chips < MIN_BET) { chips = START_CHIPS;}
+dealerHand = []; hands = [];
+el('dealer-cards').innerHTML = ''; el('player-hands').innerHTML = '';
+el('dealer-total').className = 'side-total';
+el('dealer-total').innerHTML = '<span class="side-total-num">？</span>';
+phase = 'betting';
+showBetPanel(); renderBalance(); setBet(Math.min(bet, Math.max(chips, MIN_BET)));
+setMsg('ベット額を決めて <strong>「カードを配る」</strong> を押してね！');
+});
+
+function finishGame(){
+if (chipAnimating) return;
+el('end-detail').textContent =
+'最終チップ：' + fmt(chips) + '（スタート 1,000）\n' +
+session.rounds + ' ラウンド遊んで、' + session.wins + ' 回勝ちました。' +
+(session.bj > 0? '\nブラックジャックは ' + session.bj + ' 回！すごい！': '');
+el('end-stats').innerHTML =
+'最高チップ <b>' + fmt(session.best) + '</b> ／ 勝利 <b>' + session.wins + '</b> 回 ／ BJ <b>' + session.bj + '</b> 回';
+refreshShareLinks();
+showScreen('screen-end');
+}
+el('btn-finish').addEventListener('click', finishGame);
+el('btn-finish2').addEventListener('click', finishGame);
+
+/* ---------- share ---------- */
+function buildShareText(){
+return 'ブラックジャック｜ファスペンカジノで遊んだよ！\n最終チップはでした🃏\nみんなもやってみてね！\n#ファーストペンギン #ファスゲー';
+}
+function refreshShareLinks(){
+var text = buildShareText();
+el('btn-share-x').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL);
+el('btn-share-line').href = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(text);
+}
+el('btn-share-x').addEventListener('click', refreshShareLinks);
+el('btn-share-line').addEventListener('click', refreshShareLinks);
+
+/* ---------- rules dialog ---------- */
+var dlg = el('rules-dialog');
+el('btn-rules').addEventListener('click', function(){ if (dlg.showModal) dlg.showModal();});
+el('btn-rules-close').addEventListener('click', function(){ dlg.close();});
+
+renderRecordBox();
+renderBalance();
+})();
+</script>
+</body>
+</html>
