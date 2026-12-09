@@ -120,6 +120,10 @@ header.top{margin-bottom:6px}
 .subrow{display:flex;gap:8px;margin-top:8px}
 .subbtn{flex:1;min-height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px}
 .subbtn.accent{background:linear-gradient(180deg,#ff7aa5,#e83e77);border-color:#ff9dbd}
+.subbtn:disabled{opacity:.45;filter:grayscale(.4)}
+/* カジノコイン（マップと共有する残高）への換算表示：1カジノコイン＝3スロットコイン、端数は持ち越し */
+#casinoBar{margin-top:8px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.03em}
+#casinoBar #casinoCoinVal{color:var(--gold);font-weight:900}
 
 /* ===== paytable ===== */
 .paytable{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -713,9 +717,7 @@ body.full-lock{overflow:hidden}
 
   <div id="msg">BET 3チップ固定。「ゲームスタート」でスタート！</div>
   <button id="spinBtn">SPIN</button>
-  <div class="subrow">
-    <button class="subbtn" id="endBtn">結果を見る</button>
-  </div>
+  <div id="casinoBar">カジノコイン <span id="casinoCoinVal">―</span> 枚<span id="casinoFrac"></span></div>
 
   <div class="paytable">
     <h3>払い出し表（1ゲーム 3チップ）</h3>
@@ -732,6 +734,9 @@ body.full-lock{overflow:hidden}
       <tr><td><img class="pt-sym" src="assets/sym-replay.webp" alt="リプレイ">リプレイ</td><td>無料でもう1回転</td></tr>
     </table>
     <p class="note">払い出しは、同一図柄が有効ライン（上段・中段・下段・斜め2本の全5ライン）のいずれかに3つ揃った場合のみ発生します。図柄が位置にあるだけでは払い出しません。チェリー系・スイカ系はメンバー図柄で、同じグループの別メンバーが並んでも成立しません。レア役（チェリー／スイカ）成立時は払い出しに加えてボーナス抽選も行われます。FEVER中は、累計獲得が上限（基本200枚）を超えると終了し、ストックや引き戻しゾーンへ進みます。上乗せが出ると、その分だけ終了の上限が増えます（上乗せ自体は払い出しではありません）。</p>
+  </div>
+  <div class="subrow">
+    <button class="subbtn" id="endBtn">結果を見る</button>
   </div>
 </div>
 
@@ -844,6 +849,8 @@ function newState(){
   jcLeft:0,jcHits:0,jcStockGiven:false};
 }
 var S=newState();
+/* FEVER終了直後の誤タップ防止ガード：この時刻まではSPIN／結果ボタンのタップを受け付けない */
+var feverGuardUntil=0;
 
 /* ================= 途中状態の自動保存と再開（localStorage） =================
    FEVER中など特殊状態の途中で閉じても続きから再開できるよう、安定した状態
@@ -928,6 +935,7 @@ function restoreResume(){
  base.chips=Math.max(0,base.chips);
  base.started=true; base.busy=false; base.over=false;
  S=base;
+ initSyncAnchor(); /* 再開時も換算アンカーと端数を引き継ぐ */
  /* JACKPOT CHANCE背景と点灯した星を復元する */
  if(S.jcLeft>0&&typeof jcBgRestore==="function")jcBgRestore((typeof data.jcLit==="number")?data.jcLit:(S.jcHits||0));
  else if(typeof jcBgHide==="function")jcBgHide();
@@ -945,10 +953,80 @@ function discardResume(){
  try{ jcBgHide(); }catch(e){}
  try{ jcLit=0; }catch(e){}
  S=newState();
+ initSyncAnchor();
  var rm=$("rushMembers"); if(rm)rm.innerHTML="";
  renderReels(buildGrid(null,0).grid);
  setMsg("BET 3チップ固定。「ゲームスタート」でスタート！");
  updateHUD();
+}
+
+/* ================= カジノコイン（マップ共有残高）への反映 =================
+   換算レート：1カジノコイン ＝ 3スロットコイン。
+   スロット内の増減はスロットコイン建てで計算し、カジノコインへは差分を ÷3 で換算して反映する。
+   共有先はカジノリゾートマップと同じ保存（casino_resort_preview_v2 の coins）。
+   端数（3で割り切れないスロットコイン分）でコインが消えないよう、換算済みの位置（アンカー）を
+   保持し、端数はアンカーとの差として残して次回（次セッション含む）へ引き継ぐ。
+   救済チップ（無料の +50）はカジノコインを生まないよう、アンカーも一緒に進める */
+var CASINO_KEY="casino_resort_preview_v2";
+var SYNC_KEY="fasupen_slot_coinsync_v1";
+var syncAnchor=null; /* 換算済みのスロットコイン位置。null＝未初期化（このセッションではまだ同期しない） */
+var casinoSessionDelta=0; /* このセッションでカジノコインへ反映した合計 */
+function casinoDefaultState(){
+ return {coins:3000,bank:0,classIdx:0,area:"casino",prayedDay:"",cafeDay:"",cafeDone:{},cafeShifts:0,cafeEarned:0,owned:{},placed:{},tickets:0,orns:0,coinExchanged:0,treeClaimed:{},lastShopDay:""};
+}
+function loadCasinoState(){
+ try{
+   var raw=localStorage.getItem(CASINO_KEY);
+   if(raw){ var st=JSON.parse(raw); if(st&&typeof st.coins==="number")return st; }
+ }catch(e){}
+ return casinoDefaultState(); /* マップ未訪問でもマップ側の初期値（3000）と同じ土台から始める */
+}
+function saveCasinoState(st){
+ try{ localStorage.setItem(CASINO_KEY,JSON.stringify(st)); }catch(e){}
+}
+function loadSyncFrac(){
+ try{ var d=JSON.parse(localStorage.getItem(SYNC_KEY)||"null"); if(d&&typeof d.frac==="number"&&isFinite(d.frac))return d.frac; }catch(e){}
+ return 0;
+}
+function saveSyncFrac(){
+ try{ if(syncAnchor!==null)localStorage.setItem(SYNC_KEY,JSON.stringify({frac:S.chips-syncAnchor})); }catch(e){}
+}
+/* セッション開始（新規／リセット／再開）のたびに呼ぶ：現在のスロット残高を基準にアンカーを置き、
+   前回までの換算端数（frac）だけは引き継ぐ */
+function initSyncAnchor(){
+ var frac=loadSyncFrac();
+ syncAnchor=S.chips-frac;
+ casinoSessionDelta=0;
+ saveSyncFrac();
+ refreshCasinoBar();
+}
+function syncCasinoCoins(){
+ if(syncAnchor===null)return;
+ var diff=S.chips-syncAnchor;
+ var cc=Math.trunc(diff/3);
+ if(cc!==0){
+   var st=loadCasinoState();
+   var before=st.coins;
+   st.coins=Math.max(0,st.coins+cc);
+   saveCasinoState(st);
+   casinoSessionDelta+=(st.coins-before);
+   syncAnchor+=cc*3; /* 端数（diff−cc*3）はアンカーとの差として残り、次回へ持ち越される */
+ }
+ saveSyncFrac();
+ refreshCasinoBar();
+}
+function refreshCasinoBar(){
+ var el=$("casinoCoinVal"); if(!el)return;
+ var st=loadCasinoState();
+ el.textContent=st.coins.toLocaleString();
+ var fr=$("casinoFrac");
+ if(fr){
+   if(syncAnchor===null){ fr.textContent=""; }
+   else{
+     var frac=S.chips-syncAnchor;
+     fr.textContent=frac!==0?"（換算待ちの端数 "+frac+" スロットコインを持ち越し中）":"";
+   }
+ }
 }
 
 /* ================= audio ================= */
@@ -1017,15 +1095,17 @@ function updateHUD(){
  else if(cb.className)cb.className="";
  $("rushMembers").className=(S.mode==="rush")?"on":"";
  var sb=$("spinBtn");
- sb.disabled=S.busy;
+ sb.disabled=S.busy||Date.now()<feverGuardUntil;
  sb.className=S.free?"free":"";
  sb.textContent=S.free?"リプレイ！もう1回転":"SPIN";
  sb.style.display=S.started?"":"none";
+ var eb=$("endBtn"); if(eb)eb.disabled=S.busy||Date.now()<feverGuardUntil;
  $("startBtn").style.display=S.started?"none":"";
  $("stageArea").classList.toggle("feverlamps",S.mode==="fever");
  syncFeverConfetti();
  syncRushFx();
  saveResumeState();
+ syncCasinoCoins();
 }
 /* ================= reels ================= */
 function cellHTML(sym){
@@ -2140,6 +2220,9 @@ FX.judgment=function(win,net){
 /* ゾーン突入バナー */
 FX.zoneBanner=function(title,sub){
  return new Promise(function(res){
+   /* 前の全画面演出（発展・審判など）の受け皿が残っていたら、先にゾーンへ戻してから出す。
+      残った受け皿へバナーを出すと、RUSH突入タイトルが表示されないまま終わることがある */
+   if(fxHost===fullEl)exitFull();
    if(title==="PENGUIN RUSH"){
      /* PENGUIN RUSH突入：金文字タイトル画像（黒抜き透過済み）を背景に重ねてドンッと出す */
      /* 金文字タイトルのみ表示（タイトル下の説明文はユーザー指示で廃止） */
@@ -2181,6 +2264,19 @@ FX.uwaseBanner=function(amount){
  });
 };
 
+/* 強セリフ（hot）の保証：強セリフはレア役以上のときだけ出す。
+   ハズレ抽選のまま強セリフを出すと演出が嘘になるため、強セリフを出すと決めたゲームは
+   その場でレア役（チェリー系／スイカ系のいずれか）へ引き上げる。
+   払い出し・ボーナス抽選（FEVER抽選）は通常抽選のレア役と同じ数値を使い、リールも引き上げ後の役で組み直す
+   （リールが止まるのは playPreFx の後なので、ここで組み直せば表示と結果が一致する） */
+function upgradeToRare(r){
+ var table=[["cherryK",4,1/35],["cherryC",4,1/12],["cherryD",4,1/50],["melonC",8,1/20],["melonD",8,1/50]];
+ var t=pick(table);
+ r.role=t[0]; r.gridRole=t[0]; r.pay=t[1]; r.bonusP=t[2];
+ if(chance(r.bonusP))r.fever=true; /* レア役のボーナス抽選も通常どおり行う */
+ return finishDraw(r);
+}
+
 /* ================= 演出セレクタ（抽選結果に合わせる） ================= */
 function hattenMembers(hi){
  /* 担当は各発展とも割り当ての2人固定（ランダムな組み合わせにはしない） */
@@ -2207,8 +2303,18 @@ async function playHatten(r,big){
  var hi=rnd(4);
  var success=(big||r.role!=="lose");
  await FX.hatten(hi,hattenMembers(hi),success);
- /* 発展が成功で決着したら、次のゲームは必ず7が揃ってFEVERへ入る（連動。失敗時は発動しない） */
- if(success)S.feverNext=true;
+ if(success){
+   if(S.mode==="fever"||S.jcLeft>0){
+     /* FEVER中／JACKPOT CHANCE中の成功は「次ゲームFEVER予約」では残らない
+        （FEVER中の抽選は feverNext を見ないため、そのままでは成功しても何も残らなかった）。
+        FEVER中は成功報酬をそのままFEVERストックにする */
+     S.stock=Math.min(99,S.stock+1);
+     r.hatStock=(r.hatStock||0)+1;
+   }else{
+     /* 通常時の発展成功：次のゲームは必ず7が揃ってFEVERへ入る（連動。失敗時は発動しない） */
+     S.feverNext=true;
+   }
+ }
 }
 async function playPreFx(r){
  var big=r.fever||r.jc;
@@ -2231,7 +2337,7 @@ async function playPreFx(r){
  if(big){
    var pat=rnd(9);
    if(pat===0){ await playHatten(r,big); }
-   else if(pat===1){ await FX.tobe(true); }
+   else if(pat===1){ await FX.tobe(true); if(S.mode==="fever"||S.jcLeft>0){ S.stock=Math.min(99,S.stock+1); r.hatStock=(r.hatStock||0)+1; } /* 「とべ！」成功も、FEVER中／JC中はストックにする */ }
    else if(pat===2){ await FX.push("bigdrop","frame-rainbow"); }
    else if(pat===3){ await FX.group(); }
    else if(pat===4){ var dp=pick([["gold","確定！"],["rainbow","やったね！"]]); await FX.door(dp[0],dp[1]); }
@@ -2256,7 +2362,17 @@ async function playPreFx(r){
  /* ハズレ：たまに煽って外す（ただし大チャンス級の煽りは使わない） */
  var t=Math.random();
  if(t<0.10){ await playHatten(r,false); } /* ハズレのゲームで出た発展は、そのゲームの中で失敗決着まで見せる */
- else if(t<0.18){ await FX.serif(rnd(8),chance(0.3)?"hot":"normal"); }
+ else if(t<0.18){
+   if(chance(0.3)){
+     /* 強セリフを出すなら、せめてレア役は当てる：このゲーム自体をレア役に引き上げてから、
+        そのレア役グループのメンバーの強セリフを出す（ハズレのまま強セリフは出さない） */
+     upgradeToRare(r);
+     var hgrp=(r.role.indexOf("cherry")===0)?[0,1,2,3]:[7,6,5,4];
+     await FX.serif(pick(hgrp),"hot");
+   }else{
+     await FX.serif(rnd(8),"normal");
+   }
+ }
  else if(t<0.26){ var lc=pick([1,2,3]); await FX.mini(lc,signForMini(lc)); } /* ハズレ時：最大3体・低期待度の看板のみ */
  else if(t<0.32){ await FX.door(pick(["wood","iron","red"])); }
  else if(t<0.37){ await FX.crack(1+rnd(2)); }
@@ -2276,6 +2392,12 @@ async function startFever(fromChain){
  else { setMsg("ストック消費！ FEVER連チャン！"); jingle("fever"); await wait(900); }
 }
 async function feverEndChain(){
+ /* FEVER終了でモードが切り替わる境界：FEVER中に立った「次ゲームへの約束」
+    （発展予約／FEVER予約／秘密予約）はFEVER内だけの約束として、ここで必ず消す。
+    残したままRUSHへ渡すと、RUSHの最初のゲームを発展演出や即FEVERが横取りして、
+    RUSH突入演出・RUSHそのものが再生されなくなる（発展が絡んだときの不具合の原因）。
+    なおFEVER中の発展成功は playHatten 側でストックに変換済みなので、成功報酬はここでは消えない */
+ S.hattenNext=false; S.feverNext=false; S.secretNext=false;
  /* FEVER終了時：ストック→連チャン／なければ審判フロー */
  await wait(600);
  if(S.stock>0){ S.stock--; await startFever(true); return; }
@@ -2290,11 +2412,13 @@ async function feverEndChain(){
 }
 async function spin(){
  if(S.busy||S.over||!S.started)return;
+ if(Date.now()<feverGuardUntil)return; /* FEVER終了直後のガード中は連打を受け付けない */
  ac(); bgmStart();
  if(!S.free){
    if(S.chips<3){
      if(S.refills>=3){ gameOver("チップがなくなりました"); return; }
      S.refills++; S.chips+=50;
+     if(syncAnchor!==null)syncAnchor+=50; /* 救済チップは無料配布分：カジノコインへの換算対象にしない */
      setMsg("救済チップ +50（"+S.refills+"/3回）");
      await wait(900);
    }
@@ -2379,6 +2503,7 @@ async function spin(){
  else if(r.role!=="lose"){ var rn=roleName[r.role]||""; if(r.winSym&&(r.role.indexOf("cherry")===0||r.role.indexOf("melon")===0))rn+="（"+SYMALT[r.winSym]+"）"; setMsg(rn); }
  else if(!r.jc)setMsg("はずれ…");
  if(r.stock>0)setMsg($("msg").innerHTML+'<br><span class="small">FEVERストック +'+r.stock+"！</span>");
+ if(r.hatStock)setMsg($("msg").innerHTML+'<br><span class="small">演出成功！ FEVERストック +'+r.hatStock+"！</span>");
  if(jcHitNow)setMsg($("msg").innerHTML+'<br><span class="small">'+(jcFirstHit?"JACKPOT！！ FEVERストック +10":"JACKPOT！ 星が光った！ FEVERストック +1")+"</span>");
  if(jcEnded)setMsg($("msg").innerHTML+'<br><span class="small">JACKPOT CHANCE 終了'+(S.jcHits>0?"（当選 "+S.jcHits+"回）":"… 当選なし")+"</span>");
  /* 上乗せ当選：パチ文字（虹色メタリック＋金のフチ）でドンと表示する */
@@ -2394,7 +2519,11 @@ async function spin(){
    }
  }
 
- S.busy=false; updateHUD();
+ /* モード遷移がすべて終わるまで S.busy は落とさない。
+    以前は遷移（審判・RUSH突入バナーなど）の間も busy=false で、SPIN連打が遷移中に
+    次のスピンを割り込ませたり、レイアウト変化でずれたタップが「結果を見る」に
+    届いて意図せず結果画面へ飛ぶ原因になっていた */
+ updateHUD();
  await wait(350);
 
  /* モード遷移 */
@@ -2406,6 +2535,7 @@ async function spin(){
      await wait(1200); $("rushMembers").innerHTML="";
    }
    await startFever(false);
+   S.busy=false; updateHUD();
    return;
  }
  if(S.mode==="rush"&&S.zoneLeft<=0){
@@ -2416,14 +2546,14 @@ async function spin(){
    $("stageArea").className="";
    S.mode="comeback"; S.zoneLeft=42;
    await FX.zoneBanner("COME BACK CHANCE","");
-   updateHUD(); return;
+   S.busy=false; updateHUD(); return;
  }
  if(S.mode==="comeback"&&S.zoneLeft<=0){
    S.mode="normal"; setMsg("通常モードにもどりました");
-   updateHUD(); return;
+   S.busy=false; updateHUD(); return;
  }
  if(r.secret==="announced"){ S.secretNext=false; }
- if(r.fever&&!inFever){ await startFever(false); return; }
+ if(r.fever&&!inFever){ await startFever(false); S.busy=false; updateHUD(); return; }
  /* 秘密の合図が出たゲーム自体はここでFEVERに入らない（確定は次ゲーム。予約は playPreFx で立て済み） */
  if(inFever&&S.feverPay>S.feverCap){
    setMsg("FEVER終了！ このFEVERの純獲得 "+(S.feverNet>=0?"+":"")+S.feverNet+"枚");
@@ -2432,15 +2562,22 @@ async function spin(){
    S.mode="normal"; S.jcLeft=0; jcBgHide(); /* JC中にFEVERが終わったらJCも終了し、背景を戻す */
    updateHUD(); slideKick(); /* 背景にフィナーレ画像をはさんでから日常へ戻す */
    await feverEndChain();
+   /* FEVER終了直後の連打ガード：チェーン完了から2秒はSPINも「結果を見る」も受け付けない。
+      FEVER中にSPINを連打していた指が、終了直後のタップで結果へ飛ぶのを防ぐ */
+   feverGuardUntil=Date.now()+2000;
+   S.busy=false; updateHUD();
+   setTimeout(function(){ updateHUD(); },2100); /* ガード解除後にボタンの無効表示を戻す */
    return;
  }
  /* ステージ送り（通常時） */
  if(S.mode==="normal")S.stage=(S.stage+1)%STAGES.length;
+ S.busy=false;
  updateHUD();
 }
 $("spinBtn").addEventListener("click",spin);
 $("startBtn").addEventListener("click",function(){
  if(S.busy||S.over||S.started)return;
+ if(syncAnchor===null)initSyncAnchor(); /* このセッションの換算は開始時点の残高を基準にする（端数は引き継ぐ） */
  S.started=true;
  updateHUD();
  var st=$("stageArea");
@@ -2474,7 +2611,9 @@ function showResult(lead){
    ["総獲得チップ",S.totalWon+" 枚"],
    ["FEVER回数",S.feverCount+" 回"],
    ["FEVER最大払い出し",S.maxFever+" 枚"],
-   ["最高所持チップ",S.sessionBest+" 枚"]
+   ["最高所持チップ",S.sessionBest+" 枚"],
+   ["カジノコインへの反映",(casinoSessionDelta>=0?"+":"")+casinoSessionDelta+" 枚（3スロットコイン＝1カジノコイン）"],
+   ["カジノコイン残高",loadCasinoState().coins.toLocaleString()+" 枚"]
  ];
  $("resultTable").innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
  var text="ファスペンカジノ SLOTで遊んだよ！ FEVER "+S.feverCount+"回・最終チップ "+S.chips+"枚 #ファーストペンギン #ファスゲー";
@@ -2483,11 +2622,11 @@ function showResult(lead){
  $("resultModal").className="modal on";
 }
 function gameOver(reason){ showResult(reason+"。結果はこちら！"); }
-$("endBtn").addEventListener("click",function(){ if(!S.busy)showResult(); });
+$("endBtn").addEventListener("click",function(){ if(!S.busy&&Date.now()>=feverGuardUntil)showResult(); });
 $("againBtn").addEventListener("click",function(){
  $("resultModal").className="modal";
  clearResumeState();
- S=newState(); jcBgHide(); renderReels(buildGrid(null,0).grid); setMsg("BET 3チップ固定。「ゲームスタート」でスタート！"); updateHUD();
+ S=newState(); initSyncAnchor(); jcBgHide(); renderReels(buildGrid(null,0).grid); setMsg("BET 3チップ固定。「ゲームスタート」でスタート！"); updateHUD();
 });
 $("resumeContinueBtn").addEventListener("click",function(){ ac(); restoreResume(); });
 $("resumeFreshBtn").addEventListener("click",function(){ discardResume(); });
@@ -2561,6 +2700,7 @@ MEMBERS.forEach(function(m){var pi=new Image();pi.src=m.photo;var ti=new Image()
 ["assets/fever-wide.webp","assets/fever-close-a.webp","assets/fever-close-b.webp","assets/fever-finale.webp","assets/fever-title.webp","assets/result-seiko.webp","assets/result-shippai.webp","assets/title-jackpot.webp","assets/title-rush.webp","assets/jc-bg.webp","assets/jc-bg-win.webp","assets/title-comeback-cut.webp","assets/logo-comeback-cut.webp","assets/puchun-sky.jpg","assets/uwase-30.webp","assets/uwase-50.webp","assets/uwase-100.webp","assets/uwase-150.webp","assets/uwase-200.webp","assets/uwase-250.webp","assets/uwase-300.webp","assets/dev-logo-ichiman.webp","assets/dev-logo-kanbai.webp","assets/dev-logo-baton.webp","assets/dev-logo-bakusho.webp","assets/push-button.webp"].forEach(function(s){var pi=new Image();pi.src=s;});
 renderReels(buildGrid(null,0).grid);
 updateHUD();
+refreshCasinoBar(); /* 開始前でもカジノコイン残高（マップ共有）は見えるようにしておく */
 /* 保存された途中状態（FEVER中などの特殊状態）があれば、「続きから／はじめから」の選択を出す。
    保存が無い通常時は選択を出さず、従来どおりの開始画面のまま */
 (function(){
