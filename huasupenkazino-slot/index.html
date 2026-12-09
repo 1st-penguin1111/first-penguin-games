@@ -117,6 +117,14 @@ header.top{margin-bottom:6px}
 #spinBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97a12}
 #spinBtn:disabled{filter:grayscale(.6) brightness(.7);box-shadow:0 3px 0 #555}
 #spinBtn.free{background:linear-gradient(180deg,#8df5bb,#2ec76f);color:#06381c;box-shadow:0 5px 0 #177a43,0 8px 18px rgba(0,0,0,.45)}
+/* ===== オートプレイ：SPINの横に置くトグルボタン。ON中はピンクに光って「オート中」と出す ===== */
+#spinRow{display:flex;gap:8px}
+#spinRow #spinBtn{flex:1;width:auto}
+#autoBtn{flex:none;min-width:98px;border-radius:16px;font-size:16px;font-weight:900;letter-spacing:.08em;color:var(--sub);background:var(--panel2);border:2px solid var(--line);box-shadow:0 5px 0 #12143c;transition:transform .06s}
+#autoBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #12143c}
+#autoBtn.on{color:#fff;background:linear-gradient(180deg,#ff7aa5,#e83e77);border-color:#ff9dbd;box-shadow:0 5px 0 #8f1f47,0 0 16px rgba(255,93,143,.55);animation:autoPulse 1s ease-in-out infinite alternate}
+#autoBtn:disabled{opacity:.45;filter:grayscale(.4)}
+@keyframes autoPulse{from{filter:brightness(1)}to{filter:brightness(1.2)}}
 .subrow{display:flex;gap:8px;margin-top:8px}
 .subbtn{flex:1;min-height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px}
 .subbtn.accent{background:linear-gradient(180deg,#ff7aa5,#e83e77);border-color:#ff9dbd}
@@ -716,7 +724,7 @@ body.full-lock{overflow:hidden}
   </div>
 
   <div id="msg">BET 3チップ固定。「ゲームスタート」でスタート！</div>
-  <button id="spinBtn">SPIN</button>
+  <div id="spinRow"><button id="spinBtn">SPIN</button><button id="autoBtn" type="button" style="display:none">オート</button></div>
   <div id="casinoBar">カジノコイン <span id="casinoCoinVal">―</span> 枚<span id="casinoFrac"></span></div>
 
   <div class="paytable">
@@ -851,6 +859,9 @@ function newState(){
 var S=newState();
 /* FEVER終了直後の誤タップ防止ガード：この時刻まではSPIN／結果ボタンのタップを受け付けない */
 var feverGuardUntil=0;
+/* オートプレイ状態（ユーザー決定 2026-12-10）：ONの間は1回転が完全に終わるたびに自動で次を回す。
+   進行管理は autoTick（spin の直前）／ setAuto ／ stopAuto（ゲーム進行セクション） */
+var autoOn=false, autoTimer=null;
 
 /* ================= 途中状態の自動保存と再開（localStorage） =================
    FEVER中など特殊状態の途中で閉じても続きから再開できるよう、安定した状態
@@ -1100,6 +1111,7 @@ function updateHUD(){
  sb.textContent=S.free?"リプレイ！もう1回転":"SPIN";
  sb.style.display=S.started?"":"none";
  var eb=$("endBtn"); if(eb)eb.disabled=S.busy||Date.now()<feverGuardUntil;
+ syncAutoBtn(); /* オートボタンの表示・ON表示も状態に合わせる（busy中でも止められるよう無効化はしない） */
  $("startBtn").style.display=S.started?"none":"";
  $("stageArea").classList.toggle("feverlamps",S.mode==="fever");
  syncFeverConfetti();
@@ -1212,7 +1224,7 @@ function drawFever(){
  if(chance(1/100))r.stock+=1;
  var x=Math.random(),cum=0;
  function hit(p){cum+=p;return x<cum;}
- if(hit(1/3)){ r.role="bell"; r.gridRole="bell"; r.pay=15; }
+ if(hit(1/1.8)){ r.role="bell"; r.gridRole="bell"; r.pay=15; } /* FEVER中ベル率 1/1.8（ユーザー決定 2026-12-10） */
  else if(hit(1/7.3)){ r.role="replay"; r.gridRole="replay"; r.free=true; }
  else if(hit(1/35)){ r.role="cherryK"; r.gridRole="cherryK"; r.pay=4; r.bonusP=1/35; r.uwaseP=0.60; }  /* ラインチェリー（角）＝上乗せ60% */
  else if(hit(1/70)){ r.role="cherryC"; r.gridRole="cherryC"; r.pay=4; r.bonusP=1/12; r.uwaseP=0.60; }  /* ラインチェリー（中段）＝上乗せ60% */
@@ -1221,7 +1233,7 @@ function drawFever(){
  else if(hit(1/100)){ r.role="melonD"; r.gridRole="melonD"; r.pay=8; r.bonusP=1/50; r.uwaseP=0.20; }   /* 斜めスイカ＝上乗せ20% */
  if(r.bonusP&&chance(r.bonusP))r.stock+=1;
  if(r.uwaseP&&chance(r.uwaseP)){
-   var u=Math.random(),uc=0,amts=[[30,.33],[50,.21],[100,.16],[150,.10],[200,.08],[250,.06],[300,.06]];
+   var u=Math.random(),uc=0,amts=[[30,.45],[50,.30],[100,.12],[150,.06],[200,.04],[250,.02],[300,.01]]; /* 上乗せ配分（ユーザー決定 2026-12-10：30と50の比率を上げた） */
    for(var i=0;i<amts.length;i++){uc+=amts[i][1]; if(u<uc){r.uwase=amts[i][0];break;}}
    if(!r.uwase)r.uwase=30;
  }
@@ -1691,7 +1703,7 @@ FX.push=function(pattern,frame,mi){
      },btn?380:0);
    }
    $("fxPushBtn").addEventListener("click",press);
-   setTimeout(press,5000);
+   setTimeout(press,autoOn?900:5000); /* オート中はPUSHも自動で進める。手動時は従来どおり5秒で自動進行 */
  });
 };
 /* 発展演出：タイトルロゴは画面一番上に常時表示し、会話は下部エリアで担当ペアが進める。
@@ -1715,7 +1727,7 @@ function hatPanelHTML(hi){
 function hatTitleOut(){
  /* タイトルロゴは新レイアウトでは画面一番上に常時表示する（消さない）。
     従来の「タイトルを見せる間」のテンポはそのまま維持し、待ってから会話へ移る。 */
- return new Promise(function(done){ setTimeout(done,650); });
+ return new Promise(function(done){ setTimeout(done,400); });
 }
 function hatSpeak(members,lines){
  /* 会話は一人ずつ表示する：画面に出すのは常に1行だけ。
@@ -1724,14 +1736,14 @@ function hatSpeak(members,lines){
    var box=$("hatTalk"); if(!box||!lines||!lines.length){done();return;}
    var i=0;
    function next(){
-     if(i>=lines.length){ setTimeout(done,500); return; }
+     if(i>=lines.length){ setTimeout(done,300); return; }
      var sp=lines[i][0], mi=members[sp], m=MEMBERS[mi];
      box.innerHTML="";
      var row=document.createElement("div"); row.className="tline"+(sp===1?" r":"");
      row.innerHTML='<img src="'+m.talk+'" alt="'+esc(m.name)+'"><div class="tb2">'+esc(lines[i][1])+'</div>';
      box.appendChild(row);
      beep(sp===1?880:980,0.06,"square",0.04);
-     var hold=Math.min(4000,Math.max(2000,1300+lines[i][1].length*100));
+     var hold=Math.min(3000,Math.max(1500,900+lines[i][1].length*70)); /* 会話表示は短めに（2026-12-10：発展全体を2〜3割短縮。主に会話とカウントの待ちを詰め、貯めの間は維持） */
      i++; setTimeout(next,hold);
    }
    next();
@@ -1806,33 +1818,33 @@ FX.hatten=function(hi,members,success){
    var h=HATTEN[hi];
    enterFull(); /* 発展演出は全画面で表示する */
    fxShow(hatPanelHTML(hi),false); jingle("big");
-   await wait(2300); /* タイトルロゴを一番上で大きく見せる */
+   await wait(1500); /* タイトルロゴを一番上で大きく見せる（全体短縮のため 2300→1500） */
    await hatTitleOut(); /* ロゴは残したまま、会話へ移る */
    var midF=(hi===2)?0.45:0.55, endF=success?1:0.86;
    await hatSpeak(members,h.lines.start);
-   await hatAnimate(hi,0,midF,5,520);
+   await hatAnimate(hi,0,midF,5,380);
    await hatTame(1300); /* 中盤の貯め */
    if(hi===2){
      var b=$("hatBaton"), c=$("hatCount");
      if(c)c.textContent="キャッチなるか…！";
-     await hatAnimate(hi,midF,success?0.88:0.84,4,560);
+     await hatAnimate(hi,midF,success?0.88:0.84,4,420);
      await hatTame(1900); /* キャッチ直前、いちばん長い貯め */
-     await hatAnimate(hi,success?0.88:0.84,success?0.97:0.9,2,620);
+     await hatAnimate(hi,success?0.88:0.84,success?0.97:0.9,2,460);
      if(b)b.className="baton-mark "+(success?"caught":"dropped");
      if(c)c.textContent=success?"キャッチ成功！！":"落としちゃった…";
      if(success){ jingle("fever"); confettiBurst(40); } else jingle("lose"); /* キャッチ成功＝達成の瞬間なので、数字カウンターの目標達成と同じく紙吹雪を出す（失敗時は出さない） */
-     await wait(1600); /* 決着の瞬間を見せる */
+     await wait(1200); /* 決着の瞬間を見せる */
    }else{
-     await hatAnimate(hi,midF,success?0.93:0.8,4,560);
+     await hatAnimate(hi,midF,success?0.93:0.8,4,420);
      await hatTame(1700); /* 目標目前の貯め */
-     await hatAnimate(hi,success?0.93:0.8,endF,2,620);
+     await hatAnimate(hi,success?0.93:0.8,endF,2,460);
    }
    await fxResultImg(success); /* 決着：成功／失敗のパチ文字画像（背景なし透過）を、その時の画面に重ねてドンッと出す */
    await hatSpeak(members,success?h.lines.win:h.lines.lose);
    /* 決着の表示はパチ文字ロゴのみ。下部に小さな「成功／失敗」テキストは出さない（音と紙吹雪だけ従来どおり添える） */
    if(success){ jingle("fever"); confettiBurst(30); }
    else{ jingle("lose"); }
-   await wait(2800); fxHide();
+   await wait(1800); fxHide();
  })();
 };
 /* 超激アツ発展「とべ！」
@@ -2461,14 +2473,14 @@ async function spin(){
    updateHUD();
  }
  /* JACKPOT CHANCE中：毎ゲーム1回抽選（1/10）。当選でネオン星が1つずつ虹色に点灯（累積）。
-    ストック付与（ユーザー決定 2026-12-09）：そのJCの初当選で+10、以後は当選のたびに+1ずつ加算
-    （5ゲーム全当選でもJC1回で最大+14まで）。JCの抽選結果は払い出しではなく、FEVERの終了上限判定にも含めない */
+    ストック付与（ユーザー決定 2026-12-10）：そのJCの初当選で+5、以後は当選のたびに+1ずつ加算
+    （5ゲーム全当選でもJC1回で最大+9まで）。JCの抽選結果は払い出しではなく、FEVERの終了上限判定にも含めない */
  if(jcGame){
    S.jcLeft--;
    if(chance(1/10)){
      jcHitNow=true; S.jcHits++;
      jcStarLight(); beep(1200,0.15,"square",0.07);
-     if(!S.jcStockGiven){ S.jcStockGiven=true; jcFirstHit=true; S.stock=Math.min(99,S.stock+10); jingle("fever"); }
+     if(!S.jcStockGiven){ S.jcStockGiven=true; jcFirstHit=true; S.stock=Math.min(99,S.stock+5); jingle("fever"); }
      else S.stock=Math.min(99,S.stock+1);
      await jcWinMoment(); /* 当選の瞬間は全画面で大きく見せる（ゾーン側の星も点灯済み） */
    }
@@ -2504,7 +2516,7 @@ async function spin(){
  else if(!r.jc)setMsg("はずれ…");
  if(r.stock>0)setMsg($("msg").innerHTML+'<br><span class="small">FEVERストック +'+r.stock+"！</span>");
  if(r.hatStock)setMsg($("msg").innerHTML+'<br><span class="small">演出成功！ FEVERストック +'+r.hatStock+"！</span>");
- if(jcHitNow)setMsg($("msg").innerHTML+'<br><span class="small">'+(jcFirstHit?"JACKPOT！！ FEVERストック +10":"JACKPOT！ 星が光った！ FEVERストック +1")+"</span>");
+ if(jcHitNow)setMsg($("msg").innerHTML+'<br><span class="small">'+(jcFirstHit?"JACKPOT！！ FEVERストック +5":"JACKPOT！ 星が光った！ FEVERストック +1")+"</span>");
  if(jcEnded)setMsg($("msg").innerHTML+'<br><span class="small">JACKPOT CHANCE 終了'+(S.jcHits>0?"（当選 "+S.jcHits+"回）":"… 当選なし")+"</span>");
  /* 上乗せ当選：パチ文字（虹色メタリック＋金のフチ）でドンと表示する */
  if(r.uwase)await FX.uwaseBanner(r.uwase);
@@ -2565,6 +2577,9 @@ async function spin(){
    /* FEVER終了直後の連打ガード：チェーン完了から2秒はSPINも「結果を見る」も受け付けない。
       FEVER中にSPINを連打していた指が、終了直後のタップで結果へ飛ぶのを防ぐ */
    feverGuardUntil=Date.now()+2000;
+   /* オート停止条件：FEVERが本当に終わった（ストック消化完了＝チェーンが続かずRUSH等へ移った）ら止める。
+      ストック消費や審判勝ちでFEVERが続く間は止めない */
+   if(S.mode!=="fever")stopAuto();
    S.busy=false; updateHUD();
    setTimeout(function(){ updateHUD(); },2100); /* ガード解除後にボタンの無効表示を戻す */
    return;
@@ -2575,6 +2590,40 @@ async function spin(){
  updateHUD();
 }
 $("spinBtn").addEventListener("click",spin);
+
+/* ================= オートプレイ =================
+   タップで開始／もう一度タップで停止。進行は300ms間隔の autoTick が担う：
+   ・S.busy の間（演出・モード遷移を含む1回転の全行程）は次を回さない
+     ＝演出が出たら、その演出が終わるまで待ってから次へ進む（演出は飛ばさない）
+   ・FEVER終了直後の2秒ガード（feverGuardUntil）とは競合しない：ガード中は回さず、明けるのを待つだけ
+     （オート側からガードを解除・短縮することはしない）
+   ・コイン不足（救済が必要な残高）では回さず、その場で自動停止する
+   ・FEVER終了（ストック消化完了）／結果画面遷移での停止は spin()・showResult() 側のフックで行う */
+function syncAutoBtn(){
+ var ab=$("autoBtn"); if(!ab)return;
+ ab.style.display=S.started?"":"none";
+ ab.disabled=!!S.over;
+ ab.className=autoOn?"on":"";
+ ab.textContent=autoOn?"オート中":"オート";
+}
+function setAuto(on){
+ autoOn=!!on;
+ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+ if(autoOn){ autoTimer=setInterval(autoTick,300); autoTick(); }
+ syncAutoBtn();
+}
+function stopAuto(){ if(autoOn)setAuto(false); else syncAutoBtn(); }
+function autoTick(){
+ if(!autoOn)return;
+ if(!S.started||S.over||S.busy)return;
+ if(Date.now()<feverGuardUntil)return;
+ if(!S.free&&S.chips<3){ stopAuto(); return; } /* コイン不足・救済が発生する状態では回さず自動停止 */
+ spin();
+}
+$("autoBtn").addEventListener("click",function(){
+ if(!S.started||S.over)return; /* 演出中（busy）でも停止は受け付ける：フラグを落とすだけなので競合しない */
+ ac(); setAuto(!autoOn);
+});
 $("startBtn").addEventListener("click",function(){
  if(S.busy||S.over||S.started)return;
  if(syncAnchor===null)initSyncAnchor(); /* このセッションの換算は開始時点の残高を基準にする（端数は引き継ぐ） */
@@ -2600,6 +2649,7 @@ function saveRecord(){
 
 /* ================= 結果画面 ================= */
 function showResult(lead){
+ stopAuto(); /* 結果画面への遷移でオートは自動停止 */
  S.over=true;
  clearResumeState(); /* 結果画面に進んだら途中状態は解消＝保存をクリアする */
  $("cbBadge").className=""; /* 結果画面ではCOME BACK常時表示ロゴを消す */
