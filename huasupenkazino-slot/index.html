@@ -2607,6 +2607,20 @@ async function spin(){
    S.busy=false; updateHUD();
    return;
  }
+ /* ゾーン消化中の直接FEVER（777／レア役ボーナス／確定予約など drawNormal 由来の r.fever）は、
+    ゾーンの残りゲーム消化・ゾーン終了判定より優先してFEVERへ突入させる。
+    以前はこの優先判定がなく、特にゾーン最終ゲームでは下のゾーン終了遷移
+    （RUSH→COME BACK CHANCE／COME BACK CHANCE→通常）が先に走って return し、
+    引いたはずのFEVERが取りこぼされていた。ゾーン途中のゲームでも最終ゲームでも
+    扱いは同じ：ゾーンはここで終了し、FEVERは startFever 側で次のセットとして
+    カウントされる（チェーン継続中なので feverSet は +1 される） */
+ if(r.fever&&!inFever&&(S.mode==="rush"||S.mode==="comeback")){
+   if(S.mode==="rush")$("rushMembers").innerHTML="";
+   S.zoneLeft=0;
+   await startFever(false);
+   S.busy=false; updateHUD();
+   return;
+ }
  if(S.mode==="rush"&&S.zoneLeft<=0){
    $("stageArea").className="grayout";
    var net=S.rushNet;
