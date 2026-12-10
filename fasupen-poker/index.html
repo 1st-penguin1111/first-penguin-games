@@ -280,7 +280,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     <div class="logo">POKER<small>ファイブカードドロー</small></div>
     <span class="cat-chip">暇つぶし</span>
     <div class="hud">
-      <div class="hud-box"><div class="lb">CHIPS</div><div class="vl gold" id="hudChips">1,000</div></div>
+      <div class="hud-box"><div class="lb">所持コイン</div><div class="vl gold" id="hudChips">0</div></div>
       <div class="hud-box"><div class="lb">POT</div><div class="vl" id="hudPot">0</div></div>
       <button id="muteBtn" aria-label="サウンド ON/OFF">🔊</button>
     </div>
@@ -301,6 +301,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     </div>
     <div class="rules">
       <h4>ルール</h4>
+      ・所持コインは<b>カジノリゾート全体で共通</b>。ベットで減り、勝てば増えます（1チップ＝1コイン）<br>
       ・初期ベットは <b>10〜500チップ</b>（15秒以内に確定しないと勝負なし）<br>
       ・ディーラーも同じ額をベット。交換も最大2回まで自動で行う（手札は決着まで非公開）<br>
       ・交換のあとは追加ベット（BET／CHECK、15秒・時間切れは自動CHECK）<br>
@@ -344,7 +345,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
       <p style="text-align:center" id="endSummary"></p>
     </div>
     <div class="record-box" id="recordBoxEnd"></div>
-    <button class="btn btn-gold big-start" id="againBtn">もう一度遊ぶ（チップ 1,000）</button>
+    <button class="btn btn-gold big-start" id="againBtn">もう一度遊ぶ</button>
     <div class="btn-row start-btns">
       <a class="btn btn-ghost casino-back" href="../casino-resort-map/">カジノに戻る</a>
     </div>
@@ -361,18 +362,56 @@ var RED = {"♥":1,"♦":1};
 var RANK_LABEL = {11:"J",12:"Q",13:"K",14:"A"};
 var HAND_NAMES = {1:"ハイカード",2:"ワンペア",3:"ツーペア",4:"スリーカード",5:"ストレート",6:"フラッシュ",7:"フルハウス",8:"フォーカード",9:"ストレートフラッシュ",10:"ロイヤルフラッシュ"};
 var BONUS_MULT = {1:1,2:1,3:1,4:3,5:5,6:7,7:10,8:15,9:30,10:50};
-var MIN_BET = 10, MAX_BET = 500, START_CHIPS = 1000, BET_SECONDS = 15;
+var MIN_BET = 10, MAX_BET = 500, BET_SECONDS = 15;
 var GAME_ID = "poker";
 
+/* ================= SHARED CASINO SAVE =================
+   所持コインはカジノリゾートマップと共有（localStorage casino_resort_preview_v2）。
+   1チップ＝1カジノコイン。銀行（bank）にはこのゲームからは触れない。 */
+var SHARED_KEY = "casino_resort_preview_v2";
+var sharedSave = null;
+function sharedDefault(){
+  /* マップ側の初期状態と同じ形・同じ初期所持コイン（3000） */
+  return {
+    coins: 3000, bank: 0,
+    classIdx: 0, area: "casino",
+    prayedDay: "", cafeDay: "", cafeDone: {}, cafeShifts: 0, cafeEarned: 0,
+    owned: {}, placed: {},
+    tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {},
+    lastShopDay: ""
+  };
+}
+function loadShared(){
+  try{ sharedSave = JSON.parse(localStorage.getItem(SHARED_KEY)); }catch(e){ sharedSave = null; }
+  if(!sharedSave || typeof sharedSave !== "object" || typeof sharedSave.coins !== "number"){
+    sharedSave = sharedDefault();
+    chips = sharedSave.coins;
+    saveShared();
+  }
+  chips = sharedSave.coins;
+}
+function saveShared(){
+  try{
+    /* 最新の共有セーブを読み直し、所持コインだけを差し替えて保存する
+       （銀行残高など他の項目はマップ側の値をそのまま保持） */
+    var cur = null;
+    try{ cur = JSON.parse(localStorage.getItem(SHARED_KEY)); }catch(e){}
+    if(cur && typeof cur === "object"){ cur.coins = chips; sharedSave = cur; }
+    else if(sharedSave){ sharedSave.coins = chips; }
+    else { sharedSave = sharedDefault(); sharedSave.coins = chips; }
+    localStorage.setItem(SHARED_KEY, JSON.stringify(sharedSave));
+  }catch(e){}
+}
+
 /* ================= STATE ================= */
-var chips = START_CHIPS;
+var chips = 0;
 var pot = 0, playerBetTotal = 0, initialBet = 0;
 var deck = [], pHand = [], dHand = [], holds = [false,false,false,false,false];
 var phase = "start";
 var exchangeRound = 0, addBetStage = 0;
 var betVal = 100, addBetVal = 50;
 var timerId = null, timeLeft = 0, timerTotal = 0;
-var stats = {plays:0, wins:0, best:START_CHIPS};
+var stats = {plays:0, wins:0, best:0};
 var lastResultText = "";
 
 /* ================= AUDIO (WebAudio) ================= */
@@ -445,6 +484,7 @@ function setMsg(main, sub){
   $("msg").innerHTML = main + (sub ? '<span class="sub">' + sub + "</span>" : "");
 }
 function updateHud(){
+  saveShared();
   $("hudChips").textContent = fmt(chips); $("hudPot").textContent = fmt(pot);
   var zone = $("potZone");
   if(zone){
@@ -640,6 +680,14 @@ function phaseInitBet(){
   $("dealerHandName").classList.add("hidden"); $("playerHandName").classList.add("hidden");
   $("dealerNote").textContent = "手札は決着まで非公開";
   $("dealerCards").innerHTML = ""; $("playerCards").innerHTML = "";
+  if(chips < MIN_BET){
+    setMsg("所持コインが足りません", "ベットには最低 " + MIN_BET + " コイン必要です（現在の所持コイン：" + fmt(chips) + "）");
+    $("controls").innerHTML =
+      '<div class="panel"><h3>コインが足りません</h3>' +
+      '<div class="note" style="font-size:12.5px">カフェのバイトで稼いだり、BANKやカジノ内のATMで銀行から引き出したりして、コインを用意してね。</div>' +
+      '<div class="btn-row"><a class="btn btn-gold casino-back" href="../casino-resort-map/">カジノに戻る</a></div></div>';
+    return;
+  }
   betVal = Math.min(100, chips);
   setMsg("初期ベットを決めてください", "15秒以内に BET で確定しないと、このラウンドは勝負なしになります");
   $("controls").innerHTML =
@@ -847,6 +895,7 @@ function settle(cmp, pe, de){
     sfx("draw");
   }
   if(chips > stats.best) stats.best = chips;
+  saveShared();
   saveRecords();
   var broke = chips < MIN_BET;
   setMsg("決着！", "あなた：" + pe.name + "　vs　ディーラー：" + de.name);
@@ -878,7 +927,7 @@ function settle(cmp, pe, de){
     $("controls").innerHTML =
       '<div class="settle">' + html + "</div>" +
       (broke
-        ? '<div class="note" style="margin-top:10px">チップがなくなりました…</div><div class="btn-row"><button class="btn btn-gold" id="endBtn">結果画面へ</button></div>'
+        ? '<div class="note" style="margin-top:10px">所持コインがベット最低額（' + MIN_BET + '）に足りません。カフェのバイトやBANK／カジノ内ATMでコインを用意してね</div><div class="btn-row"><button class="btn btn-gold" id="endBtn">結果画面へ</button></div>'
         : '<div class="btn-row"><button class="btn btn-gold" id="nextBtn">次のラウンドへ</button><button class="btn btn-ghost" id="endBtn">おわる</button></div>') +
       '<div class="foot" id="footResult"></div>';
     renderFoot($("footResult"));
@@ -908,7 +957,7 @@ function renderFoot(el){ if(el) el.innerHTML = footHTML(); }
 
 function endGame(){
   stopTimer();
-  $("endSummary").innerHTML = "最終所持チップ：<b style='color:var(--gold)'>" + fmt(chips) + " チップ</b><br>" +
+  $("endSummary").innerHTML = "最終所持コイン：<b style='color:var(--gold)'>" + fmt(chips) + " コイン</b><br>" +
     (lastResultText ? lastResultText : "また遊んでね！");
   $("recordBoxEnd").textContent = recordText();
   renderFoot($("footEnd"));
@@ -918,27 +967,29 @@ function endGame(){
 /* ================= START ================= */
 $("startBtn").addEventListener("click", function(){
   ac(); startBgm(); sfx("chip");
-  chips = START_CHIPS; updateHud();
+  loadShared(); updateHud();
   showScreen("scrGame");
   phaseInitBet();
 });
 $("againBtn").addEventListener("click", function(){
   ac(); startBgm(); sfx("chip");
-  chips = START_CHIPS; lastResultText = ""; updateHud();
+  loadShared(); lastResultText = ""; updateHud();
   showScreen("scrGame");
   phaseInitBet();
 });
-/* 「カジノに戻る」: フラグを書いてからカジノ内（フロア）へ戻る */
-var casinoBackLinks = document.querySelectorAll("a.casino-back");
-for(var cbi = 0; cbi < casinoBackLinks.length; cbi++){
-  casinoBackLinks[cbi].addEventListener("click", function(ev){
-    ev.preventDefault();
-    try{
-      localStorage.setItem("fasupen_casino_goto", JSON.stringify({to:"floor", ts:Date.now()}));
-    }catch(e){ /* localStorage が使えない環境では遷移だけ行う */ }
-    location.href = "../casino-resort-map/";
-  });
-}
+/* 「カジノに戻る」: フラグを書いてからカジノ内（フロア）へ戻る
+   （動的に追加されるリンクにも効くよう委譲で受ける） */
+document.addEventListener("click", function(ev){
+  var a = ev.target && ev.target.closest ? ev.target.closest("a.casino-back") : null;
+  if(!a) return;
+  ev.preventDefault();
+  saveShared();
+  try{
+    localStorage.setItem("fasupen_casino_goto", JSON.stringify({to:"floor", ts:Date.now()}));
+  }catch(e){ /* localStorage が使えない環境では遷移だけ行う */ }
+  location.href = "../casino-resort-map/";
+});
+loadShared();
 loadRecords();
 $("recordBox").textContent = recordText();
 renderFoot($("footStart"));
