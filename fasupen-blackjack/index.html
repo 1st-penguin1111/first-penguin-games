@@ -444,6 +444,13 @@ dialog::backdrop{ background:rgba(0,0,0,.65);}
 dialog h2{ margin:0 0 8px; font-size:17px; color:var(--gold-bright);}
 dialog table{ border-collapse:collapse; width:100%; margin:8px 0; font-size:13.5px;}
 dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-align:left;}
+.no-coins-note{
+display:none; margin-top:12px; padding:11px 13px; border-radius:12px;
+background:rgba(185,28,28,.18); border:1px solid rgba(255,154,157,.55);
+color:#ffd9da; font-size:13.5px; font-weight:700; line-height:1.65; text-align:center;
+}
+.no-coins-note.show{ display:block;}
+.no-coins-note b{ color:#fff;}
 </style>
 </head>
 <body>
@@ -452,7 +459,7 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <div class="topbar">
 <div class="chip-wallet" aria-live="polite">
 <span class="chip-ico">C</span>
-<span><span id="chip-balance">1,000</span> <small>チップ</small></span>
+<span><span id="chip-balance">3,000</span> <small>コイン</small></span>
 </div>
 <div class="top-actions">
 <button class="icon-btn" id="btn-rules" type="button" aria-label="ルールを見る">？</button>
@@ -471,6 +478,7 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <button class="big-btn" id="btn-start" type="button">ゲームスタート</button>
 <a class="back-btn" href="../casino-resort-map/" onclick="try{localStorage.setItem('fasupen_casino_goto',JSON.stringify({to:'floor',ts:Date.now()}))}catch(e){}">カジノに戻る</a>
 </div>
+<div class="no-coins-note" id="start-no-coins">コインが足りなくてベットできません（最低ベット 10コイン）。<br />カフェのバイトや <b>BANK／カジノ内ATM</b> でコインを用意してね。</div>
 <div class="record-box" id="record-box">あなたの記録：記録なし</div>
 <div class="rules-card">
 <h3>遊び方</h3>
@@ -482,7 +490,7 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <li>最初の2枚で21＝<b>ブラックジャック</b>！</li>
 </ul>
 </div>
-<p class="note-small">所持チップ 1,000 からスタート ／ ベットは 10〜500 チップ<br />BGMが流れます（右上の ♪ でオン・オフ）</p>
+<p class="note-small">所持コインはカジノ全体で共通です（1チップ＝1コイン）／ ベットは 10〜500 コイン<br />BGMが流れます（右上の ♪ でオン・オフ）</p>
 </div>
 </section>
 
@@ -510,7 +518,7 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <div class="bet-panel" id="bet-panel">
 <div class="bet-row">
 <span class="bet-label">ベット額</span>
-<span class="bet-amount"><span id="bet-amount">100</span> <small>チップ（10〜500）</small></span>
+<span class="bet-amount"><span id="bet-amount">100</span> <small>コイン（10〜500）</small></span>
 </div>
 <div class="chip-btns" id="chip-btns">
 <button class="chip-btn" type="button" data-bet="10">10</button>
@@ -527,8 +535,8 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <div class="action-row">
 <button class="action-btn btn-deal" id="btn-deal" type="button">カードを配る（BET）</button>
 </div>
+<div class="no-coins-note" id="no-coins-note">コインが足りなくてベットできません（最低ベット 10コイン）。<br />カフェのバイトや <b>BANK／カジノ内ATM</b> でコインを用意してね。</div>
 <div class="sub-row">
-<button class="ghost-btn" id="btn-refill" type="button" style="display:none">チップが足りない… 1,000にリセット</button>
 <button class="ghost-btn" id="btn-finish" type="button">おわる（結果画面へ）</button>
 </div>
 </div>
@@ -601,7 +609,7 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 <tr><td>引き分け</td><td>賭け金が戻ります</td></tr>
 <tr><td>負け・バースト</td><td>なし</td></tr>
 </table>
-<p>※ HITやSPLITのあとに21になっても、ブラックジャックにはならず通常の21として扱います。プレイヤーとディーラーが両方ブラックジャックのときは引き分けです。ベット額は10〜500チップ（単品版の仮設定）です。</p>
+<p>※ HITやSPLITのあとに21になっても、ブラックジャックにはならず通常の21として扱います。プレイヤーとディーラーが両方ブラックジャックのときは引き分けです。ベット額は10〜500コインです。所持コインはカジノ全体で共通で、ベットや勝敗はそのまま共有残高に反映されます（銀行に預けたコインはここでは使いません）。</p>
 <button class="big-btn" id="btn-rules-close" type="button" style="margin-top:8px">とじる</button>
 </dialog>
 
@@ -610,7 +618,40 @@ dialog td, dialog th{ border:1px solid var(--panel-line); padding:5px 9px; text-
 "use strict";
 var GAME_ID = 'blackjack';
 var SHARE_URL = 'https://1st-penguin1111.github.io/first-penguin-games/games.html';
-var MIN_BET = 10, MAX_BET = 500, START_CHIPS = 1000;
+var MIN_BET = 10, MAX_BET = 500;
+/* ---------- shared casino coins (casino_resort_preview_v2) ----------
+   所持コインはカジノリゾートマップと共有する。1チップ＝1カジノコイン。
+   このゲームは coins（手持ち）だけを読み書きし、bank（銀行預け）には触れない。
+   共有セーブがまだ無い場合は、マップ側の初期所持コイン 3,000 で初期化する。 */
+var CASINO_KEY = 'casino_resort_preview_v2';
+var CASINO_START_COINS = 3000;
+function casinoDefaultState(){
+return { coins: CASINO_START_COINS, bank: 0, classIdx: 0, area: 'casino', prayedDay: '', cafeDay: '', cafeDone: {}, cafeShifts: 0, cafeEarned: 0, owned: {}, placed: {}, tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {}, lastShopDay: '' };
+}
+function loadCasinoState(){
+try {
+var raw = localStorage.getItem(CASINO_KEY);
+if (raw) { var st = JSON.parse(raw); if (st && typeof st.coins === 'number' && isFinite(st.coins)) return st; }
+} catch(e){}
+var def = casinoDefaultState();
+try { localStorage.setItem(CASINO_KEY, JSON.stringify(def)); } catch(e){}
+return def;
+}
+function loadSharedCoins(){
+var st = loadCasinoState();
+return Math.max(0, Math.floor(st.coins));
+}
+/* chips の現在値を共有セーブへ即時保存する（coins 以外の項目は最新の保存内容を保持） */
+function persistCoins(){
+try {
+var st = null;
+var raw = localStorage.getItem(CASINO_KEY);
+if (raw) { try { st = JSON.parse(raw); } catch(e){ st = null; } }
+if (!st || typeof st !== 'object') st = casinoDefaultState();
+st.coins = chips;
+localStorage.setItem(CASINO_KEY, JSON.stringify(st));
+} catch(e){}
+}
 
 /* ---------- records (fpg_records_v1) ---------- */
 function loadRecords(){ try { return JSON.parse(localStorage.getItem('fpg_records_v1') || '{}');} catch(e){ return {};}}
@@ -618,7 +659,7 @@ function renderRecordBox(){
 var r = loadRecords()[GAME_ID];
 var box = document.getElementById('record-box');
 if (r && r.plays > 0) {
-box.innerHTML = 'あなたの記録：最高 <b>' + (r.best!= null? r.best.toLocaleString(): '―') + ' チップ</b> ／ ' + r.plays + ' ラウンド' + (r.cleared? ' ／ ✓ブラックジャック達成': '');
+box.innerHTML = 'あなたの記録：最高 <b>' + (r.best!= null? r.best.toLocaleString(): '―') + ' コイン</b> ／ ' + r.plays + ' ラウンド' + (r.cleared? ' ／ ✓ブラックジャック達成': '');
 } else {
 box.textContent = 'あなたの記録：記録なし';
 }
@@ -760,7 +801,7 @@ return wrap;
 }
 
 /* ---------- state ---------- */
-var chips = START_CHIPS;
+var chips = loadSharedCoins();
 var bet = 100;
 var deck = [];
 var dealerHand = [];
@@ -768,7 +809,7 @@ var hands = []; // [{cards:[], bet:n, done:bool, result:null|{kind,label,credit}
 var activeHand = 0;
 var splitUsed = false;
 var phase = 'betting'; // betting | playing | dealer | settled
-var session = { rounds:0, wins:0, bj:0, best:START_CHIPS};
+var session = { rounds:0, wins:0, bj:0, best:chips, start:chips};
 var flipping = false;   // hole-card flip in progress
 var flipSkip = null;    // tap-to-skip resolver while flipping
 
@@ -991,7 +1032,9 @@ bet = Math.max(MIN_BET, Math.min(MAX_BET, Math.min(n, Math.max(chips, MIN_BET)))
 el('bet-amount').textContent = fmt(bet);
 chipBtns.forEach(function(b){ b.classList.toggle('selected', parseInt(b.getAttribute('data-bet'), 10) === bet);});
 el('btn-deal').disabled = chips < MIN_BET || chipAnimating;
-el('btn-refill').style.display = chips < MIN_BET? '': 'none';
+var noCoins = chips < MIN_BET;
+var note1 = el('no-coins-note'); if (note1) note1.classList.toggle('show', noCoins);
+var note2 = el('start-no-coins'); if (note2) note2.classList.toggle('show', noCoins);
 renderBetPreview(bet !== prev);
 }
 chipBtns.forEach(function(b){
@@ -1000,10 +1043,7 @@ b.addEventListener('click', function(){ ensureAudio(); seChip(); setBet(parseInt
 el('bet-minus').addEventListener('click', function(){ setBet(bet - 10);});
 el('bet-plus').addEventListener('click', function(){ setBet(bet + 10);});
 el('bet-max').addEventListener('click', function(){ setBet(Math.min(MAX_BET, chips));});
-el('btn-refill').addEventListener('click', function(){
-chips = START_CHIPS; renderBalance(); setBet(100);
-setMsg('チップを <strong>1,000</strong> にリセットしたよ。また遊ぼう！');
-});
+/* （旧・単独リセットは廃止：残高はカジノ共有セーブと連動する） */
 
 function showBetPanel(){
 el('bet-panel').style.display = '';
@@ -1029,12 +1069,12 @@ el('btn-split').style.display = canSplit()? '': 'none';
 /* ---------- game flow ---------- */
 function startRound(){
 if (chipAnimating) return;
-if (chips < MIN_BET) { setMsg('チップが足りないよ。下のボタンでリセットしてね。'); return;}
+if (chips < MIN_BET) { setMsg('コインが足りなくてベットできません。カフェのバイトや <strong>BANK／カジノ内ATM</strong> でコインを用意してね。'); return;}
 if (bet > chips) setBet(chips);
 ensureAudio(); startBGM();
 var betAmt = bet;
 var fromPt = walletPoint(); // capture before the layout changes
-chips -= betAmt;
+chips -= betAmt; persistCoins();
 deck = buildDeck();
 dealerHand = [deck.pop(), deck.pop()];
 hands = [{ cards: [deck.pop(), deck.pop()], bet: betAmt, done: false, result: null}];
@@ -1044,7 +1084,7 @@ renderBetPreview(false);
 showPlayPanel();
 setPlayButtonsEnabled(false);
 seDeal();
-setMsg('チップをベット中…');
+setMsg('コインをベット中…');
 var stackEl = document.querySelector('.bet-stack[data-hand="0"]');
 if (stackEl) stackEl.style.visibility = 'hidden';
 chipAnimating = true;
@@ -1126,7 +1166,7 @@ ensureAudio(); seDeal();
 var hand = hands[0];
 var addBet = hand.bet;
 var fromPt = walletPoint(); // capture before re-render
-chips -= addBet; // 追加ベット = 元のベットと同額
+chips -= addBet; persistCoins(); // 追加ベット = 元のベットと同額
 splitUsed = true;
 var c1 = hand.cards[0], c2 = hand.cards[1];
 hands = [
@@ -1136,7 +1176,7 @@ hands = [
 activeHand = 0;
 renderAll(false); updateActionButtons(); renderBalance();
 setPlayButtonsEnabled(false);
-setMsg('<strong>SPLIT！</strong> 手札2へチップを追加中…');
+setMsg('<strong>SPLIT！</strong> 手札2へコインを追加中…');
 var stackEl = document.querySelector('.bet-stack[data-hand="1"]');
 if (stackEl) stackEl.style.visibility = 'hidden';
 chipAnimating = true;
@@ -1246,7 +1286,7 @@ else { title = '🤝 引き分け'; sePush();}
 renderAll(true);
 el('bet-panel').style.display = 'none';
 el('play-panel').style.display = 'none';
-setMsg(title + '　チップを精算中…');
+setMsg(title + '　コインを精算中…');
 
 /* ---- payout chip motion, per hand (runs in parallel across hands) ---- */
 chipAnimating = true;
@@ -1279,7 +1319,7 @@ return flyChips(fromPt, walletPoint(), credit, 'win');
 
 Promise.all(jobs).then(function(){
 chipAnimating = false;
-chips += totalCredit;
+chips += totalCredit; persistCoins();
 session.rounds++;
 if (anyWin) session.wins++;
 if (gotBJ) session.bj++;
@@ -1305,6 +1345,9 @@ if (flipping && flipSkip) flipSkip();
 el('btn-start').addEventListener('click', function(){
 if (chipAnimating) return;
 ensureAudio(); startBGM();
+/* ゲーム開始時に共有残高を読み直す（マップ側で増減していたらそれを反映） */
+chips = loadSharedCoins();
+if (session.rounds === 0) { session.start = chips; session.best = Math.max(session.best, chips); }
 showScreen('screen-game');
 showBetPanel();
 dealerHand = []; hands = [];
@@ -1321,24 +1364,27 @@ el('btn-stand').addEventListener('click', doStand);
 el('btn-split').addEventListener('click', doSplit);
 el('btn-next').addEventListener('click', function(){
 if (chipAnimating) return;
-if (chips < MIN_BET) { chips = START_CHIPS;}
 dealerHand = []; hands = [];
 el('dealer-cards').innerHTML = ''; el('player-hands').innerHTML = '';
 el('dealer-total').className = 'side-total';
 el('dealer-total').innerHTML = '<span class="side-total-num">？</span>';
 phase = 'betting';
 showBetPanel(); renderBalance(); setBet(Math.min(bet, Math.max(chips, MIN_BET)));
+if (chips < MIN_BET) {
+setMsg('コインが足りなくてベットできません。カフェのバイトや <strong>BANK／カジノ内ATM</strong> でコインを用意してね。');
+} else {
 setMsg('ベット額を決めて <strong>「カードを配る」</strong> を押してね！');
+}
 });
 
 function finishGame(){
 if (chipAnimating) return;
 el('end-detail').textContent =
-'最終チップ：' + fmt(chips) + '（スタート 1,000）\n' +
+'最終コイン：' + fmt(chips) + '（開始時 ' + fmt(session.start) + '）\n' +
 session.rounds + ' ラウンド遊んで、' + session.wins + ' 回勝ちました。' +
 (session.bj > 0? '\nブラックジャックは ' + session.bj + ' 回！すごい！': '');
 el('end-stats').innerHTML =
-'最高チップ <b>' + fmt(session.best) + '</b> ／ 勝利 <b>' + session.wins + '</b> 回 ／ BJ <b>' + session.bj + '</b> 回';
+'最高コイン <b>' + fmt(session.best) + '</b> ／ 勝利 <b>' + session.wins + '</b> 回 ／ BJ <b>' + session.bj + '</b> 回';
 refreshShareLinks();
 showScreen('screen-end');
 }
@@ -1347,7 +1393,7 @@ el('btn-finish2').addEventListener('click', finishGame);
 
 /* ---------- share ---------- */
 function buildShareText(){
-return 'ブラックジャック｜ファスペンカジノで遊んだよ！\n最終チップはでした🃏\nみんなもやってみてね！\n#ファーストペンギン #ファスゲー';
+return 'ブラックジャック｜ファスペンカジノで遊んだよ！\n最終コインは' + fmt(chips) + 'コインでした🃏\nみんなもやってみてね！\n#ファーストペンギン #ファスゲー';
 }
 function refreshShareLinks(){
 var text = buildShareText();
@@ -1364,6 +1410,7 @@ el('btn-rules-close').addEventListener('click', function(){ dlg.close();});
 
 renderRecordBox();
 renderBalance();
+if (chips < MIN_BET) { var sn = el('start-no-coins'); if (sn) sn.classList.add('show'); }
 })();
 </script>
 </body>
