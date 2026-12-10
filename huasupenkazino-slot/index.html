@@ -105,6 +105,9 @@ header.top{margin-bottom:6px}
 #feverMeter.on{display:block}
 #feverMeter .bar{height:10px;background:#10123a;border-radius:99px;overflow:hidden;margin-top:4px}
 #feverMeter .fill{height:100%;width:0%;background:linear-gradient(90deg,#ff5d8f,#ffd94d,#43e08a,#39c2ff);transition:width .4s}
+#feverSetRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+#feverSetBadge{display:inline-block;background:linear-gradient(180deg,#ffe97a,#ffb52e);color:#4a2c00;font-weight:900;font-size:14px;letter-spacing:.06em;border-radius:99px;padding:2px 12px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#feverChainNet{font-size:12px;font-weight:900;color:#ffd94d}
 #zoneInfo{display:none;margin-top:10px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:900;text-align:center}
 #zoneInfo.on{display:block}
 #rushMembers{display:none;gap:3px;justify-content:center;margin-top:6px;flex-wrap:wrap}
@@ -275,10 +278,10 @@ header.top{margin-bottom:6px}
 .jikai-text{font-family:"Yuji Syuku","Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",serif;font-size:clamp(34px,10.5vw,64px);line-height:1.35;text-align:center;transform:rotate(-3deg);color:#c8101e;-webkit-text-stroke:1.5px #7a0d14;paint-order:stroke fill;text-shadow:0 3px 0 rgba(255,217,77,.9),0 6px 18px rgba(0,0,0,.25);padding:0 12px;max-width:94%;overflow-wrap:break-word}
 /* ひび割れ：銃弾の着弾イメージ。1発目＝左側に局所ひび、2発目＝右側にも局所ひび、3発目＝中央に当たって画面全体が割れる */
 /* 画面全体のひび（3段階目）：実写ガラスひび（透過PNG）を画面いっぱいに広げる。3段階目だけがこの見せ方になる */
-.glasscrack{position:absolute;inset:0;background-image:url(assets/crack-glass.webp);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 6px rgba(160,210,255,.35));animation:crackIn .16s ease both}
+.glasscrack{position:absolute;inset:0;background-image:url(assets/crack-glass.png);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 6px rgba(160,210,255,.35));animation:crackIn .16s ease both}
 @keyframes crackIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
 /* 局所ひび（1・2段階目）：同じ実写ひびを着弾点中心の小さな円形パッチとしてだけ見せ、縁はマスクでフェードさせて画面全体へは広げない */
-.cracklocal{position:absolute;aspect-ratio:1;background-image:url(assets/crack-glass.webp);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 5px rgba(160,210,255,.35));-webkit-mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);transform:translate(-50%,-50%);animation:crackLocalIn .18s ease both}
+.cracklocal{position:absolute;aspect-ratio:1;background-image:url(assets/crack-glass.png);background-position:center;background-repeat:no-repeat;background-size:cover;pointer-events:none;filter:drop-shadow(0 0 5px rgba(160,210,255,.35));-webkit-mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);mask-image:radial-gradient(circle,#000 50%,rgba(0,0,0,.6) 65%,transparent 78%);transform:translate(-50%,-50%);animation:crackLocalIn .18s ease both}
 .cracklocal.hitL{left:25%;top:44%;width:47%}
 .cracklocal.hitR{left:75%;top:40%;width:47%}
 .cracklocal.stay{animation:none}
@@ -599,7 +602,7 @@ header.top{margin-bottom:6px}
 .tobe-cap.pop{animation:tobeCapPop .4s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes tobeCapPop{from{transform:scale(1.3);opacity:0}to{transform:scale(1);opacity:1}}
 /* ===== 逆転演出の入り（作り替え）：開始直後に画面全体が大きくシェイクし、続いて「！！！」のパチ文字ロゴが
-   奥から画面を割って迫ってくる。割れは既存の実写ガラスひび（crack-glass.webp）と破片で見せ、
+   奥から画面を割って迫ってくる。割れは既存の実写ガラスひび（crack-glass.png）と破片で見せ、
    ロゴは承認済み画像の透過版（text-bikkuri-cut.webp、黒背景を抜いたもの）を使う。
    そのあとは従来どおりの本体（8人の手→わたしたちは！→あきらめない！）へ入る ===== */
 /* ステージ内はフレックスで中央寄せ：本体の手の画像が画面の真ん中に来るようにする
@@ -716,7 +719,7 @@ body.full-lock{overflow:hidden}
     </div>
     <div id="machine">
       <div id="reels"></div>
-      <div id="feverMeter"><span id="feverLabel">FEVER 獲得 0 / 200（超えたら終了）</span><div class="bar"><div class="fill" id="feverFill"></div></div></div>
+      <div id="feverMeter"><div id="feverSetRow"><span id="feverSetBadge">1セット目</span><span id="feverChainNet">チェーン純増 +0 枚</span></div><span id="feverLabel">FEVER 獲得 0 / 200（超えたら終了）</span><div class="bar"><div class="fill" id="feverFill"></div></div></div>
       <div id="zoneInfo"></div>
       <div id="rushMembers"></div>
       <div id="tray"></div>
@@ -854,7 +857,17 @@ function newState(){
  return {chips:100,stock:0,lastWin:0,mode:"normal",feverPay:0,feverCap:200,feverNet:0,free:false,busy:false,started:false,
   spins:0,totalWon:0,feverCount:0,maxFever:0,refills:0,stage:0,secretNext:false,
   zoneLeft:0,rushShown:0,rushNet:0,sessionBest:100,over:false,hattenNext:false,feverNext:false,
-  jcLeft:0,jcHits:0,jcStockGiven:false};
+  jcLeft:0,jcHits:0,jcStockGiven:false,
+  /* FEVERセット数／チェーン純増（ユーザー要望 2026-12-10・訂正版）：
+     セット数＝FEVER（突入から終了まで）1回ごとに1カウント。初当たりFEVER＝1セット目、
+     そのFEVER終了後にストック消費・LAST JUDGMENT当選・RUSH経由・COME BACK経由で
+     次のFEVERに入るたびに+1する。JACKPOT CHANCEはFEVER中の出来事（別枠）なので
+     セット数は増やさない（カウントは startFever でのみ行う）。
+     feverSet＝進行中チェーンの現在セット数（0＝チェーンなし）、
+     chainNet＝進行中チェーン全体の純増（スロットコイン。FEVER中だけでなく
+     チェーン継続中のRUSH／COME BACKのベット・払い出しも含めた実純増）、
+     lastFeverSet／lastChainNet＝最後に完了したチェーンの記録（結果画面用） */
+  feverSet:0,chainNet:0,lastFeverSet:0,lastChainNet:0};
 }
 var S=newState();
 /* FEVER終了直後の誤タップ防止ガード：この時刻まではSPIN／結果ボタンのタップを受け付けない */
@@ -873,7 +886,7 @@ var RESUME_KEY="fasupen_slot_resume_v1";
 var pendingResume=null;
 function hasSpecialState(s){
  if(!s)return false;
- return s.mode==="fever"||s.mode==="rush"||s.mode==="comeback"||(s.jcLeft&&s.jcLeft>0)||(s.stock&&s.stock>0)||!!s.feverNext||!!s.hattenNext||!!s.secretNext;
+ return s.mode==="fever"||s.mode==="rush"||s.mode==="comeback"||(s.jcLeft&&s.jcLeft>0)||(s.stock&&s.stock>0)||!!s.feverNext||!!s.hattenNext||!!s.secretNext||(s.feverSet&&s.feverSet>0);
 }
 function clearResumeState(){
  try{ localStorage.removeItem(RESUME_KEY); }catch(e){}
@@ -890,7 +903,8 @@ function saveResumeState(){
      spins:S.spins,totalWon:S.totalWon,feverCount:S.feverCount,maxFever:S.maxFever,refills:S.refills,
      stage:S.stage,secretNext:!!S.secretNext,zoneLeft:S.zoneLeft,rushShown:S.rushShown,rushNet:S.rushNet,
      sessionBest:S.sessionBest,hattenNext:!!S.hattenNext,feverNext:!!S.feverNext,
-     jcLeft:S.jcLeft,jcHits:S.jcHits,jcStockGiven:!!S.jcStockGiven
+     jcLeft:S.jcLeft,jcHits:S.jcHits,jcStockGiven:!!S.jcStockGiven,
+     feverSet:S.feverSet,chainNet:S.chainNet,lastFeverSet:S.lastFeverSet,lastChainNet:S.lastChainNet
    };
    var lit=0;
    try{ if(typeof jcLit==="number")lit=jcLit; }catch(e){}
@@ -923,6 +937,7 @@ function showResumeModal(data){
  rows.push(["所持コイン",st.chips+" 枚"]);
  rows.push(["FEVERストック",st.stock+" 個"]);
  if(st.mode==="fever")rows.push(["FEVER 獲得 / 上限",st.feverPay+" / "+st.feverCap+" 枚"]);
+ if(st.feverSet>0){ rows.push(["FEVERセット数",st.feverSet+"セット目"]); rows.push(["チェーン純増",(st.chainNet>=0?"+":"")+(st.chainNet||0)+" 枚（スロットコイン）"]); }
  if(st.jcLeft>0)rows.push(["JACKPOT CHANCE 残り",st.jcLeft+" ゲーム（当選 "+(st.jcHits||0)+" 回）"]);
  if(st.mode==="rush")rows.push(["PENGUIN RUSH 残り",st.zoneLeft+" ゲーム"]);
  if(st.mode==="comeback")rows.push(["COME BACK CHANCE 残り",st.zoneLeft+" ゲーム"]);
@@ -936,12 +951,20 @@ function restoreResume(){
  if(!data)return;
  var st=data.state, base=newState();
  /* 保存値の検証：既知のキーだけを、型が合うものだけ取り込む */
- ["chips","stock","lastWin","feverPay","feverCap","feverNet","spins","totalWon","feverCount","maxFever","refills","stage","zoneLeft","rushShown","rushNet","sessionBest","jcLeft","jcHits"].forEach(function(k){
+ ["chips","stock","lastWin","feverPay","feverCap","feverNet","spins","totalWon","feverCount","maxFever","refills","stage","zoneLeft","rushShown","rushNet","sessionBest","jcLeft","jcHits","feverSet","chainNet","lastFeverSet","lastChainNet"].forEach(function(k){
    if(typeof st[k]==="number"&&isFinite(st[k]))base[k]=st[k];
  });
  if(st.mode==="fever"||st.mode==="rush"||st.mode==="comeback"||st.mode==="normal")base.mode=st.mode;
  base.free=!!st.free; base.secretNext=!!st.secretNext; base.hattenNext=!!st.hattenNext; base.feverNext=!!st.feverNext; base.jcStockGiven=!!st.jcStockGiven;
  base.stock=Math.max(0,Math.min(99,base.stock));
+ base.feverSet=Math.max(0,Math.floor(base.feverSet||0));
+ base.lastFeverSet=Math.max(0,Math.floor(base.lastFeverSet||0));
+ /* 旧バージョンの保存（セット数フィールド無し）からの移行：FEVER中なら進行中の1セット目として数え直す */
+ if(base.feverSet===0&&(base.mode==="fever"||base.mode==="rush"||base.mode==="comeback")){ base.feverSet=1; if(base.mode==="fever")base.chainNet=base.feverNet; }
+ /* 通常モードなのにセット数が残っている保存は、終了済みチェーンのリセット漏れ：
+    結果画面用（last*）へ移してからリセットし、再開後の初当たりFEVERが
+    2セット目以降として数えられたり、前のチェーンの純増を引き継いだりしないようにする */
+ if(base.mode==="normal"&&base.feverSet>0){ base.lastFeverSet=base.feverSet; base.lastChainNet=base.chainNet; base.feverSet=0; base.chainNet=0; }
  base.feverCap=Math.max(200,base.feverCap);
  base.chips=Math.max(0,base.chips);
  base.started=true; base.busy=false; base.over=false;
@@ -954,7 +977,7 @@ function restoreResume(){
  var rm=$("rushMembers"); if(rm){ rm.innerHTML=""; for(var k=0;k<S.rushShown&&k<7;k++){ var im=document.createElement("img"); im.src=poseImg(k,"cheer"); im.alt=MEMBERS[k].name; rm.appendChild(im); } }
  renderReels(buildGrid(null,0).grid);
  updateHUD(); slideKick();
- setMsg("続きから再開！ "+resumeModeLabel(S)+(S.mode==="fever"?"（獲得 "+S.feverPay+" / "+S.feverCap+"）":"")+" ─ SPINでそのまま遊べます");
+ setMsg("続きから再開！ "+resumeModeLabel(S)+(S.mode==="fever"?"（獲得 "+S.feverPay+" / "+S.feverCap+"）":"")+(S.feverSet>0?"・"+S.feverSet+"セット目（チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+"枚）":"")+" ─ SPINでそのまま遊べます");
  var sta=$("stageArea"); if(sta&&sta.scrollIntoView)sta.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function discardResume(){
@@ -1094,11 +1117,15 @@ function updateHUD(){
       ラベルの分母とバーの進みも上限に連動させ、上乗せで上限が増えたことが分かる形にする */
    $("feverLabel").textContent="FEVER 獲得 "+S.feverPay+" / "+S.feverCap+(S.feverCap>200?"（上乗せで上限UP！・超えたら終了）":"（超えたら終了）");
    $("feverFill").style.width=Math.min(100,S.feverPay/S.feverCap*100)+"%";
+   /* セット数表示：FEVER中は現在のセット数（例「3セット目」）とチェーン全体の純増を常時出す。
+      JC突入・当選ではこの表示は変わらない（JCはセット数に数えない） */
+   var fsb=$("feverSetBadge"); if(fsb)fsb.textContent=(S.feverSet>0?S.feverSet:1)+"セット目";
+   var fcn=$("feverChainNet"); if(fcn)fcn.textContent="チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+" 枚";
  }
  var zi=$("zoneInfo");
  if(S.jcLeft>0){zi.className="on";zi.textContent="JACKPOT CHANCE 残り "+S.jcLeft+" ゲーム"+(S.jcHits>0?"（当選 "+S.jcHits+" 回）":"");}
- else if(S.mode==="rush"){zi.className="on";zi.textContent="PENGUIN RUSH 残り "+S.zoneLeft+" ゲーム";}
- else if(S.mode==="comeback"){zi.className="on";zi.textContent="COME BACK CHANCE 残り "+S.zoneLeft+" ゲーム";}
+ else if(S.mode==="rush"){zi.className="on";zi.textContent="PENGUIN RUSH 残り "+S.zoneLeft+" ゲーム"+(S.feverSet>0?"｜"+S.feverSet+"セット目まで｜チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+"枚":"");}
+ else if(S.mode==="comeback"){zi.className="on";zi.textContent="COME BACK CHANCE 残り "+S.zoneLeft+" ゲーム"+(S.feverSet>0?"｜"+S.feverSet+"セット目まで｜チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+"枚":"");}
  else zi.className="";
  /* COME BACK CHANCE中だけ、演出ゾーン左上にロゴ＋残りゲーム数を常時表示する */
  var cb=$("cbBadge");
@@ -2397,11 +2424,28 @@ async function playPreFx(r){
 
 /* ================= ゲーム進行 ================= */
 async function startFever(fromChain){
+ /* セット数のカウントはここでのみ行う：FEVER1回（突入〜終了）＝1セット。
+    初当たり（チェーンなし→FEVER）で1セット目・chainNetを0に初期化し、
+    チェーン継続中（ストック消費／LAST JUDGMENT当選／RUSH経由／COME BACK経由）の
+    FEVER再突入では+1してchainNetは引き継ぐ。
+    JACKPOT CHANCEは startFever を通らないFEVER中の出来事なので、ここを通らず
+    セット数は増えない（訂正版仕様） */
+ if(S.feverSet>0){ S.feverSet++; }
+ else { S.feverSet=1; S.chainNet=0; }
  S.mode="fever"; S.feverPay=0; S.feverCap=200; S.feverNet=0; S.feverCount++;
  S.jcLeft=0; jcBgHide(); /* 新しいFEVERはJCなしで始める */
  updateHUD(); slideKick(); /* 背景をFEVER専用画像へ即切替 */
  if(!fromChain)await FX.feverStart();
- else { setMsg("ストック消費！ FEVER連チャン！"); jingle("fever"); await wait(900); }
+ else { setMsg("ストック消費！ FEVER連チャン！ "+S.feverSet+"セット目！"); jingle("fever"); await wait(900); }
+ if(S.feverSet>1)setMsg(S.feverSet+"セット目 突入！（チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+"枚）");
+}
+/* チェーン終了の確定処理（共通）：進行中チェーンのセット数／チェーン純増を
+   結果画面用（lastFeverSet／lastChainNet）へ移してからリセットする。
+   チェーンが途切れる経路はすべてここを通すこと。ここを通さずに通常状態へ戻ると、
+   終了済みチェーンが結果画面で「進行中」と表示され、次の初当たりFEVERが
+   2セット目以降として数えられ、前のチェーンの純増まで引き継がれてしまう */
+function finishChain(){
+ if(S.feverSet>0){ S.lastFeverSet=S.feverSet; S.lastChainNet=S.chainNet; S.feverSet=0; S.chainNet=0; }
 }
 async function feverEndChain(){
  /* FEVER終了でモードが切り替わる境界：FEVER中に立った「次ゲームへの約束」
@@ -2412,15 +2456,24 @@ async function feverEndChain(){
  S.hattenNext=false; S.feverNext=false; S.secretNext=false;
  /* FEVER終了時：ストック→連チャン／なければ審判フロー */
  await wait(600);
- if(S.stock>0){ S.stock--; await startFever(true); return; }
- var win=chance(1/2);
- await FX.judgment(win,S.feverNet);
- if(win){ await startFever(false); return; }
- S.mode="rush"; S.zoneLeft=8; S.rushShown=0; S.rushNet=0;
- syncRushFx();
- $("rushMembers").innerHTML="";
- await FX.zoneBanner("PENGUIN RUSH","");
+ var continued=false; /* 継続先（ストック消費／LAST JUDGMENT当選／RUSH）が確定したか */
+ if(S.stock>0){ S.stock--; await startFever(true); continued=true; }
+ else{
+   var win=chance(1/2);
+   await FX.judgment(win,S.feverNet);
+   if(win){ await startFever(false); continued=true; }
+   else{
+     S.mode="rush"; S.zoneLeft=8; S.rushShown=0; S.rushNet=0;
+     syncRushFx();
+     $("rushMembers").innerHTML="";
+     await FX.zoneBanner("PENGUIN RUSH","");
+     continued=true;
+   }
+ }
  updateHUD();
+ /* 継続先が無いことが確定した時点でチェーン終了：現在のセット数とチェーン純増を
+    結果画面用に保存してからリセットする（チェーンが続く間はリセットしない） */
+ if(!continued)finishChain();
 }
 async function spin(){
  if(S.busy||S.over||!S.started)return;
@@ -2437,6 +2490,7 @@ async function spin(){
    S.chips-=3;
    if(S.mode==="rush")S.rushNet-=3;
    if(S.mode==="fever")S.feverNet-=3; /* FEVER中のベットは純獲得から差し引く */
+   if(S.feverSet>0)S.chainNet-=3; /* チェーン進行中はベットもチェーン純増に反映する（FEVER／RUSH／COME BACK共通） */
  } else S.free=false;
  S.busy=true; S.spins++; S.lastWin=0;
  updateHUD();
@@ -2474,7 +2528,9 @@ async function spin(){
  }
  /* JACKPOT CHANCE中：毎ゲーム1回抽選（1/10）。当選でネオン星が1つずつ虹色に点灯（累積）。
     ストック付与（ユーザー決定 2026-12-10）：そのJCの初当選で+5、以後は当選のたびに+1ずつ加算
-    （5ゲーム全当選でもJC1回で最大+9まで）。JCの抽選結果は払い出しではなく、FEVERの終了上限判定にも含めない */
+    （5ゲーム全当選でもJC1回で最大+9まで）。JCの抽選結果は払い出しではなく、FEVERの終了上限判定にも含めない。
+    JCはFEVER中の出来事（別枠）なので、セット数（S.feverSet）は増やさない。JCで得たストックを
+    消費して次のFEVERに入ったときに、そのFEVERが次のセットとしてカウントされる */
  if(jcGame){
    S.jcLeft--;
    if(chance(1/10)){
@@ -2503,6 +2559,7 @@ async function spin(){
  if(gained>0){
    S.chips+=gained; S.totalWon+=gained; jingle(r.uwase?"big":"coin");
    if(inFever){ S.feverPay+=gained; S.feverNet+=gained; }
+   if(S.feverSet>0)S.chainNet+=gained; /* チェーン進行中の払い出しはチェーン純増へ（遷移前の判定なので、この回転をきっかけに始まる新チェーンには含めない） */
  } else if(r.uwase>0){ jingle("big"); }
  S.lastWin=gained;
  if(r.free){ S.free=true; }
@@ -2561,6 +2618,9 @@ async function spin(){
    S.busy=false; updateHUD(); return;
  }
  if(S.mode==="comeback"&&S.zoneLeft<=0){
+   /* チェーン完全終了：FEVERに戻ることなく通常へ戻ったら、チェーン記録を
+      結果画面用（last*）へ移してからセット数／チェーン純増をリセットする */
+   finishChain();
    S.mode="normal"; setMsg("通常モードにもどりました");
    S.busy=false; updateHUD(); return;
  }
@@ -2568,7 +2628,7 @@ async function spin(){
  if(r.fever&&!inFever){ await startFever(false); S.busy=false; updateHUD(); return; }
  /* 秘密の合図が出たゲーム自体はここでFEVERに入らない（確定は次ゲーム。予約は playPreFx で立て済み） */
  if(inFever&&S.feverPay>S.feverCap){
-   setMsg("FEVER終了！ このFEVERの純獲得 "+(S.feverNet>=0?"+":"")+S.feverNet+"枚");
+   setMsg("FEVER終了！ "+(S.feverSet>0?S.feverSet+"セット目終了・":"")+"このFEVERの純獲得 "+(S.feverNet>=0?"+":"")+S.feverNet+"枚（チェーン純増 "+(S.chainNet>=0?"+":"")+S.chainNet+"枚）");
    if(S.feverPay>S.maxFever)S.maxFever=S.feverPay;
    await wait(1000);
    S.mode="normal"; S.jcLeft=0; jcBgHide(); /* JC中にFEVERが終わったらJCも終了し、背景を戻す */
@@ -2651,22 +2711,32 @@ function saveRecord(){
 function showResult(lead){
  stopAuto(); /* 結果画面への遷移でオートは自動停止 */
  S.over=true;
+ /* セッション終了＝チェーンもここで終了確定：進行中扱いのまま結果画面に出すと
+    終了済みチェーンが「進行中」と表示されてしまうので、先に結果画面用へ移してリセットする
+    （ゲームオーバーでチェーン途中のまま終わる経路もここで同じリセットが効く） */
+ finishChain();
  clearResumeState(); /* 結果画面に進んだら途中状態は解消＝保存をクリアする */
  $("cbBadge").className=""; /* 結果画面ではCOME BACK常時表示ロゴを消す */
  saveRecord();
  $("resultLead").textContent=lead||"おつかれさまでした！";
+ /* セット数／チェーン純増は、進行中チェーンがあればそのチェーンを、
+    無ければ最後に完了したチェーンを表示する（チェーンが一度も無ければ0） */
+ var dispSet=S.feverSet>0?S.feverSet:(S.lastFeverSet||0);
+ var dispNet=S.feverSet>0?S.chainNet:(S.lastChainNet||0);
  var rows=[
    ["最終チップ",S.chips+" 枚"],
    ["総回転数",S.spins+" 回"],
    ["総獲得チップ",S.totalWon+" 枚"],
    ["FEVER回数",S.feverCount+" 回"],
+   ["FEVERセット数",dispSet+" セット"+(S.feverSet>0?"（進行中）":"")],
+   ["FEVERチェーン純増",(dispNet>=0?"+":"")+dispNet+" 枚（スロットコイン）"],
    ["FEVER最大払い出し",S.maxFever+" 枚"],
    ["最高所持チップ",S.sessionBest+" 枚"],
    ["カジノコインへの反映",(casinoSessionDelta>=0?"+":"")+casinoSessionDelta+" 枚（3スロットコイン＝1カジノコイン）"],
    ["カジノコイン残高",loadCasinoState().coins.toLocaleString()+" 枚"]
  ];
  $("resultTable").innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
- var text="ファスペンカジノ SLOTで遊んだよ！ FEVER "+S.feverCount+"回・最終チップ "+S.chips+"枚 #ファーストペンギン #ファスゲー";
+ var text="ファスペンカジノ SLOTで遊んだよ！ FEVER "+S.feverCount+"回・最終チップ "+S.chips+"枚"+(dispSet>0?"・FEVER "+dispSet+"セット／チェーン純増 "+(dispNet>=0?"+":"")+dispNet+"枚":"")+" #ファーストペンギン #ファスゲー";
  $("shareX").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(text);
  $("shareLine").href="https://line.me/R/share?text="+encodeURIComponent(text);
  $("resultModal").className="modal on";
@@ -2743,7 +2813,7 @@ function slideKick(){ slideStep(); }
 setInterval(slideStep,3400);
 
 /* ================= init ================= */
-["assets/slot-banner.webp","assets/sym-seven.webp","assets/sym-bell.webp","assets/sym-replay.webp","assets/sym-dot.webp","assets/sym-cherry-kasago.webp","assets/sym-cherry-ukyo.webp","assets/sym-cherry-gyarupiyo.webp","assets/sym-cherry-happi.webp","assets/sym-melon-haibisukasu.webp","assets/sym-melon-pony.webp","assets/sym-melon-pompom.webp","assets/sym-melon-nyaronpan.webp","assets/yt.jpg","assets/hands-sky.jpg","assets/hands-white.jpg","assets/hands-silhouette.jpg","assets/hands-meadow.jpg","assets/daily-classroom.webp","assets/daily-park.webp","assets/daily-town.webp","assets/daily-filming.webp","assets/daily-meal.webp","assets/door-normal.jpg","assets/door-iron.jpg","assets/door-red.jpg","assets/door-gold.jpg","assets/door-rainbow.jpg","assets/door-text-chance-cut.webp","assets/door-text-hatten-cut.webp","assets/door-text-atsui-cut.webp","assets/door-text-gekiatsu-cut.webp","assets/door-text-kakutei-cut.webp","assets/door-text-fasupen-cut.webp","assets/door-text-yattane-cut.webp","assets/door-text-jikai-red-cut.webp","assets/door-text-jikai-rainbow-cut.webp","assets/jikai-text-fasupen-cut.webp","assets/jikai-text-100man-cut.webp","assets/text-bikkuri-cut.webp","assets/tobe-title-gold-cut.webp","assets/rev-watashitachiha-cut.webp","assets/rev-akiramenai-cut.webp","assets/crack-glass.webp","assets/next-blue.webp","assets/next-red.webp"].forEach(function(s){var pi=new Image();pi.src=s;});
+["assets/slot-banner.webp","assets/sym-seven.webp","assets/sym-bell.webp","assets/sym-replay.webp","assets/sym-dot.webp","assets/sym-cherry-kasago.webp","assets/sym-cherry-ukyo.webp","assets/sym-cherry-gyarupiyo.webp","assets/sym-cherry-happi.webp","assets/sym-melon-haibisukasu.webp","assets/sym-melon-pony.webp","assets/sym-melon-pompom.webp","assets/sym-melon-nyaronpan.webp","assets/yt.jpg","assets/hands-sky.jpg","assets/hands-white.jpg","assets/hands-silhouette.jpg","assets/hands-meadow.jpg","assets/daily-classroom.webp","assets/daily-park.webp","assets/daily-town.webp","assets/daily-filming.webp","assets/daily-meal.webp","assets/door-normal.jpg","assets/door-iron.jpg","assets/door-red.jpg","assets/door-gold.jpg","assets/door-rainbow.jpg","assets/door-text-chance-cut.webp","assets/door-text-hatten-cut.webp","assets/door-text-atsui-cut.webp","assets/door-text-gekiatsu-cut.webp","assets/door-text-kakutei-cut.webp","assets/door-text-fasupen-cut.webp","assets/door-text-yattane-cut.webp","assets/door-text-jikai-red-cut.webp","assets/door-text-jikai-rainbow-cut.webp","assets/jikai-text-fasupen-cut.webp","assets/jikai-text-100man-cut.webp","assets/text-bikkuri-cut.webp","assets/tobe-title-gold-cut.webp","assets/rev-watashitachiha-cut.webp","assets/rev-akiramenai-cut.webp","assets/crack-glass.png","assets/next-blue.webp","assets/next-red.webp"].forEach(function(s){var pi=new Image();pi.src=s;});
 MEMBERS.forEach(function(m){var pi=new Image();pi.src=m.photo;var ti=new Image();ti.src=m.talk;});
 /* キャラシートのポーズ切り出しとFEVER背景も先読みしておく */
 ["fruit","surprised","cheer","point","jump"].forEach(function(p){MEMBERS.forEach(function(m,i){var pi=new Image();pi.src=poseImg(i,p);var ci=new Image();ci.src=poseCutImg(i,p);});});
