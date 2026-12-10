@@ -116,6 +116,10 @@
         letter-spacing:.34em; color:#e8c877; text-shadow:0 1px 2px #000;
       }
       .start-actions{ display:flex; flex-direction:column; gap:8px; margin:10px 0 2px; }
+      .start-coins{
+        text-align:center; margin:8px 0 0; font-weight:900; font-size:16px; color:var(--gold);
+      }
+      .start-coins small{ display:block; font-size:12px; font-weight:700; color:var(--ink-dim); margin-top:2px; }
       .map-btn{
         display:grid; place-items:center; text-align:center; text-decoration:none;
         border:1px solid #f5c54288; background:#ffffff14; color:var(--ink);
@@ -404,6 +408,7 @@
           <button class="big-btn" id="btn-start">ゲームスタート</button>
           <a class="map-btn" href="../casino-resort-map/" onclick="writeCasinoGoto()">カジノに戻る</a>
         </div>
+        <p class="start-coins" id="start-coins">所持コイン ―<small>カジノリゾートと共有のコインで遊びます（1チップ＝1コイン）</small></p>
         <p class="subtitle">0〜18の19ポケット ／ チップを置いて、ボールの運命を待とう！</p>
         <div class="hero-card">
           <div class="hero-photo" role="img" aria-label="カジノのルーレットテーブル"></div>
@@ -412,6 +417,7 @@
             <p>⏱️ ベット時間は <b>30秒</b>。BETボタンで確定、時間切れでも自動で締め切るよ。</p>
             <p>🟢 <b>0は緑</b>。赤・黒／奇数・偶数／LOW・HIGH／範囲では 0 はハズレ。数字指定で 0 を選んだときだけ当たるよ。</p>
             <p>💰 合計ベットは <b>10〜500チップ</b>。CLEAR＝全部取り消し、REPEAT＝前回と同じ賭け、DOUBLE＝賭け金を2倍。</p>
+            <p>🪙 所持コインは <b>カジノリゾート（マップ）と共有</b>。ベットすると減って、勝つと増えるよ。銀行に預けたコインはここでは使えないよ。</p>
           </div>
           <table class="paytable">
             <tr><th>賭け方</th><th>当たり条件</th><th>払い戻し</th></tr>
@@ -432,8 +438,8 @@
       <section class="screen" id="scr-bet">
         <div class="hud">
           <div class="hud-box">
-            <div class="lbl">所持チップ</div>
-            <div class="val" id="hud-balance">1000</div>
+            <div class="lbl">所持コイン</div>
+            <div class="val" id="hud-balance">0</div>
           </div>
           <div class="hud-box">
             <div class="lbl">合計ベット（10〜500）</div>
@@ -537,8 +543,8 @@
           <h2>🎡 ルーレット 結果</h2>
           <p id="end-comment" style="font-weight:700; margin:0;"></p>
           <div class="end-stats">
-            <div class="st"><div class="l">最終チップ</div><div class="v" id="end-balance">1000</div></div>
-            <div class="st"><div class="l">最高チップ</div><div class="v" id="end-best">1000</div></div>
+            <div class="st"><div class="l">所持コイン</div><div class="v" id="end-balance">0</div></div>
+            <div class="st"><div class="l">最高コイン</div><div class="v" id="end-best">0</div></div>
             <div class="st"><div class="l">プレイ回数</div><div class="v" id="end-plays">0</div></div>
             <div class="st"><div class="l">勝ちラウンド</div><div class="v" id="end-wins">0</div></div>
           </div>
@@ -592,15 +598,51 @@
         return BET_DEFS[key];
       }
 
-      var MIN_BET = 10, MAX_BET = 500, START_CHIPS = 1000, BET_TIME = 30;
+      var MIN_BET = 10, MAX_BET = 500, BET_TIME = 30;
+
+      /* ================= カジノ共有残高（マップと連動） =================
+         所持コインはカジノリゾートマップと共有する保存 casino_resort_preview_v2 の coins。
+         1チップ＝1カジノコイン（換算なし）。ベットで減り、勝利で増え、その場で共有保存へ書き戻す。
+         銀行に預けたコイン（bank）にはこのゲームからは触れない。
+         共有保存がまだ無い場合は、マップ側の初期所持コイン（3000）で初期化する。 */
+      var CASINO_KEY = 'casino_resort_preview_v2';
+      var SHARED_INIT_COINS = 3000;
+      function casinoDefaultState(){
+        return { coins: SHARED_INIT_COINS, bank: 0, classIdx: 0, area: 'casino',
+          prayedDay: '', cafeDay: '', cafeDone: {}, cafeShifts: 0, cafeEarned: 0,
+          owned: {}, placed: {}, tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {}, lastShopDay: '' };
+      }
+      function loadSharedCoins(){
+        try {
+          var raw = localStorage.getItem(CASINO_KEY);
+          if (raw){
+            var st = JSON.parse(raw);
+            if (st && typeof st.coins === 'number' && isFinite(st.coins)) return Math.max(0, Math.floor(st.coins));
+          }
+        } catch(e){}
+        return SHARED_INIT_COINS;
+      }
+      function saveSharedCoins(){
+        try {
+          var st = null;
+          var raw = localStorage.getItem(CASINO_KEY);
+          if (raw){ try { st = JSON.parse(raw); } catch(e){ st = null; } }
+          if (!st || typeof st !== 'object') st = casinoDefaultState();
+          st.coins = S.balance; // coins だけを更新し、bank など他の項目はそのまま保持する
+          localStorage.setItem(CASINO_KEY, JSON.stringify(st));
+        } catch(e){}
+      }
 
       var S = {
-        balance: START_CHIPS, bets: {}, lastBets: null,
+        balance: 0, bets: {}, lastBets: null,
         chip: 10, phase: 'idle', // idle | betting | spinning | result
         timeLeft: BET_TIME, timerId: null,
-        plays: 0, wins: 0, bestBalance: START_CHIPS, sessionNewRecord: false,
+        plays: 0, wins: 0, bestBalance: 0, startBalance: 0, sessionNewRecord: false,
         ballAngle: 0, rotorAngle: 0, muted: false
       };
+      S.balance = loadSharedCoins();
+      S.bestBalance = S.balance;
+      S.startBalance = S.balance;
       function totalBet(){
         var t = 0; for (var k in S.bets) t += S.bets[k];
         return t;
@@ -612,11 +654,15 @@
         try { return JSON.parse(localStorage.getItem('fpg_records_v1') || '{}'); }
         catch(e){ return {}; }
       }
+      function refreshStartCoins(){
+        var el = document.getElementById('start-coins');
+        if (el) el.innerHTML = '所持コイン ' + loadSharedCoins() + '<small>カジノリゾートと共有のコインで遊びます（1チップ＝1コイン）</small>';
+      }
       function renderRecordBox(){
         var r = loadRecords()[GAME_ID];
         var box = document.getElementById('record-box');
         if (r && r.plays > 0){
-          box.textContent = 'あなたの記録：最高 ' + (r.best != null ? r.best + 'チップ' : '―') + ' ／ ' + r.plays + '回プレイ' + (r.cleared ? ' ／ ✓ 2000チップ到達' : '');
+          box.textContent = 'あなたの記録：最高 ' + (r.best != null ? r.best + 'コイン' : '―') + ' ／ ' + r.plays + '回プレイ' + (r.cleared ? ' ／ ✓ 2000コイン到達' : '');
         } else {
           box.textContent = 'あなたの記録：記録なし';
         }
@@ -884,14 +930,15 @@
       // ================= ベット操作 =================
       function tryPlace(key, amount, silent){
         var total = totalBet();
-        if (S.balance < amount){ if(!silent) toast('チップが足りないよ'); return false; }
+        if (S.balance < amount){ if(!silent) toast('コインが足りないよ'); return false; }
         if (total + amount > MAX_BET){ if(!silent) toast('合計ベットは最大 ' + MAX_BET + ' チップまで'); return false; }
         S.bets[key] = (S.bets[key] || 0) + amount;
         S.balance -= amount;
+        saveSharedCoins();
         return true;
       }
       function clearBets(refund){
-        if (refund) S.balance += totalBet();
+        if (refund && totalBet() > 0){ S.balance += totalBet(); saveSharedCoins(); }
         S.bets = {};
       }
       function placeSet(set, multiplier){
@@ -930,19 +977,21 @@
 
       // ================= ラウンド進行 =================
       function startRound(){
-        S.phase = 'betting';
         S.bets = {};
         showScreen('scr-bet');
         document.getElementById('breakdown').classList.remove('on');
         document.getElementById('result-banner').classList.remove('on');
         document.querySelectorAll('.spot.hit').forEach(function(s){ s.classList.remove('hit'); });
         if (S.balance < MIN_BET){
-          setStatus('チップが足りない…！ <span class="win">救済チップ +1000</span> を受け取ったよ');
-          S.balance += 1000;
-          toast('救済チップ +1000');
-        } else {
-          setStatus('チップを選んで、賭ける場所をタップ！');
+          // 共有コインが最低ベット額に満たない：ベット不可。救済チップは出さない
+          S.phase = 'idle';
+          setStatus('コインが足りないよ（所持 ' + S.balance + ' コイン）。ベットには最低 ' + MIN_BET + ' コイン必要だよ。カフェのバイトや BANK／カジノ内ATM でコインを用意してね');
+          refreshHUD();
+          refreshTimer();
+          return;
         }
+        S.phase = 'betting';
+        setStatus('チップを選んで、賭ける場所をタップ！');
         refreshHUD();
         startTimer();
       }
@@ -1062,6 +1111,7 @@
           });
         }
         S.balance += payout;
+        saveSharedCoins();
         S.plays += 1;
         if (anyWin) S.wins += 1;
         if (S.balance > S.bestBalance) S.bestBalance = S.balance;
@@ -1101,7 +1151,7 @@
 
         if (payout > 0) sndWin(payout >= betTotal * 3); else sndLose();
         refreshHUD();
-        document.getElementById('result-balance').textContent = '所持チップ ' + S.balance;
+        document.getElementById('result-balance').textContent = '所持コイン ' + S.balance;
         showScreen('scr-result');
       }
 
@@ -1113,15 +1163,15 @@
         document.getElementById('end-best').textContent = S.bestBalance;
         document.getElementById('end-plays').textContent = S.plays;
         document.getElementById('end-wins').textContent = S.wins;
-        var diff = S.balance - START_CHIPS;
+        var diff = S.balance - S.startBalance;
         document.getElementById('end-comment').textContent =
           S.plays === 0 ? 'まだ回してないよ。1回転から運試し！' :
-          diff > 0 ? '🎉 +' + diff + ' チップ！ ルーレットの神様が味方した！' :
-          diff < 0 ? diff + ' チップ… 次はきっと赤が来る！（はず）' :
-          '±0 チップ。とんとん勝負だったね。';
+          diff > 0 ? '🎉 +' + diff + ' コイン！ ルーレットの神様が味方した！' :
+          diff < 0 ? diff + ' コイン… 次はきっと赤が来る！（はず）' :
+          '±0 コイン。とんとん勝負だったね。';
         document.getElementById('end-newrecord').style.display = S.sessionNewRecord ? '' : 'none';
         var text = '🎡 ファスペンカジノ「ルーレット」単品で遊んだよ！\n' +
-          '最終 ' + S.balance + ' チップ（' + S.plays + ' 回転 ／ 勝ち ' + S.wins + ' ラウンド）\n' +
+          '最終 ' + S.balance + ' コイン（' + S.plays + ' 回転 ／ 勝ち ' + S.wins + ' ラウンド）\n' +
           '#ファーストペンギン #ファスゲー';
         var SHARE_URL = 'https://1st-penguin1111.github.io/first-penguin-games/games.html';
         document.getElementById('btn-share-x').href =
@@ -1130,14 +1180,21 @@
           'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(text);
         showScreen('scr-end');
         renderRecordBox();
+        refreshStartCoins();
       }
 
       // ================= イベント =================
-      document.getElementById('btn-start').addEventListener('click', function(){
-        audio(); startBGM();
-        S.balance = START_CHIPS; S.plays = 0; S.wins = 0; S.bestBalance = START_CHIPS;
+      // セッション開始：共有残高を読み込み直す（ゲーム単独の初期チップは持たない）
+      function beginSession(){
+        S.balance = loadSharedCoins();
+        saveSharedCoins(); // 共有保存がまだ無い場合はマップ初期値（3000）で作成しておく
+        S.plays = 0; S.wins = 0; S.bestBalance = S.balance; S.startBalance = S.balance;
         S.lastBets = null; S.sessionNewRecord = false;
         document.getElementById('history-balls').innerHTML = '';
+      }
+      document.getElementById('btn-start').addEventListener('click', function(){
+        audio(); startBGM();
+        beginSession();
         showScreen('scr-bet');
         startRound();
       });
@@ -1183,9 +1240,7 @@
         showEnd();
       });
       document.getElementById('btn-again').addEventListener('click', function(){
-        S.balance = START_CHIPS; S.plays = 0; S.wins = 0; S.bestBalance = START_CHIPS;
-        S.lastBets = null; S.sessionNewRecord = false;
-        document.getElementById('history-balls').innerHTML = '';
+        beginSession();
         showScreen('scr-bet');
         startRound();
       });
@@ -1200,6 +1255,7 @@
       buildLogoWheel();
       buildNumGrid();
       renderRecordBox();
+      refreshStartCoins();
       refreshHUD();
     </script>
   </body>
