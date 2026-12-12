@@ -183,6 +183,14 @@ header{display:flex;align-items:center;gap:8px;padding:4px 2px 8px}
 /* ---------- message / timer ---------- */
 .msg{margin:9px 2px 0;text-align:center;font-weight:900;font-size:15px;line-height:1.5;min-height:22px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .msg .sub{display:block;font-size:12px;font-weight:500;color:#cfeeda;margin-top:2px}
+/* ---------- reward toast (christmas / rare furniture grants) ---------- */
+.reward-toasts{position:fixed;top:max(env(safe-area-inset-top,0px),10px);left:50%;transform:translateX(-50%);
+  z-index:60;width:min(92vw,420px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.reward-toast{background:rgba(6,38,24,.94);border:1px solid var(--gold);border-radius:999px;
+  padding:8px 18px;font-size:13.5px;font-weight:700;letter-spacing:.04em;color:#ffe9a8;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);animation:toastIn .3s ease both;transition:opacity .35s ease,transform .35s ease}
+.reward-toast.out{opacity:0;transform:translateY(-6px)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 /* compact timer: slim bar + small pill at the edge, takes almost no table space */
 .timer-row{display:none;align-items:center;gap:8px;margin:7px 2px 0;height:20px}
 .timer-row.on{display:flex}
@@ -268,12 +276,13 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
   .cards{min-height:76px}
 }
 @media (prefers-reduced-motion: reduce){
-  .card.deal-in,.card.reveal,.fx-main,.fx-hand,.fx-gain,.fx-sub{animation:none!important}
+  .card.deal-in,.card.reveal,.fx-main,.fx-hand,.fx-gain,.fx-sub,.reward-toast{animation:none!important}
   *{transition:none!important}
 }
 </style>
 </head>
 <body>
+<div class="reward-toasts" id="rewardToasts" aria-live="polite"></div>
 <div class="wrap">
 
   <header>
@@ -378,6 +387,7 @@ function sharedDefault(){
     prayedDay: "", cafeDay: "", cafeDone: {}, cafeShifts: 0, cafeEarned: 0,
     owned: {}, placed: {},
     tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {},
+    xmasDaily: {date:"", tickets:{}, orns:{}},
     lastShopDay: ""
   };
 }
@@ -401,6 +411,101 @@ function saveShared(){
     else { sharedSave = sharedDefault(); sharedSave.coins = chips; }
     localStorage.setItem(SHARED_KEY, JSON.stringify(sharedSave));
   }catch(e){}
+}
+
+/* ================= PLAY REWARDS =================
+   1プレイ（初期ベットで開始した1ハンド）ごとの付与判定。
+   ・クリスマス期間（2026-12-15〜12-24、日本時間）のみ：
+     チケットはその日ポーカーを初めてプレイしたときに1枚
+     （1ゲーム1日1枚・期間合計最大50枚）、オーナメントは
+     1ハンドごとに1/10（ポーカーでは1日1個まで・累計30個まで）。
+   ・レア家具ドロップ（常時）：カジノクラスに応じた確率で、
+     未所持のレア家具20種（ハートの／スペードの／クローバーの／
+     ダイヤの × ソファ／ベッド／壁紙／テーブル／絨毯）から
+     ランダムに1つ。率はゲーム内に表示しない。
+   付与は共有セーブへ即時保存し、他項目はそのまま保持する。
+   日次判定の記録は5本共通の形で共有セーブに持つ：
+   xmasDaily {date, tickets:{poker:1}, orns:{poker:1}}
+   （ゲームIDは slot / poker / blackjack / war / roulette）。 */
+var XMAS_START_YMD = 20261215, XMAS_END_YMD = 20261224;
+var RARE_SERIES = ["ハートの","スペードの","クローバーの","ダイヤの"];
+var FURN_CATS = ["ソファ","ベッド","壁紙","テーブル","絨毯"];
+var RARE_DROP_DENOM = [200,160,130,100,80,60]; /* ROYAL STAR→LEGEND */
+function jstToday(){
+  var d = new Date(Date.now() + 9*60*60*1000); /* JST = UTC+9 */
+  var y = d.getUTCFullYear(), m = d.getUTCMonth()+1, day = d.getUTCDate();
+  return {
+    ymd: y*10000 + m*100 + day,
+    str: y + "-" + (m<10?"0":"") + m + "-" + (day<10?"0":"") + day
+  };
+}
+function showRewardToast(text){
+  var box = document.getElementById("rewardToasts");
+  if(!box) return;
+  var el = document.createElement("div");
+  el.className = "reward-toast";
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(function(){ el.classList.add("out"); }, 3000);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 3400);
+}
+function grantPlayRewards(){
+  var cur = null;
+  try{ cur = JSON.parse(localStorage.getItem(SHARED_KEY)); }catch(e){}
+  if(!cur || typeof cur !== "object") cur = sharedSave || sharedDefault();
+  if(typeof cur.tickets !== "number") cur.tickets = 0;
+  if(typeof cur.orns !== "number") cur.orns = 0;
+  if(!cur.owned || typeof cur.owned !== "object") cur.owned = {};
+  cur.coins = chips; /* ベットで減った分を反映（他項目は保持） */
+  var notes = [];
+  var today = jstToday();
+  if(today.ymd >= XMAS_START_YMD && today.ymd <= XMAS_END_YMD){
+    /* 日次記録（5本共通）：date が今日と違えばリセットしてから判定。
+       今日の分なら他ゲームの記録もそのまま保持する */
+    if(!cur.xmasDaily || typeof cur.xmasDaily !== "object" || cur.xmasDaily.date !== today.str){
+      cur.xmasDaily = {date: today.str, tickets: {}, orns: {}};
+    }
+    if(!cur.xmasDaily.tickets || typeof cur.xmasDaily.tickets !== "object") cur.xmasDaily.tickets = {};
+    if(!cur.xmasDaily.orns || typeof cur.xmasDaily.orns !== "object") cur.xmasDaily.orns = {};
+    var ticketDone = cur.xmasDaily.tickets;
+    var ornDone = cur.xmasDaily.orns;
+    /* チケット：その日の初プレイで1枚。期間合計50枚の上限は、
+       所持分＋交換済み分（コイン交換＋家具交換8枚×種数）で数える */
+    var xmasOwned = 0;
+    FURN_CATS.forEach(function(c){ if(cur.owned["CHRISTMAS 2026|" + c]) xmasOwned++; });
+    var ticketsEarned = cur.tickets + (typeof cur.coinExchanged === "number" ? cur.coinExchanged : 0) + xmasOwned*8;
+    if(!ticketDone[GAME_ID] && ticketsEarned < 50){
+      cur.tickets += 1;
+      ticketDone[GAME_ID] = 1;
+      notes.push("クリスマスチケット +1");
+    }
+    /* オーナメント：1ハンドごとに1/10、1日1個・累計30個まで */
+    if(!ornDone[GAME_ID] && cur.orns < 30 && Math.random() < 1/10){
+      cur.orns += 1;
+      ornDone[GAME_ID] = 1;
+      notes.push("オーナメント +1");
+    }
+  }
+  /* レア家具ドロップ：クラスに応じた確率で未所持からランダムに1つ */
+  var classIdx = (typeof cur.classIdx === "number" && cur.classIdx >= 0)
+    ? Math.min(RARE_DROP_DENOM.length - 1, Math.floor(cur.classIdx)) : 0;
+  var unowned = [];
+  RARE_SERIES.forEach(function(sr){
+    FURN_CATS.forEach(function(c){
+      var key = sr + "|" + c;
+      if(!cur.owned[key]) unowned.push(key);
+    });
+  });
+  if(unowned.length && Math.random() < 1 / RARE_DROP_DENOM[classIdx]){
+    var picked = unowned[Math.floor(Math.random() * unowned.length)];
+    cur.owned[picked] = 1;
+    notes.push("レア家具『" + picked.replace("|", " ") + "』を入手！");
+  }
+  sharedSave = cur;
+  var saved = true;
+  try{ localStorage.setItem(SHARED_KEY, JSON.stringify(cur)); }
+  catch(e){ saved = false; }
+  if(saved) notes.forEach(showRewardToast);
 }
 
 /* ================= STATE ================= */
@@ -704,9 +809,12 @@ function phaseInitBet(){
   });
 }
 function confirmInitBet(){
+  if(phase !== "initbet") return; /* 二重タップで2ハンド分にならないように */
+  phase = "anim";
   stopTimer();
   initialBet = betVal;
   chips -= initialBet; playerBetTotal += initialBet; pot += initialBet*2;
+  grantPlayRewards(); /* 1プレイ分の付与判定（チケット／オーナメント／レア家具） */
   updateHud(); sfx("chip");
   dealCards();
 }
