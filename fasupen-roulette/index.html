@@ -378,9 +378,23 @@
         transition:.25s; z-index:50; max-width:92vw; text-align:center; box-shadow:0 8px 24px #00000080;
       }
       .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+      /* 付与通知（チケット／オーナメント／レア家具） */
+      .grant-stack{
+        position:fixed; left:50%; top:calc(10px + env(safe-area-inset-top, 0px));
+        transform:translateX(-50%); z-index:60; pointer-events:none;
+        display:flex; flex-direction:column; align-items:center; gap:6px; width:max-content; max-width:94vw;
+      }
+      .grant-note{
+        background:#10281add; color:#ffe9a8; font-weight:900; font-size:14px; text-align:center;
+        padding:9px 16px; border-radius:99px; border:1.5px solid var(--gold);
+        box-shadow:0 8px 24px #00000080; animation:grant-in .3s ease-out;
+      }
+      .grant-note.rare{ background:#2a1a3add; color:#ffd9f2; border-color:#ff8ad4; }
+      @keyframes grant-in{ from{ opacity:0; transform:translateY(-10px) scale(.94); } }
       @media (prefers-reduced-motion: reduce){
         .timer-box .val.warn{ animation:none; }
         .logo-wheel{ animation:none; }
+        .grant-note{ animation:none; }
       }
     </style>
   </head>
@@ -566,6 +580,7 @@
 
     </div>
     <div class="toast" id="toast"></div>
+    <div class="grant-stack" id="grant-stack" aria-live="polite"></div>
 
     <script>
       // 「カジノに戻る」：遷移前にフロア直行フラグを書き込む（URLに付けない方式）
@@ -610,7 +625,8 @@
       function casinoDefaultState(){
         return { coins: SHARED_INIT_COINS, bank: 0, classIdx: 0, area: 'casino',
           prayedDay: '', cafeDay: '', cafeDone: {}, cafeShifts: 0, cafeEarned: 0,
-          owned: {}, placed: {}, tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {}, lastShopDay: '' };
+          owned: {}, placed: {}, tickets: 0, orns: 0, coinExchanged: 0, treeClaimed: {}, lastShopDay: '',
+          xmasDaily: { date: '', tickets: {}, orns: {} } };
       }
       function loadSharedCoins(){
         try {
@@ -631,6 +647,107 @@
           st.coins = S.balance; // coins だけを更新し、bank など他の項目はそのまま保持する
           localStorage.setItem(CASINO_KEY, JSON.stringify(st));
         } catch(e){}
+      }
+
+      /* ================= クリスマス付与＆レア家具ドロップ =================
+         1プレイ＝ベットして回した1回転ごとに判定する。
+         クリスマス期間（2026-12-15〜12-24、日本時間）のみ：
+           チケット＝その日このゲームを初めてプレイしたときに1枚（1ゲーム1日1枚）。
+           オーナメント＝1回転ごとに1/10、ただしこのゲームでは1日1個まで・累計30個まで。
+         レア家具ドロップ（常時）：カジノクラスに応じた確率で、未所持のレア家具
+           （ハート／スペード／クローバー／ダイヤ × 5カテゴリ＝20種）からランダムに1つ。
+           率はゲーム内に表示しない。全種所持済みなら付与なし。
+         付与結果と日次判定の記録（xmasDaily）は共有セーブへ即時保存し、
+         coins・bank・家具など他の項目は壊さない。 */
+      var GRANT_GAME_ID = 'roulette';
+      var RARE_SERIES = ['ハートの', 'スペードの', 'クローバーの', 'ダイヤの'];
+      var RARE_CATS = ['ソファ', 'ベッド', '壁紙', 'テーブル', '絨毯'];
+      // index = classIdx（0:ROYAL STAR 〜 5:LEGEND）、値は「1/この数」
+      var RARE_DROP_DENOM = [200, 160, 130, 100, 80, 60];
+      function jstNow(){
+        var now = new Date();
+        return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 60 * 60000);
+      }
+      function showGrantNotice(msg, isRare){
+        var stack = document.getElementById('grant-stack');
+        if (!stack) return;
+        var el = document.createElement('div');
+        el.className = 'grant-note' + (isRare ? ' rare' : '');
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(function(){
+          el.style.transition = 'opacity .4s';
+          el.style.opacity = '0';
+          setTimeout(function(){ el.remove(); }, 450);
+        }, 3400);
+      }
+      function grantPlayRewards(){
+        var notes = [];
+        try {
+          var st = null;
+          var raw = localStorage.getItem(CASINO_KEY);
+          if (raw){ try { st = JSON.parse(raw); } catch(e){ st = null; } }
+          if (!st || typeof st !== 'object') st = casinoDefaultState();
+          if (typeof st.tickets !== 'number' || !isFinite(st.tickets)) st.tickets = 0;
+          if (typeof st.orns !== 'number' || !isFinite(st.orns)) st.orns = 0;
+          if (!st.owned || typeof st.owned !== 'object') st.owned = {};
+          var changed = false;
+
+          // --- クリスマス期間（日本時間 2026-12-15〜12-24） ---
+          var d = jstNow();
+          var ymd = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+          if (ymd >= 20261215 && ymd <= 20261224){
+            var today = d.getFullYear() + '-' +
+              ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+            if (!st.xmasDaily || typeof st.xmasDaily !== 'object' || st.xmasDaily.date !== today){
+              st.xmasDaily = { date: today, tickets: {}, orns: {} };
+              changed = true;
+            }
+            if (!st.xmasDaily.tickets || typeof st.xmasDaily.tickets !== 'object') st.xmasDaily.tickets = {};
+            if (!st.xmasDaily.orns || typeof st.xmasDaily.orns !== 'object') st.xmasDaily.orns = {};
+            // チケット：その日このゲーム初プレイで1枚（期間合計は日次上限により最大50枚）
+            if (!st.xmasDaily.tickets[GRANT_GAME_ID] && st.tickets < 50){
+              st.xmasDaily.tickets[GRANT_GAME_ID] = 1;
+              st.tickets += 1;
+              changed = true;
+              notes.push({ msg: '🎄 クリスマスチケット +1', rare: false });
+            }
+            // オーナメント：1回転ごとに1/10、このゲームでは1日1個まで・累計30個まで
+            if (!st.xmasDaily.orns[GRANT_GAME_ID] && st.orns < 30 && Math.random() < 1 / 10){
+              st.xmasDaily.orns[GRANT_GAME_ID] = 1;
+              st.orns += 1;
+              changed = true;
+              notes.push({ msg: '🎄 オーナメント +1', rare: false });
+            }
+          }
+
+          // --- レア家具ドロップ（常時、クラス別確率） ---
+          var classIdx = (typeof st.classIdx === 'number' && isFinite(st.classIdx))
+            ? Math.max(0, Math.min(RARE_DROP_DENOM.length - 1, Math.floor(st.classIdx))) : 0;
+          var unowned = [];
+          RARE_SERIES.forEach(function(sr){
+            RARE_CATS.forEach(function(cat){
+              var k = sr + '|' + cat;
+              if (!st.owned[k]) unowned.push(k);
+            });
+          });
+          if (unowned.length && Math.random() < 1 / RARE_DROP_DENOM[classIdx]){
+            var item = unowned[Math.floor(Math.random() * unowned.length)];
+            st.owned[item] = 1;
+            changed = true;
+            var parts = item.split('|');
+            notes.push({ msg: '✨ レア家具『' + parts[0] + ' ' + parts[1] + '』を入手！', rare: true });
+          }
+
+          if (changed) localStorage.setItem(CASINO_KEY, JSON.stringify(st));
+        } catch(e){}
+        notes.forEach(function(n, i){
+          setTimeout(function(){
+            showGrantNotice(n.msg, n.rare);
+            beep(n.rare ? 1568 : 1318, 0.18, 'triangle', 0.09);
+            beep(n.rare ? 2093 : 1760, 0.22, 'triangle', 0.08, 0.1);
+          }, i * 350);
+        });
       }
 
       var S = {
@@ -1053,6 +1170,7 @@
         document.getElementById('spin-status').textContent = 'ノー・モア・ベット！ ルーレット回転中…🎡';
         document.getElementById('spin-betinfo').textContent = '合計ベット ' + betTotal + ' チップ';
         renderSpinBets();
+        grantPlayRewards(); // 1回転＝1プレイ：チケット／オーナメント／レア家具の付与判定
         document.getElementById('breakdown').classList.remove('on');
         document.getElementById('result-banner').classList.remove('on');
 
