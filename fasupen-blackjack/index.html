@@ -451,6 +451,22 @@ color:#ffd9da; font-size:13.5px; font-weight:700; line-height:1.65; text-align:c
 }
 .no-coins-note.show{ display:block;}
 .no-coins-note b{ color:#fff;}
+
+/* ===== reward toast (christmas / rare furniture) ===== */
+#reward-toast{
+position:fixed; left:50%; top:calc(64px + env(safe-area-inset-top, 0px));
+transform:translate(-50%,-8px); z-index:10000; pointer-events:none;
+background:linear-gradient(180deg,#123f2c,#0a2a1c);
+border:1px solid var(--gold); border-radius:999px;
+color:var(--gold-bright); font-size:14px; font-weight:800; letter-spacing:.04em;
+padding:9px 18px; text-align:center; max-width:92vw;
+box-shadow:0 8px 24px rgba(0,0,0,.55);
+opacity:0; transition:opacity .25s ease, transform .25s ease;
+}
+#reward-toast.show{ opacity:1; transform:translate(-50%,0);}
+@media (prefers-reduced-motion: reduce){
+#reward-toast{ transition:opacity .01s linear; transform:translate(-50%,0);}
+}
 </style>
 </head>
 <body>
@@ -588,6 +604,7 @@ color:#ffd9da; font-size:13.5px; font-weight:700; line-height:1.65; text-align:c
 </div>
 
 <div id="chip-overlay" aria-hidden="true"></div>
+<div id="reward-toast" role="status" aria-live="polite"></div>
 
 <dialog id="rules-dialog">
 <h2>ブラックジャック ルール</h2>
@@ -651,6 +668,107 @@ if (!st || typeof st !== 'object') st = casinoDefaultState();
 st.coins = chips;
 localStorage.setItem(CASINO_KEY, JSON.stringify(st));
 } catch(e){}
+}
+
+/* ---------- play rewards: christmas event + rare furniture drop ----------
+   1プレイ＝1ハンド（ベットして開始したラウンド）ごとに判定する。
+   結果は共有セーブ casino_resort_preview_v2 へ即時保存し、coins・bank・
+   家具など他項目は最新の保存内容をそのまま保持する（上書きしない）。
+   日次判定の記録は共有セーブの xmasDaily に持つ（5本共通の構造）：
+     xmasDaily = { date:'2026-12-15', tickets:{blackjack:1}, orns:{blackjack:1} }
+   ゲームIDは slot / poker / blackjack / war / roulette。
+   このゲームは tickets.blackjack と orns.blackjack だけを読み書きし、
+   他のゲームの記録は消さない。date が今日（日本時間）と違えば
+   日次記録をリセットしてから判定する。 */
+var XMAS_START_YMD = 20261215, XMAS_END_YMD = 20261224;
+/* レア家具ドロップ率（分母）：カジノクラス classIdx 0〜5 に対応。
+   ROYAL STAR 1/200 / GRAND PALACE 1/160 / GOLDEN CROWN 1/130 /
+   IMPERIAL 1/100 / DIAMOND PALACE 1/80 / LEGEND 1/60。率は画面に出さない。 */
+var RARE_DROP_DENOM = [200, 160, 130, 100, 80, 60];
+var RARE_SERIES = ['ハートの','スペードの','クローバーの','ダイヤの'];
+var RARE_CATS = ['ソファ','ベッド','壁紙','テーブル','絨毯'];
+function jstNow(){
+var now = new Date();
+var utc = now.getTime() + now.getTimezoneOffset() * 60000;
+return new Date(utc + 9 * 60 * 60000);
+}
+var rewardToastQueue = [], rewardToastBusy = false;
+function showRewardToast(text){
+rewardToastQueue.push(text);
+if (rewardToastBusy) return;
+rewardToastBusy = true;
+(function next(){
+var msg = rewardToastQueue.shift();
+if (!msg) { rewardToastBusy = false; return;}
+var t = document.getElementById('reward-toast');
+if (!t) { rewardToastBusy = false; return;}
+t.textContent = msg;
+t.classList.add('show');
+tone(1318.5, 0, 0.18, 'triangle', 0.05, 0);
+tone(1760.0, 0, 0.22, 'triangle', 0.04, 0.09);
+setTimeout(function(){
+t.classList.remove('show');
+setTimeout(next, 280);
+}, 2400);
+})();
+}
+/* 1ハンド開始時に呼ぶ。付与があれば共有セーブへ保存して小さく通知する。 */
+function grantPlayRewards(){
+var notices = [];
+try {
+var st = null;
+var raw = localStorage.getItem(CASINO_KEY);
+if (raw) { try { st = JSON.parse(raw); } catch(e){ st = null; } }
+if (!st || typeof st !== 'object') st = casinoDefaultState();
+if (!st.owned || typeof st.owned !== 'object') st.owned = {};
+if (typeof st.tickets !== 'number' || !isFinite(st.tickets)) st.tickets = 0;
+if (typeof st.orns !== 'number' || !isFinite(st.orns)) st.orns = 0;
+
+var d = jstNow();
+var ymd = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+var dayStr = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+
+if (ymd >= XMAS_START_YMD && ymd <= XMAS_END_YMD) {
+if (!st.xmasDaily || typeof st.xmasDaily !== 'object' || st.xmasDaily.date !== dayStr) {
+st.xmasDaily = { date: dayStr, tickets: {}, orns: {} };
+}
+if (!st.xmasDaily.tickets || typeof st.xmasDaily.tickets !== 'object') st.xmasDaily.tickets = {};
+if (!st.xmasDaily.orns || typeof st.xmasDaily.orns !== 'object') st.xmasDaily.orns = {};
+/* チケット：その日このゲームを初めてプレイしたときに1枚（期間合計は日次上限により最大50枚） */
+if (!st.xmasDaily.tickets[GAME_ID] && st.tickets < 50) {
+st.xmasDaily.tickets[GAME_ID] = 1;
+st.tickets += 1;
+notices.push('🎄 クリスマスチケット +1');
+}
+/* オーナメント：1ハンドごとに1/10、このゲームでは1日1個まで・累計30個まで */
+if (!st.xmasDaily.orns[GAME_ID] && st.orns < 30 && Math.random() < 1 / 10) {
+st.xmasDaily.orns[GAME_ID] = 1;
+st.orns += 1;
+notices.push('🎄 オーナメント +1');
+}
+}
+
+/* レア家具ドロップ（常時）：未所持の20種からランダムに1つ */
+var classIdx = (typeof st.classIdx === 'number' && isFinite(st.classIdx)) ? Math.floor(st.classIdx) : 0;
+if (classIdx < 0) classIdx = 0;
+if (classIdx > RARE_DROP_DENOM.length - 1) classIdx = RARE_DROP_DENOM.length - 1;
+var unowned = [];
+RARE_SERIES.forEach(function(sr){
+RARE_CATS.forEach(function(cat){
+var k = sr + '|' + cat;
+if (!st.owned[k]) unowned.push(k);
+});
+});
+if (unowned.length && Math.random() < 1 / RARE_DROP_DENOM[classIdx]) {
+var key = unowned[Math.floor(Math.random() * unowned.length)];
+st.owned[key] = 1;
+var parts = key.split('|');
+notices.push('✨ レア家具『' + parts[0] + ' ' + parts[1] + '』を入手！');
+}
+
+localStorage.setItem(CASINO_KEY, JSON.stringify(st));
+} catch(e){}
+notices.forEach(showRewardToast);
 }
 
 /* ---------- records (fpg_records_v1) ---------- */
@@ -1075,6 +1193,7 @@ ensureAudio(); startBGM();
 var betAmt = bet;
 var fromPt = walletPoint(); // capture before the layout changes
 chips -= betAmt; persistCoins();
+grantPlayRewards(); /* 1ハンド開始＝1プレイ：クリスマス付与＋レア家具ドロップ判定 */
 deck = buildDeck();
 dealerHand = [deck.pop(), deck.pop()];
 hands = [{ cards: [deck.pop(), deck.pop()], bet: betAmt, done: false, result: null}];
