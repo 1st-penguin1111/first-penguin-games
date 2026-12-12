@@ -656,16 +656,100 @@ function defaultState(){
     lastShopDay: ""
   };
 }
-var S;
-try { S = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); }
-catch(e){ S = defaultState(); }
+/* The shared save is also written by the five casino games: they grant
+   Christmas tickets / ornaments, drop rare furniture into owned, and keep
+   their own daily-grant records in fields this page does not know about.
+   So the loaded object is kept whole — unknown fields are never dropped —
+   and only the known fields below are normalised / updated by this page. */
+var KNOWN_KEYS = {
+  coins:1, bank:1, classIdx:1, area:1, prayedDay:1, cafeDay:1, cafeDone:1,
+  cafeShifts:1, cafeEarned:1, owned:1, placed:1, tickets:1, orns:1,
+  coinExchanged:1, treeClaimed:1, lastShopDay:1
+};
+function isPlainObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+function nonNegInt(v, def){
+  var n = Number(v);
+  return isFinite(n) ? Math.max(0, Math.floor(n)) : def;
+}
+/* Fill in any missing known field (a save first created on a game side may
+   be partial) and coerce types, WITHOUT touching unknown fields, so values
+   granted by the games — tickets, orns, owned rare furniture — always
+   display and exchange correctly here. */
+function normalizeState(st){
+  if(!isPlainObj(st)) st = {};
+  var d = defaultState();
+  st.coins = nonNegInt(st.coins, d.coins);
+  st.bank = nonNegInt(st.bank, d.bank);
+  st.tickets = nonNegInt(st.tickets, 0);
+  st.orns = nonNegInt(st.orns, 0);
+  st.coinExchanged = nonNegInt(st.coinExchanged, 0);
+  st.cafeShifts = nonNegInt(st.cafeShifts, 0);
+  st.cafeEarned = nonNegInt(st.cafeEarned, 0);
+  st.classIdx = Math.min(CLASSES.length - 1, nonNegInt(st.classIdx, 0));
+  if(st.area !== "casino" && st.area !== "town" && st.area !== "event") st.area = "casino";
+  ["prayedDay","cafeDay","lastShopDay"].forEach(function(k){
+    if(typeof st[k] !== "string") st[k] = "";
+  });
+  ["cafeDone","owned","placed","treeClaimed"].forEach(function(k){
+    if(!isPlainObj(st[k])) st[k] = {};
+  });
+  /* placed only ever holds valid category -> known-series entries */
+  Object.keys(st.placed).forEach(function(cat){
+    var k = st.placed[cat];
+    if(CATS.indexOf(cat) < 0 || typeof k !== "string" || !SERIES[k.split("|")[0]] || k.split("|")[1] !== cat)
+      delete st.placed[cat];
+  });
+  if(st.cafeJobs) delete st.cafeJobs; // legacy field, retired
+  return st;
+}
+var S, lastRaw = null;
+try {
+  lastRaw = localStorage.getItem(LS_KEY);
+  S = normalizeState(lastRaw ? JSON.parse(lastRaw) : defaultState());
+} catch(e){ S = normalizeState(defaultState()); lastRaw = null; }
 /* Hotel furniture starts EMPTY: nothing is owned or placed at the start.
    Every piece — including the cheapest series — is obtained only by
-   buying it at the SHOP (or via events) and then placing it. */
-if(!S.owned) S.owned = {};
-if(!S.placed) S.placed = {};
-if(S.cafeJobs) delete S.cafeJobs;
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+   buying it at the SHOP, exchanging it at an event, or receiving it as a
+   rare-furniture drop during casino play, and then placing it. */
+function save(){
+  try{
+    /* Re-read the latest stored object and keep every field this page does
+       not own exactly as the games last wrote it (daily-grant records and
+       any future game-side fields), even if this page's in-memory copy is
+       older. Only the known fields are taken from S. */
+    var latest = null;
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(raw) latest = JSON.parse(raw);
+    }catch(e){}
+    var out = {}, k;
+    for(k in S) out[k] = S[k];
+    if(isPlainObj(latest)){
+      for(k in latest) if(!KNOWN_KEYS[k]) out[k] = latest[k];
+    }
+    delete out.cafeJobs;
+    lastRaw = JSON.stringify(out);
+    localStorage.setItem(LS_KEY, lastRaw);
+    for(k in out) if(!(k in S)) S[k] = out[k]; // adopt game-side fields in memory too
+  }catch(e){}
+}
+/* If a game (another tab, or this tab restored from the back/forward cache
+   after returning from a game) updated the shared save while this page was
+   already loaded, pick the new values up instead of showing — and later
+   overwriting with — the stale copy. */
+function syncFromStorage(){
+  var raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ return; }
+  if(!raw || raw === lastRaw) return;
+  var st = null;
+  try{ st = JSON.parse(raw); }catch(e){ return; }
+  if(!isPlainObj(st)) return;
+  S = normalizeState(st);
+  lastRaw = raw;
+  dailyReset();
+  renderCasino(); renderHUD();
+  if(currentScreen && SCREEN_RENDERERS[currentScreen]) refreshScreen();
+}
 function dailyReset(){
   var jt = jstTodayStr();
   if(S.cafeDay !== jt){ S.cafeDay = jt; S.cafeDone = {}; }
@@ -1009,12 +1093,20 @@ function scrHotel(){
     return '<button class="furn-row' + (pickerCat===c ? " on" : "") + '" onclick="togglePicker(\'' + c + '\')">' +
       '<span class="f-series">' + (sr ? esc(sr) : "―") + '</span>' +
       '<span class="f-name">' + (k ? esc(itemDisplayName(k)) : "（なし）") + '</span>' +
-      (k ? '<span class="f-pt">' + SERIES[sr].pt + ' pt</span>' : '') +
+      (k && SERIES[sr] ? '<span class="f-pt">' + SERIES[sr].pt + ' pt</span>' : '') +
       '<span class="f-arrow">›</span></button>';
   }).join("");
   var picker = "";
   if(pickerCat){
-    var owned = Object.keys(S.owned).filter(function(k){ return k.split("|")[1] === pickerCat; });
+    /* Owned pieces for this category — SHOP purchases, event exchanges and
+       rare-furniture drops from casino play alike (owned is shared with
+       the games), listed in series order. */
+    var seriesOrder = Object.keys(SERIES);
+    var owned = Object.keys(S.owned).filter(function(k){
+      return S.owned[k] && k.split("|")[1] === pickerCat && SERIES[k.split("|")[0]];
+    }).sort(function(a, b){
+      return seriesOrder.indexOf(a.split("|")[0]) - seriesOrder.indexOf(b.split("|")[0]);
+    });
     var rows = owned.map(function(k){
       var sr = k.split("|")[0]; var isSet = S.placed[pickerCat] === k;
       return '<div class="pi"><span>' + esc(itemDisplayName(k)) + '（' + SERIES[sr].pt + 'pt）</span>' +
@@ -1023,12 +1115,12 @@ function scrHotel(){
     if(S.placed[pickerCat]){
       rows += '<div class="pi"><span>（なし）配置をはずす</span><button onclick="removeItem(\'' + pickerCat + '\')">はずす</button></div>';
     }
-    picker = '<div class="picker show"><p class="small" style="margin:0 0 4px;">' + pickerCat + ' の持ち家具（家具はすべてSHOPで購入、またはイベントで入手してから配置できます）</p>' +
+    picker = '<div class="picker show"><p class="small" style="margin:0 0 4px;">' + pickerCat + ' の持ち家具（SHOPで購入、イベントで交換、またはカジノプレイ中のレア家具ドロップで入手してから配置できます）</p>' +
       (rows || '<p class="small">持ち家具がありません。まずはSHOPで購入してください。</p>') + '</div>';
   }
   var nextTh = hs < 5 ? HOTEL_STARS[hs] : null;
   return '<h2 data-facility-title="hotel">HOTEL</h2>' +
-    '<p class="small">配置中の家具（タップで持ち家具と入れ替えできます）。スタート時はすべて空で、家具はSHOPで購入して初めて配置できます。</p>' +
+    '<p class="small">配置中の家具（タップで持ち家具と入れ替えできます）。スタート時はすべて空で、家具はSHOPで購入、イベントで交換、またはカジノプレイ中のレア家具ドロップで入手して初めて配置できます。</p>' +
     '<div class="furn-list">' + furnRows + '</div>' + picker +
     '<h3>現在の評価</h3>' +
     '<div class="kv"><span>現在のポイント（合計）</span><b>' + hp.pts + ' pt' + (hp.bonus ? '（ALL SET +' + hp.bonus + 'pt）' : '') + '</b></div>' +
@@ -1388,6 +1480,18 @@ if(document.readyState === "loading"){
 } else {
   setTimeout(floorRecheck, 0);
 }
+/* Keep the shared save in sync with the games: returning from a game via
+   the back/forward cache, switching back to this tab, or a game writing
+   in another tab all refresh tickets / ornaments / owned furniture here
+   (syncFromStorage is a no-op when nothing changed). */
+window.addEventListener("pageshow", function(e){ if(e.persisted) syncFromStorage(); });
+window.addEventListener("focus", syncFromStorage);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible") syncFromStorage();
+});
+window.addEventListener("storage", function(e){
+  if(e.key === LS_KEY || e.key === null) syncFromStorage();
+});
 </script>
 </body>
 </html>
