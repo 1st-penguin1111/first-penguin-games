@@ -165,10 +165,13 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 .mapbtn{display:block;text-align:center;margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:14px;font-weight:700;font-size:16px;letter-spacing:.1em;padding:13px;text-decoration:none;min-height:44px}
 a.bigbtn{display:block;text-align:center;text-decoration:none}
 .rules{font-size:12px;color:#a9c8b4;margin-top:12px;text-align:center}
-@media (prefers-reduced-motion: reduce){.flip,.warbanner{animation:none}.flip-inner{transition-duration:.15s}}
+.granttoast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px);z-index:60;background:rgba(8,32,23,.96);border:2px solid var(--gold);border-radius:14px;color:#fff;font-weight:900;font-size:14px;line-height:1.55;text-align:center;padding:10px 18px;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 22px rgba(232,193,90,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:min(92vw,440px)}
+.granttoast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.flip,.warbanner{animation:none}.flip-inner{transition-duration:.15s}.granttoast{transition:none}}
 </style>
 </head>
 <body>
+<div class="granttoast" id="grantToast" role="status" aria-live="polite"></div>
 <div class="wrap">
   <div class="topbar">
     <button class="iconbtn" id="muteBtn" aria-label="BGMミュート切り替え">🔊 BGM</button>
@@ -191,6 +194,7 @@ a.bigbtn{display:block;text-align:center;text-decoration:none}
         <li>同じ数字で引き分けになると<b>WAR（戦争）</b>に突入！ 最初のベットと同額を追加してもう1枚引き直し、決着がつくまでくり返す。</li>
         <li>ベットには<b>制限時間（15秒）</b>があるよ。時間内に確定しないと、その勝負はなし（WAR中は負け扱い）。</li>
         <li>所持コインは<b>カジノ全体で共有</b>。ここで使った／増えたコインは、そのままカジノマップの所持コインに反映されるよ（銀行に預けたコインは減らない）。</li>
+        <li>プレイ中、低確率で<b>レア家具</b>（ハート／スペード／クローバー／ダイヤ）を入手できることがあるよ。クリスマス期間（12/15〜12/24）は、1日最初のプレイで<b>クリスマスチケット</b>が1枚もらえて、<b>オーナメント</b>が当たることもあるよ。</li>
       </ul>
     </div>
   </div>
@@ -291,7 +295,7 @@ var MINBET=10, MAXBET=500;
    共有セーブがまだ無い場合は、マップ側の初期所持コイン（3000）で初期化する。 */
 var CASINO_KEY="casino_resort_preview_v2";
 function casinoDefaultState(){
-  return {coins:3000,bank:0,classIdx:0,area:"casino",prayedDay:"",cafeDay:"",cafeDone:{},cafeShifts:0,cafeEarned:0,owned:{},placed:{},tickets:0,orns:0,coinExchanged:0,treeClaimed:{},lastShopDay:""};
+  return {coins:3000,bank:0,classIdx:0,area:"casino",prayedDay:"",cafeDay:"",cafeDone:{},cafeShifts:0,cafeEarned:0,owned:{},placed:{},tickets:0,orns:0,coinExchanged:0,treeClaimed:{},lastShopDay:"",xmasDaily:{date:"",tickets:{},orns:{}}};
 }
 function loadCasinoState(){
   try{
@@ -306,6 +310,79 @@ function saveCasinoCoins(){
     st.coins=chips;
     localStorage.setItem(CASINO_KEY,JSON.stringify(st));
   }catch(e){}
+}
+/* ---------- クリスマス付与＋レア家具ドロップ ----------
+   1プレイ＝ベットして開始した1ラウンド（WARの追加ベットは数えない）。
+   付与は共有セーブへ即時保存し、coins以外の既存項目はそのまま保持する。
+   日次判定は共有セーブの xmasDaily {date, tickets:{war:1}, orns:{war:1}}
+   に持つ（5本共通の形式、ゲームIDは slot/poker/blackjack/war/roulette）。
+   他のゲームの記録は消さない。 */
+var GRANT_GAME_ID="war";
+var RARE_DROP_DENOM=[200,160,130,100,80,60]; /* ROYAL STAR〜LEGEND（画面には表示しない） */
+var RARE_SERIES=["ハートの","スペードの","クローバーの","ダイヤの"];
+var FURNITURE_CATS=["ソファ","ベッド","壁紙","テーブル","絨毯"];
+function jstNow(){
+  var now=new Date();
+  return new Date(now.getTime()+now.getTimezoneOffset()*60000+9*60*60000);
+}
+var grantToastTimer=null;
+function showGrantToast(messages){
+  if(!messages.length)return;
+  var el=document.getElementById("grantToast");
+  el.innerHTML=messages.join("<br>");
+  el.className="granttoast show";
+  if(grantToastTimer)clearTimeout(grantToastTimer);
+  grantToastTimer=setTimeout(function(){ el.className="granttoast"; },3600);
+}
+function grantRoundRewards(){
+  var messages=[];
+  try{
+    var st=loadCasinoState();
+    if(typeof st.tickets!=="number")st.tickets=0;
+    if(typeof st.orns!=="number")st.orns=0;
+    if(!st.owned||typeof st.owned!=="object")st.owned={};
+    var d=jstNow();
+    var ymd=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+    var today=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    /* クリスマス期間（2026-12-15〜12-24、日本時間）のみ */
+    if(ymd>=20261215&&ymd<=20261224){
+      if(!st.xmasDaily||typeof st.xmasDaily!=="object"||st.xmasDaily.date!==today){
+        st.xmasDaily={date:today,tickets:{},orns:{}};
+      }
+      if(!st.xmasDaily.tickets)st.xmasDaily.tickets={};
+      if(!st.xmasDaily.orns)st.xmasDaily.orns={};
+      /* チケット：その日このゲームを初めてプレイしたときに1枚（最大50枚） */
+      if(!st.xmasDaily.tickets[GRANT_GAME_ID]){
+        st.xmasDaily.tickets[GRANT_GAME_ID]=1;
+        if(st.tickets<50){ st.tickets++; messages.push("🎄 クリスマスチケット +1"); }
+      }
+      /* オーナメント：1ラウンドごとに1/10、このゲームでは1日1個まで・累計30個まで */
+      if(!st.xmasDaily.orns[GRANT_GAME_ID]&&st.orns<30&&Math.random()<1/10){
+        st.xmasDaily.orns[GRANT_GAME_ID]=1;
+        st.orns++;
+        messages.push("🎄 オーナメント +1");
+      }
+    }
+    /* レア家具ドロップ（常時）：カジノクラスに応じた確率で未所持からランダムに1つ */
+    var classIdx=(typeof st.classIdx==="number")?Math.max(0,Math.min(RARE_DROP_DENOM.length-1,st.classIdx)):0;
+    if(Math.random()<1/RARE_DROP_DENOM[classIdx]){
+      var unowned=[];
+      for(var i=0;i<RARE_SERIES.length;i++){
+        for(var j=0;j<FURNITURE_CATS.length;j++){
+          var key=RARE_SERIES[i]+"|"+FURNITURE_CATS[j];
+          if(!st.owned[key])unowned.push(key);
+        }
+      }
+      if(unowned.length){
+        var got=unowned[Math.floor(Math.random()*unowned.length)];
+        st.owned[got]=1;
+        messages.push("✨ レア家具『"+got.replace("|"," ")+"』を入手！");
+      }
+    }
+    st.coins=chips;
+    localStorage.setItem(CASINO_KEY,JSON.stringify(st));
+  }catch(e){}
+  showGrantToast(messages);
 }
 var chips=loadCasinoState().coins, betAmt=100, pick=null, totalBet=0, firstBet=0;
 var phase="bet"; // bet | war | done | void
@@ -478,6 +555,7 @@ $("betBtn").addEventListener("click",function(){
   stopTimer();
   chips-=betAmt; firstBet=betAmt; totalBet=betAmt; phase="deal";
   $("betBtn").disabled=true;
+  grantRoundRewards();
   render();
   dealAndJudge();
 });
