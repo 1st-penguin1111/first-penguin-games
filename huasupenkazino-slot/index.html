@@ -135,6 +135,10 @@ header.top{margin-bottom:6px}
 /* カジノコイン（マップと共有する残高）への換算表示：1カジノコイン＝3スロットコイン、端数は持ち越し */
 #casinoBar{margin-top:8px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.03em}
 #casinoBar #casinoCoinVal{color:var(--gold);font-weight:900}
+/* クリスマスチケット／オーナメント／レア家具の獲得通知：画面下に小さく出すだけ（タップは透過） */
+#grantToast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 18px);transform:translate(-50%,14px);z-index:310;max-width:92vw;padding:8px 18px;border-radius:99px;background:rgba(10,12,44,.92);border:1.5px solid var(--gold);color:#fff;font-size:14px;font-weight:900;letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+#grantToast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#grantToast{transition:opacity .01s linear;transform:translate(-50%,0)}}
 
 /* ===== paytable ===== */
 .paytable{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -729,6 +733,7 @@ body.full-lock{overflow:hidden}
   <div id="msg">BET 3チップ固定。「ゲームスタート」でスタート！</div>
   <div id="spinRow"><button id="spinBtn">SPIN</button><button id="autoBtn" type="button" style="display:none">オート</button></div>
   <div id="casinoBar">カジノコイン <span id="casinoCoinVal">―</span> 枚<span id="casinoFrac"></span></div>
+  <div id="grantToast" aria-live="polite"></div>
 
   <div class="paytable">
     <h3>払い出し表（1ゲーム 3チップ）</h3>
@@ -1061,6 +1066,85 @@ function refreshCasinoBar(){
      fr.textContent=frac!==0?"（換算待ちの端数 "+frac+" スロットコインを持ち越し中）":"";
    }
  }
+}
+
+/* ================= クリスマスイベント付与＋レア家具ドロップ =================
+   1プレイ＝1回転（オートプレイ・リプレイの無料回転も含む）ごとに spin() の冒頭で判定する。
+   ・クリスマス期間（2026-12-15〜12-24、日本時間）のみ：
+     チケットは1ゲームにつき1日1枚、その日スロットを初めてプレイしたときに1枚付与
+     （5本で1日最大5枚・期間合計最大50枚）。
+     オーナメントは1回転ごとに1/10で付与、ただしスロットでは1日1個まで・累計30個まで。
+   ・レア家具ドロップ（期間外も常時）：1回転ごとにカジノクラスに応じた確率で、
+     未所持のレア家具（ハートの／スペードの／クローバーの／ダイヤの × 5カテゴリ＝20種）から
+     ランダムに1つ付与。全種所持済みなら付与なし。率はゲーム内に表示しない。
+   付与結果は共有セーブ（casino_resort_preview_v2）へ即時保存し、coins・bank・家具等の
+   他項目には触らない。日次判定の記録は共有セーブの xmasDaily に持つ（5本共通の統一形式）：
+     {date:"2026-12-15", tickets:{slot:1}, orns:{slot:1}}
+   ゲームIDは slot / poker / blackjack / war / roulette。スロットは tickets.slot と
+   orns.slot だけを読み書きし、他のゲームの記録は消さない。date が今日（日本時間）と
+   違えば日次記録をリセットしてから判定する。 */
+var XMAS_START_YMD=20261215, XMAS_END_YMD=20261224;
+var RARE_DROP_DENOM=[200,160,130,100,80,60]; /* classIdx 0:ROYAL STAR 〜 5:LEGEND の分母 */
+var RARE_SERIES=["ハートの","スペードの","クローバーの","ダイヤの"];
+var RARE_CATS=["ソファ","ベッド","壁紙","テーブル","絨毯"]; /* マップ側の家具キー「シリーズ|カテゴリ」と同じ並び */
+function jstNow(){ var now=new Date(); return new Date(now.getTime()+now.getTimezoneOffset()*60000+9*60*60000); }
+/* 獲得通知：画面下の小さなトーストを1つずつ順番に出す（演出の邪魔をしない） */
+var grantToastQueue=[],grantToastBusy=false;
+function grantToast(msg){ grantToastQueue.push(msg); pumpGrantToast(); }
+function pumpGrantToast(){
+ if(grantToastBusy)return;
+ var msg=grantToastQueue.shift(); if(msg===undefined)return;
+ var box=$("grantToast"); if(!box)return;
+ grantToastBusy=true;
+ box.textContent=msg; box.className="on";
+ setTimeout(function(){
+   box.className="";
+   setTimeout(function(){ grantToastBusy=false; pumpGrantToast(); },320);
+ },2300);
+}
+function grantOnSpin(){
+ try{
+   var st=loadCasinoState();
+   var changed=false,notes=[];
+   var d=jstNow();
+   var ymd=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+   if(ymd>=XMAS_START_YMD&&ymd<=XMAS_END_YMD){
+     var today=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+     if(!st.xmasDaily||typeof st.xmasDaily!=="object"||st.xmasDaily.date!==today)
+       st.xmasDaily={date:today,tickets:{},orns:{}};
+     if(!st.xmasDaily.tickets||typeof st.xmasDaily.tickets!=="object")st.xmasDaily.tickets={};
+     if(!st.xmasDaily.orns||typeof st.xmasDaily.orns!=="object")st.xmasDaily.orns={};
+     /* チケット：その日スロット初プレイで1枚（1ゲームにつき1日1枚） */
+     if(!st.xmasDaily.tickets.slot){
+       st.xmasDaily.tickets.slot=1;
+       st.tickets=(typeof st.tickets==="number"&&isFinite(st.tickets)?st.tickets:0)+1;
+       changed=true; notes.push("🎄 クリスマスチケット +1");
+     }
+     /* オーナメント：1回転ごとに1/10、スロットでは1日1個まで・累計30個まで */
+     if(!st.xmasDaily.orns.slot&&(typeof st.orns!=="number"||st.orns<30)&&chance(1/10)){
+       st.xmasDaily.orns.slot=1;
+       st.orns=(typeof st.orns==="number"&&isFinite(st.orns)?st.orns:0)+1;
+       changed=true; notes.push("🎄 オーナメント +1（"+st.orns+"/30）");
+     }
+   }
+   /* レア家具ドロップ（常時）：クラスが高いほど出やすい。率は表示しない */
+   var denom=RARE_DROP_DENOM[Math.max(0,Math.min(5,Math.floor(st.classIdx||0)))];
+   if(chance(1/denom)){
+     if(!st.owned||typeof st.owned!=="object")st.owned={};
+     var pool=[];
+     RARE_SERIES.forEach(function(sr){ RARE_CATS.forEach(function(c){
+       var k=sr+"|"+c; if(!st.owned[k])pool.push(k);
+     }); });
+     if(pool.length){
+       var key=pick(pool);
+       st.owned[key]=true;
+       changed=true;
+       notes.push("レア家具『"+key.replace("|"," ")+"』を入手！");
+     }
+   }
+   if(changed)saveCasinoState(st); /* 付与した瞬間に共有セーブへ即時保存 */
+   notes.forEach(grantToast);
+ }catch(e){}
 }
 
 /* ================= audio ================= */
@@ -2493,6 +2577,7 @@ async function spin(){
    if(S.feverSet>0)S.chainNet-=3; /* チェーン進行中はベットもチェーン純増に反映する（FEVER／RUSH／COME BACK共通） */
  } else S.free=false;
  S.busy=true; S.spins++; S.lastWin=0;
+ grantOnSpin(); /* クリスマス付与＋レア家具ドロップ判定（1回転ごと・オート／リプレイ含む） */
  updateHUD();
  setMsg('<span class="small">抽選中…</span>');
  beep(440,0.08,"square",0.05);
